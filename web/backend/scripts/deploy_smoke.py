@@ -24,10 +24,13 @@ from sqlalchemy import create_engine, text
 
 from alembic.config import Config
 from alembic.script import ScriptDirectory
-from app.core.config import settings
-from app.core.startup_checks import secret_key_is_placeholder, validate_database_url
 
 BACKEND_ROOT = Path(__file__).resolve().parents[1]
+if str(BACKEND_ROOT) not in sys.path:
+    sys.path.insert(0, str(BACKEND_ROOT))
+
+from app.core.config import settings
+from app.core.startup_checks import secret_key_is_placeholder, validate_database_url
 
 
 class Results:

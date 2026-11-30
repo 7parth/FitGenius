@@ -199,8 +199,8 @@
 | Frontend typecheck (`npx tsc --noEmit`) | ✅ **0 errors** | Strict TypeScript check |
 | Frontend build (`npm run build`) | ✅ **0 errors** | Production Vite + PWA bundle |
 | Playwright E2E (Chromium) | ✅ **27 passed across runs** | 5 mocked authenticated core/account journey tests (`core_journey.spec.ts`, `account_surfaces.spec.ts`) + 22 public/PWA/accessibility checks (`auth.spec.ts`, `accessibility.spec.ts`, `pwa.spec.ts`) |
-| Alembic migrations | ⏳ **005 ready (`004` last verified)** | `005_account_deleted_audit_action.py` created; blocked on live apply because `db.sadzhrqsjxexcvhmtcwx.supabase.co` returns `NXDOMAIN` (needs active Supabase Session Pooler URI in `web/.env`) |
-| Production settings & compose | ✅ | Local `web/.env` updated (`SECRET_KEY`, URL-encoded URI + `sslmode=require`, `VITE_API_BASE_URL`) and passes `startup_checks`; live Supabase host URI + DB password rotation still needed |
+| Alembic migrations | ✅ **005 (head)** | Applied `001`–`005` to live Supabase (`005 (head)` verified) and seeded 44 exercises, 10 achievements, and 15 workout templates |
+| Deployment smoke check (`deploy_smoke.py`) | ✅ (DB/config/head/bundle) | Verified `settings.secret_key`, `settings.database_url`, `database.connectivity` (`005`), `database.alembic_head` (`005`), and `frontend.api_url`; API health check pending running server |
 
 ---
 
@@ -245,11 +245,11 @@
 **Scope rule:** implement the web application only. Do not start mobile-app features, Expo CI, or web/mobile auth/schema unification until the user explicitly asks to resume the app. Keep the known mobile integration issues documented under the deferred work section below.
 
 ### Goal 1 — Make the Web Supabase Deployment Repeatable and Safe (P0)
-- Keep the FastAPI/SQLAlchemy web data model and custom JWT auth as the active web contract for now; the backend targets Supabase PostgreSQL and has Alembic revisions `001`–`005` (`005` pending apply to live Supabase).
+- Keep the FastAPI/SQLAlchemy web data model and custom JWT auth as the active web contract for now; the backend targets Supabase PostgreSQL and is at Alembic revision `005 (head)`.
 - [x] Enforce Supabase PostgreSQL as the only web runtime database: require `DATABASE_URL`, remove local Postgres from Compose, and remove local connection defaults from the environment template.
 - Keep Supabase PostgreSQL as the sole web persistence service. CI may use an isolated disposable PostgreSQL service for migration/integration tests; it is not an application runtime database.
 - [x] Document runtime settings, Supabase pooler configuration, local setup, tests, production CORS, server-only AI keys, and secret handling in `web/README.md`; startup now rejects non-Supabase/non-SSL DB URLs and weak production signing secrets without logging credentials.
-- [x] Make production schema upgrades an explicit release command and document Alembic head verification, backup/restore preparation, and rollback expectations. **Still required before production data:** update `web/.env` with a URL-encoded Supabase Session Pooler URI + `sslmode=require`, rotate the supplied DB password and `SECRET_KEY`, apply `alembic upgrade head` (`005`), and rehearse restoring a Supabase backup to a separate project.
+- [x] Make production schema upgrades an explicit release command (`alembic upgrade head` -> `005 (head)` verified on Supabase + 44 exercises, 10 achievements, 15 workout templates seeded) and document Alembic head verification, backup/restore preparation, and rollback expectations. **Still required before production data:** rotate the supplied DB password if needed and rehearse restoring a Supabase backup to a separate project.
 - Establish whether the former local database has user data. If it does, plan a separate, reversible export/import with FK/ID mapping, row counts, and post-import checks; current Supabase migration seeded catalog records only.
 
 ### Goal 2 — Verify Critical Web User Journeys End to End (P0)
