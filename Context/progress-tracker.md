@@ -187,17 +187,20 @@
 
 ---
 
-## Complete Verification Results
+## Verification Results
 
 | Check | Result | Scope |
 |---|---|---|
-| `pytest tests/` | ✅ **94 passed** | Full backend suite including Pose Tracker persistence and Groq routing tests |
-| Frontend E2E specs | 59 discovered statically | auth (6), accessibility (21), navigation (8), PWA (10), workout flow (14); runtime pass count not re-verified |
-| `npm run build` | ✅ **0 errors** | Production frontend bundle built after Pose Tracker and Nutrition work |
-| `npx tsc --noEmit` | ✅ **0 errors** | Strict frontend TypeScript check |
-| `python3 -m py_compile app/api/pose.py tests/test_pose.py scripts/seed_nutrition_demo.py` | ✅ **0 errors** | Pose API and nutrition seed script compile |
-| `python3 -m py_compile app/api/pose.py tests/test_pose.py` | ✅ **0 errors** | Pose API and tests compile |
-| Alembic Migrations | 001, 002, and 003 present | Migration 003 adds nutrition tables |
+| Backend lint (`ruff check .`) | ✅ **0 errors** | All backend app, script, and test modules |
+| Backend format (`black --check .`) | ✅ **79 files unchanged** | All backend app, script, and test modules |
+| Backend compile (`python3 -m py_compile app/main.py`) | ✅ **0 errors** | FastAPI app entrypoint and router imports |
+| Backend tests (`pytest tests/`) | ✅ **112 passed** | Full suite: auth, single-use refresh rotation, logout revocation, RBAC, cross-user ownership, account deletion, recommendations/ML, workouts, pose, nutrition, coach, notifications, wearables, end-to-end user journeys |
+| Frontend lint (`npm run lint`) | ✅ **0 errors, 0 warnings** | ESLint 9 flat config (`eslint.config.js`) across `src/` and `e2e/` |
+| Frontend typecheck (`npx tsc --noEmit`) | ✅ **0 errors** | Strict TypeScript check |
+| Frontend build (`npm run build`) | ✅ **0 errors** | Production Vite + PWA bundle |
+| Playwright E2E (Chromium) | ✅ **27 passed across runs** | 5 mocked authenticated core/account journey tests (`core_journey.spec.ts`, `account_surfaces.spec.ts`) + 22 public/PWA/accessibility checks (`auth.spec.ts`, `accessibility.spec.ts`, `pwa.spec.ts`) |
+| Alembic migrations | ⏳ **005 ready (`004` last verified)** | `005_account_deleted_audit_action.py` created; blocked on live apply because `db.sadzhrqsjxexcvhmtcwx.supabase.co` returns `NXDOMAIN` (needs active Supabase Session Pooler URI in `web/.env`) |
+| Production settings & compose | ✅ | Local `web/.env` updated (`SECRET_KEY`, URL-encoded URI + `sslmode=require`, `VITE_API_BASE_URL`) and passes `startup_checks`; live Supabase host URI + DB password rotation still needed |
 
 ---
 
@@ -205,6 +208,7 @@
 
 | Commit | Date | Message |
 |---|---|---|
+| `3e1573a` | 2026-11-04 | `refactor: remove Redis runtime dependencies` |
 | `77d76d6` | 2026-11-04 | `feat: add Expo mobile app and Supabase migration` |
 | `1c2891e` | 2026-09-25 | `feat(web): complete Web App implementation with ML recommendation engine, RBAC, PWA hardening, real-time notifications, and GDPR export` |
 | `4a28fe2` | 2026-09-26 | `feat(nutrition): add AI Nutrition & Macro Planner with daily tracking and AI meal ideas` |
@@ -230,7 +234,7 @@
 11. **Recommendation stages**: Stage 1 = rule-based (cold start), Stage 2 = content-based (3+ sessions), Stage 3 = ML hybrid (20+ sessions).
 12. **Fatigue levels**: NORMAL / REDUCED / RECOVERY — fed into recommendation engine to adjust intensity.
 13. **Pose analysis exercises**: squat, push_up, bicep_curl, shoulder_press, lunge (`supports_pose_analysis=true`).
-14. **Leaderboard**: Redis sorted sets, expose display_name NEVER email, user's rank always included even if outside top 50.
+14. **Leaderboard**: query persisted Supabase gamification rows; expose display_name NEVER email; always include the requesting user's rank.
 15. **Notifications**: In-memory and persisted notifications with automatic polling and unread badge calculation.
 16. **Nutrition & Macro Tracking**: Goal-based daily totals, interactive macro cards, and AI-curated recipes.
 
@@ -241,31 +245,37 @@
 **Scope rule:** implement the web application only. Do not start mobile-app features, Expo CI, or web/mobile auth/schema unification until the user explicitly asks to resume the app. Keep the known mobile integration issues documented under the deferred work section below.
 
 ### Goal 1 — Make the Web Supabase Deployment Repeatable and Safe (P0)
-- Keep the FastAPI/SQLAlchemy web data model and custom JWT auth as the active web contract for now; the backend targets Supabase PostgreSQL and is at Alembic revision `004`.
+- Keep the FastAPI/SQLAlchemy web data model and custom JWT auth as the active web contract for now; the backend targets Supabase PostgreSQL and has Alembic revisions `001`–`005` (`005` pending apply to live Supabase).
 - [x] Enforce Supabase PostgreSQL as the only web runtime database: require `DATABASE_URL`, remove local Postgres from Compose, and remove local connection defaults from the environment template.
 - Keep Supabase PostgreSQL as the sole web persistence service. CI may use an isolated disposable PostgreSQL service for migration/integration tests; it is not an application runtime database.
-- Document and validate all runtime settings (`DATABASE_URL`, SSL/pooler URL, `SECRET_KEY`, CORS, AI provider keys) without printing secrets. Ensure the remote Supabase password is rotated if the supplied credential is no longer private.
-- Make schema upgrades an explicit, observable release step; verify Alembic head before and after deployment and test restore/backup procedures before using production data.
+- [x] Document runtime settings, Supabase pooler configuration, local setup, tests, production CORS, server-only AI keys, and secret handling in `web/README.md`; startup now rejects non-Supabase/non-SSL DB URLs and weak production signing secrets without logging credentials.
+- [x] Make production schema upgrades an explicit release command and document Alembic head verification, backup/restore preparation, and rollback expectations. **Still required before production data:** update `web/.env` with a URL-encoded Supabase Session Pooler URI + `sslmode=require`, rotate the supplied DB password and `SECRET_KEY`, apply `alembic upgrade head` (`005`), and rehearse restoring a Supabase backup to a separate project.
 - Establish whether the former local database has user data. If it does, plan a separate, reversible export/import with FK/ID mapping, row counts, and post-import checks; current Supabase migration seeded catalog records only.
 
 ### Goal 2 — Verify Critical Web User Journeys End to End (P0)
-- Exercise the full web journey against the Supabase-backed API: register/login/refresh/logout, profile/onboarding, browse/search exercises, generate recommendation, start/log/complete workout, nutrition goals/logging, coach conversation, pose set/history, notifications, and personal-data export.
-- For each journey, verify authenticated ownership, validation failures, loading/empty/error/success UI states, and persisted results after reload. Add regression tests for uncovered API/UI paths.
-- Review generated dashboards and gamification/leaderboard views for any remaining placeholder metrics or hard-coded demo identities; display only persisted data or clearly labeled empty states.
-- Keep local dev/test data isolated from Supabase production data and add a documented demo-seed procedure for non-production environments.
+- [x] Add a cross-endpoint backend integration test for registration, onboarding, exercise search, personalized recommendation, recommendation feedback, session creation from the generated exercise plan, set logging, completion/history, and personal-data export.
+- [x] Add a browser E2E path for login → onboarding routing → recommendation → start workout → log set → completed summary. Browser responses are isolated/mocked; backend persistence is separately exercised by the integration test.
+- [x] Fix journey defects found: auth token responses now include user/onboarding state; login routes incomplete profiles to onboarding; selected recommendation preferences reach the engine; recommendation exercises are carried into live sessions; exercise filters use actual muscle/equipment data; and export reads actual workout model attributes.
+- [x] Replace fabricated leaderboard athletes/XP, client-only challenge progress, exercise biomechanical metrics, and global recovery status with API-backed data or honest empty/unavailable states.
+- [x] Exercise nutrition goals/logging, coach conversations, pose history, notifications, and profile changes in automated tests (`test_user_journey.py` + `account_surfaces.spec.ts`); verify ownership, validation, loading/error/empty states, and persisted values.
+- Run a live Supabase journey using a dedicated non-production project or isolated test account, then clean up its records. Do not run write-flow E2E against production user data.
+- [x] Review the dashboard and remaining web pages for remaining placeholder metrics; display only persisted data or clearly labeled empty states.
+- [x] Keep test/demo data isolated from Supabase production data and document the non-production demo-seed procedure in `web/README.md`.
 
 ### Goal 3 — Strengthen Web Security, Privacy, and Accessibility (P1)
-- Audit auth/session storage, refresh-token rotation, logout revocation, password rules, rate limiting, CORS, admin authorization, and production error responses. Confirm no provider/service credentials are delivered to the browser.
-- Verify account data ownership across all SQLAlchemy queries and add negative tests for cross-user access, especially exports, workouts, nutrition, notifications, conversations, and wearables.
-- Review personal-data export and account lifecycle requirements; add account deletion/data-retention behavior if it is not already implemented.
-- Run a keyboard/screen-reader/contrast review against WCAG 2.1 AA for the actual web workflows and fix accessibility defects discovered.
+- [x] Audit auth/session storage, single-use refresh-token rotation, logout revocation (fixed frontend logout to send `refresh_token` and backend `/refresh` to revoke consumed tokens with unique `jti`), password rules, rate limiting, CORS, admin authorization, pose ownership fallback, and production health/error responses. Confirmed no provider/service credentials or `dangerouslySetInnerHTML` are delivered to the browser.
+- [x] Verify account data ownership across SQLAlchemy queries and add negative tests for cross-user access (`tests/test_cross_user_access.py`) covering workouts, nutrition, notifications, conversations, wearables, pose, and export.
+- [x] Review personal-data export (`GET /api/profile/export`) and account lifecycle requirements; implemented permanent account deletion (`DELETE /api/profile/account`, migration `005`, `tests/test_account_deletion.py`).
+- [x] Review WCAG 2.1 AA keyboard navigation, ARIA attributes, skip-link contrast, Escape-key dismissal on drawers/modals/popovers, and decorative icon hiding across web shell and core pages (`AppLayout.tsx`, `Sidebar.tsx`, `NotificationBell.tsx`, `NutritionPage.tsx`, `DashboardPage.tsx`, `index.html`).
 
 ### Goal 4 — Make Web CI and Release Checks Reliable (P1)
-- Update GitHub Actions branch filters to include the repository's active `master` branch; current workflow listens to `main` and `develop` and only watches `web/**`.
-- Require backend lint/format/type or import checks, migrations, PostgreSQL tests, and frontend typecheck/lint/build plus authenticated runtime E2E coverage (not only public-page smoke tests).
-- Add a deployment smoke test for Supabase connectivity, Alembic head, API health, production CORS/secrets, and the built frontend's API URL.
-- `web/README.md` is empty; document setup, environment variables, local services, Supabase/pooler configuration, migration/seed commands, test commands, deployment, backup/restore, and rollback.
-- Replace the historical verification table with current results after the web checks pass on the active branch.
+- [x] Update GitHub Actions (`.github/workflows/ci.yml`) branch filters to target `master` and watch `web/**` + `.github/workflows/ci.yml`.
+- [x] Require backend `ruff check .`, `black --check .`, `py_compile`, Alembic migrations, PostgreSQL tests, frontend `tsc --noEmit` / `npm run lint` / `npm run build`, and Playwright core + account-surface + public smoke tests.
+- [x] Align the frontend API client, CI, production Docker build, and Compose build args on `VITE_API_BASE_URL`; same-origin production uses `/api` and the Nginx proxy.
+- [x] Add ESLint 9 flat config (`web/frontend/eslint.config.js`); `npm run lint` passes with 0 errors and 0 warnings.
+- [x] Add deployment smoke script (`web/backend/scripts/deploy_smoke.py`) for Supabase connectivity, Alembic head, API health, production CORS/secrets, and the built frontend's API URL. **Still required:** run against live deployment once Supabase `.env` and migration `005` are updated.
+- [x] Document setup, environment variables, Supabase/pooler configuration, migration/seed commands, test commands, deployment, backup/restore, and rollback in `web/README.md`.
+- [x] Replace the historical verification table with current results after the web checks pass on the active branch.
 
 ### Deferred — Expo App (Resume Only When User Instructs)
 - The Expo client expects Supabase Auth-backed `profiles`, `workouts`, and `workout_sets`; these do not match the web backend's custom JWT and current schema. The two `exercises` definitions conflict, so `fitgenius/supabase/schema.sql` must not be applied unchanged to the live database.

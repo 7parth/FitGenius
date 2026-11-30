@@ -33,6 +33,19 @@ router = APIRouter()
 limiter = Limiter(key_func=get_remote_address)
 
 
+def _user_response(user: User) -> MeResponse:
+    return MeResponse(
+        id=user.id,
+        email=user.email,
+        display_name=user.display_name,
+        role=user.role,
+        is_active=user.is_active,
+        is_verified=user.is_verified,
+        onboarding_completed=bool(user.profile and user.profile.onboarding_completed),
+        created_at=user.created_at,
+    )
+
+
 @router.post("/register", response_model=TokenResponse, status_code=status.HTTP_201_CREATED)
 @limiter.limit(settings.RATE_LIMIT_REGISTER)
 async def register(request: Request, body: RegisterRequest, db: Session = Depends(get_db)):
@@ -59,7 +72,11 @@ async def register(request: Request, body: RegisterRequest, db: Session = Depend
 
     access_token = create_access_token({"sub": user.id, "role": user.role})
     refresh_token = create_refresh_token({"sub": user.id})
-    return TokenResponse(access_token=access_token, refresh_token=refresh_token)
+    return TokenResponse(
+        access_token=access_token,
+        refresh_token=refresh_token,
+        user=_user_response(user),
+    )
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -73,7 +90,11 @@ async def login(request: Request, body: LoginRequest, db: Session = Depends(get_
 
     access_token = create_access_token({"sub": user.id, "role": user.role})
     refresh_token = create_refresh_token({"sub": user.id})
-    return TokenResponse(access_token=access_token, refresh_token=refresh_token)
+    return TokenResponse(
+        access_token=access_token,
+        refresh_token=refresh_token,
+        user=_user_response(user),
+    )
 
 
 @router.post("/refresh", response_model=TokenResponse)
@@ -91,15 +112,38 @@ async def refresh_tokens(body: RefreshRequest, db: Session = Depends(get_db)):
         raise HTTPException(status_code=401, detail="User not found or inactive")
 
     # Refresh-token revocation is persisted in Supabase; only a digest is stored.
-    if db.query(RevokedRefreshToken).filter(
-        RevokedRefreshToken.token_hash == hash_token(body.refresh_token),
-        RevokedRefreshToken.expires_at > datetime.now(UTC),
-    ).first():
+    token_hash = hash_token(body.refresh_token)
+    if (
+        db.query(RevokedRefreshToken)
+        .filter(
+            RevokedRefreshToken.token_hash == token_hash,
+            RevokedRefreshToken.expires_at > datetime.now(UTC),
+        )
+        .first()
+    ):
         raise HTTPException(status_code=401, detail="Token has been revoked")
+
+    # Rotate single-use refresh token: revoke the consumed token before issuing the replacement.
+    if not db.get(RevokedRefreshToken, token_hash):
+        db.add(
+            RevokedRefreshToken(
+                token_hash=token_hash,
+                user_id=user.id,
+                expires_at=datetime.fromtimestamp(payload["exp"], UTC),
+            )
+        )
+    db.query(RevokedRefreshToken).filter(RevokedRefreshToken.expires_at <= datetime.now(UTC)).delete(
+        synchronize_session=False
+    )
+    db.commit()
 
     access_token = create_access_token({"sub": user.id, "role": user.role})
     new_refresh = create_refresh_token({"sub": user.id})
-    return TokenResponse(access_token=access_token, refresh_token=new_refresh)
+    return TokenResponse(
+        access_token=access_token,
+        refresh_token=new_refresh,
+        user=_user_response(user),
+    )
 
 
 @router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
@@ -120,29 +164,20 @@ async def logout(
     token_hash = hash_token(body.refresh_token)
     revoked = db.get(RevokedRefreshToken, token_hash)
     if not revoked:
-        db.add(RevokedRefreshToken(
-            token_hash=token_hash,
-            user_id=current_user.id,
-            expires_at=expires_at,
-        ))
+        db.add(
+            RevokedRefreshToken(
+                token_hash=token_hash,
+                user_id=current_user.id,
+                expires_at=expires_at,
+            )
+        )
     # Opportunistically prune expired records so the table remains bounded.
-    db.query(RevokedRefreshToken).filter(
-        RevokedRefreshToken.expires_at <= datetime.now(UTC)
-    ).delete(synchronize_session=False)
+    db.query(RevokedRefreshToken).filter(RevokedRefreshToken.expires_at <= datetime.now(UTC)).delete(
+        synchronize_session=False
+    )
     db.commit()
 
 
 @router.get("/me", response_model=MeResponse)
 async def get_me(current_user: User = Depends(get_current_active_user)):
-    onboarding_completed = (
-        current_user.profile.onboarding_completed if current_user.profile else False
-    )
-    return MeResponse(
-        id=current_user.id,
-        email=current_user.email,
-        display_name=current_user.display_name,
-        role=current_user.role,
-        is_active=current_user.is_active,
-        is_verified=current_user.is_verified,
-        onboarding_completed=onboarding_completed,
-    )
+    return _user_response(current_user)

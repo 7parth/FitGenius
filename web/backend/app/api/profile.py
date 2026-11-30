@@ -1,21 +1,30 @@
-from fastapi import APIRouter, Depends, HTTPException
+import logging
+
+from fastapi import APIRouter, Depends, HTTPException, Request, status
+from slowapi import Limiter
+from slowapi.util import get_remote_address
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.deps import get_current_active_user
+from app.core.security import verify_password
+from app.models.audit import AuditAction, AuditLog
+from app.models.profile import AccessibilityProfile, UserProfile
 from app.models.user import User
-from app.models.profile import UserProfile, AccessibilityProfile
-from app.models.audit import AuditLog, AuditAction
 from app.schemas.profile import (
+    AccessibilityProfileResponse,
+    AccessibilityProfileUpdate,
+    AccountDeletionRequest,
     BasicProfileUpdate,
     FitnessProfileUpdate,
-    AccessibilityProfileUpdate,
     OnboardingCompleteRequest,
     UserProfileResponse,
-    AccessibilityProfileResponse,
 )
 
 router = APIRouter()
+limiter = Limiter(key_func=get_remote_address)
+logger = logging.getLogger("fitgenius")
 
 
 def _get_or_create_profile(user: User, db: Session) -> UserProfile:
@@ -149,10 +158,14 @@ async def export_user_data(
 ):
     """Export all personal user data in accordance with GDPR privacy compliance."""
     from fastapi.responses import JSONResponse
-    from app.models.workout import WorkoutSession
-    from app.models.wearable import WearableData
-    from app.models.gamification import UserAchievement
     from sqlalchemy import select
+
+    from app.models.conversation import AIConversation
+    from app.models.gamification import UserAchievement
+    from app.models.notification import Notification
+    from app.models.nutrition import NutritionLog, UserNutritionGoal
+    from app.models.wearable import WearableData
+    from app.models.workout import WorkoutSession
 
     profile = _get_or_create_profile(current_user, db)
     accessibility = _get_or_create_accessibility(current_user, db)
@@ -163,14 +176,25 @@ async def export_user_data(
     ).all()
 
     # Wearable entries
-    wearable_records = db.scalars(
-        select(WearableData).where(WearableData.user_id == current_user.id)
-    ).all()
+    wearable_records = db.scalars(select(WearableData).where(WearableData.user_id == current_user.id)).all()
 
     # Achievements
     user_achievements = db.scalars(
         select(UserAchievement).where(UserAchievement.user_id == current_user.id)
     ).all()
+
+    # Nutrition goal and meal log
+    nutrition_goal = db.scalar(select(UserNutritionGoal).where(UserNutritionGoal.user_id == current_user.id))
+    nutrition_logs = db.scalars(
+        select(NutritionLog).where(NutritionLog.user_id == current_user.id).order_by(NutritionLog.log_date)
+    ).all()
+
+    # Coach conversations and notifications are personal data too
+    conversations = db.scalars(select(AIConversation).where(AIConversation.user_id == current_user.id)).all()
+    notifications = db.scalars(select(Notification).where(Notification.user_id == current_user.id)).all()
+
+    def _enum_value(value):
+        return getattr(value, "value", value)
 
     data = {
         "export_metadata": {
@@ -187,10 +211,16 @@ async def export_user_data(
             "created_at": str(current_user.created_at),
         },
         "profile": {
+            "age": profile.age,
+            "gender": profile.gender,
+            "height_cm": profile.height_cm,
+            "weight_kg": profile.weight_kg,
             "primary_goal": profile.primary_goal,
             "fitness_level": profile.fitness_level,
+            "workout_frequency_per_week": profile.workout_frequency_per_week,
             "preferred_duration_minutes": profile.preferred_duration_minutes,
             "available_equipment": profile.available_equipment,
+            "training_location": profile.training_location,
             "onboarding_completed": profile.onboarding_completed,
         },
         "accessibility_settings": {
@@ -207,12 +237,59 @@ async def export_user_data(
             {
                 "id": w.id,
                 "status": w.status,
-                "total_duration_seconds": w.total_duration_seconds,
-                "calories_burned": w.calories_burned,
+                "duration_seconds": w.duration_seconds,
+                "total_calories": w.total_calories,
                 "started_at": str(w.started_at) if w.started_at else None,
                 "completed_at": str(w.completed_at) if w.completed_at else None,
             }
             for w in workout_sessions
+        ],
+        "nutrition_goal": (
+            {
+                "target_calories": nutrition_goal.target_calories,
+                "target_protein_g": nutrition_goal.target_protein_g,
+                "target_carbs_g": nutrition_goal.target_carbs_g,
+                "target_fat_g": nutrition_goal.target_fat_g,
+                "dietary_preference": _enum_value(nutrition_goal.dietary_preference),
+            }
+            if nutrition_goal
+            else None
+        ),
+        "nutrition_logs": [
+            {
+                "id": log.id,
+                "log_date": str(log.log_date),
+                "meal_type": _enum_value(log.meal_type),
+                "name": log.name,
+                "calories": log.calories,
+                "protein_g": log.protein_g,
+                "carbs_g": log.carbs_g,
+                "fat_g": log.fat_g,
+                "created_at": str(log.created_at) if log.created_at else None,
+            }
+            for log in nutrition_logs
+        ],
+        "coach_conversations": [
+            {
+                "id": conv.id,
+                "title": conv.title,
+                "message_count": conv.message_count,
+                "created_at": str(conv.created_at) if conv.created_at else None,
+                "last_message_at": conv.last_message_at,
+                "messages": conv.messages,
+            }
+            for conv in conversations
+        ],
+        "notifications": [
+            {
+                "id": item.id,
+                "notification_type": _enum_value(item.notification_type),
+                "title": item.title,
+                "body": item.body,
+                "is_read": item.is_read,
+                "created_at": str(item.created_at) if item.created_at else None,
+            }
+            for item in notifications
         ],
         "wearable_records_count": len(wearable_records),
         "achievements_unlocked": len(user_achievements),
@@ -223,3 +300,107 @@ async def export_user_data(
         headers={"Content-Disposition": 'attachment; filename="fitgenius_user_data.json"'},
     )
 
+
+# ── Account deletion (data retention) ─────────────────────────────────────────
+
+
+def _purge_user_records(user_id: str, db: Session) -> dict[str, int]:
+    """Delete every row owned by the user, in foreign-key-safe order.
+
+    Dependents are removed before the account row so a failure part-way through
+    never leaves the account alive with partially erased data.
+    """
+    from sqlalchemy import delete, or_, select
+
+    from app.models.conversation import AIConversation
+    from app.models.gamification import (
+        ChallengeParticipant,
+        UserAchievement,
+        UserGamification,
+    )
+    from app.models.notification import Notification
+    from app.models.nutrition import NutritionLog, UserNutritionGoal
+    from app.models.recommendation import Recommendation
+    from app.models.revoked_token import RevokedRefreshToken
+    from app.models.wearable import WearableData
+    from app.models.workout import ExercisePerformance, WorkoutSession, WorkoutSessionExercise
+
+    removed: dict[str, int] = {}
+
+    def _purge(key: str, statement) -> None:
+        removed[key] = db.execute(statement).rowcount or 0
+
+    session_ids = select(WorkoutSession.id).where(WorkoutSession.user_id == user_id)
+    slot_ids = select(WorkoutSessionExercise.id).where(WorkoutSessionExercise.session_id.in_(session_ids))
+
+    _purge(
+        "exercise_performances",
+        delete(ExercisePerformance).where(ExercisePerformance.session_exercise_id.in_(slot_ids)),
+    )
+    _purge(
+        "workout_session_exercises",
+        delete(WorkoutSessionExercise).where(WorkoutSessionExercise.session_id.in_(session_ids)),
+    )
+    _purge("workout_sessions", delete(WorkoutSession).where(WorkoutSession.user_id == user_id))
+    _purge("recommendations", delete(Recommendation).where(Recommendation.user_id == user_id))
+    _purge("user_achievements", delete(UserAchievement).where(UserAchievement.user_id == user_id))
+    _purge(
+        "challenge_participants", delete(ChallengeParticipant).where(ChallengeParticipant.user_id == user_id)
+    )
+    _purge("wearable_data", delete(WearableData).where(WearableData.user_id == user_id))
+    _purge("conversations", delete(AIConversation).where(AIConversation.user_id == user_id))
+    _purge("notifications", delete(Notification).where(Notification.user_id == user_id))
+    _purge("nutrition_logs", delete(NutritionLog).where(NutritionLog.user_id == user_id))
+    _purge("nutrition_goals", delete(UserNutritionGoal).where(UserNutritionGoal.user_id == user_id))
+    _purge("gamification", delete(UserGamification).where(UserGamification.user_id == user_id))
+    _purge(
+        "accessibility_profile", delete(AccessibilityProfile).where(AccessibilityProfile.user_id == user_id)
+    )
+    _purge("profile", delete(UserProfile).where(UserProfile.user_id == user_id))
+    _purge(
+        "revoked_refresh_tokens", delete(RevokedRefreshToken).where(RevokedRefreshToken.user_id == user_id)
+    )
+    _purge(
+        "audit_logs", delete(AuditLog).where(or_(AuditLog.actor_id == user_id, AuditLog.target_id == user_id))
+    )
+    _purge("account", delete(User).where(User.id == user_id))
+    return removed
+
+
+@router.delete("/account", status_code=status.HTTP_204_NO_CONTENT)
+@limiter.limit(settings.RATE_LIMIT_ACCOUNT_DELETE)
+async def delete_account(
+    request: Request,
+    body: AccountDeletionRequest,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """Permanently delete the account and every record it owns.
+
+    The current password is required so a leaked access token alone cannot erase
+    an account. Retention: the user's own audit trail is removed; a single
+    non-identifying audit row records that the deletion happened.
+    """
+    if not body.confirm:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Account deletion must be explicitly confirmed",
+        )
+    if not verify_password(body.password, current_user.hashed_password):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Password is incorrect",
+        )
+
+    removed = _purge_user_records(current_user.id, db)
+    db.add(
+        AuditLog(
+            actor_id=None,
+            target_id=None,
+            action=AuditAction.account_deleted,
+            resource_type="user",
+            after_state={"records_removed": removed},
+        )
+    )
+    db.commit()
+    logger.info("Account deleted; %s owned records removed", sum(removed.values()))

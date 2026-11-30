@@ -1,19 +1,21 @@
+from datetime import UTC, datetime, timedelta
+
 from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel as _BaseModel
 from sqlalchemy.orm import Session
-from datetime import datetime, timezone, timedelta
 
 from app.core.database import get_db
 from app.core.deps import require_admin
-from app.models.user import User
-from app.models.workout import WorkoutSession, SessionStatus
+from app.models.audit import AuditAction, AuditLog
 from app.models.exercise import Exercise
 from app.models.gamification import Challenge
-from app.models.audit import AuditLog, AuditAction
+from app.models.user import User
+from app.models.workout import SessionStatus, WorkoutSession
 from app.schemas.admin import (
-    AdminUserListResponse,
-    AdminUserListItem,
-    AdminUserUpdate,
     AdminStatsResponse,
+    AdminUserListItem,
+    AdminUserListResponse,
+    AdminUserUpdate,
     ChallengeCreate,
 )
 from app.schemas.gamification import ChallengeResponse
@@ -26,7 +28,7 @@ async def get_admin_stats(
     current_user: User = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     week_ago = now - timedelta(days=7)
     today_start = now.replace(hour=0, minute=0, second=0, microsecond=0)
 
@@ -40,22 +42,27 @@ async def get_admin_stats(
         .distinct()
         .count()
     )
-    total_sessions = db.query(WorkoutSession).filter(
-        WorkoutSession.status == SessionStatus.completed
-    ).count()
-    sessions_today = db.query(WorkoutSession).filter(
-        WorkoutSession.status == SessionStatus.completed,
-        WorkoutSession.completed_at >= today_start.isoformat(),
-    ).count()
+    total_sessions = db.query(WorkoutSession).filter(WorkoutSession.status == SessionStatus.completed).count()
+    sessions_today = (
+        db.query(WorkoutSession)
+        .filter(
+            WorkoutSession.status == SessionStatus.completed,
+            WorkoutSession.completed_at >= today_start.isoformat(),
+        )
+        .count()
+    )
     total_exercises = db.query(Exercise).filter(Exercise.is_active == True).count()  # noqa: E712
 
-    all_sessions = db.query(WorkoutSession).filter(
-        WorkoutSession.status == SessionStatus.completed,
-        WorkoutSession.duration_seconds.isnot(None),
-    ).all()
+    all_sessions = (
+        db.query(WorkoutSession)
+        .filter(
+            WorkoutSession.status == SessionStatus.completed,
+            WorkoutSession.duration_seconds.isnot(None),
+        )
+        .all()
+    )
     avg_duration = (
-        sum(s.duration_seconds for s in all_sessions) / 60 / len(all_sessions)
-        if all_sessions else 0.0
+        sum(s.duration_seconds for s in all_sessions) / 60 / len(all_sessions) if all_sessions else 0.0
     )
 
     return AdminStatsResponse(
@@ -78,9 +85,7 @@ async def list_users(
 ):
     query = db.query(User)
     if search:
-        query = query.filter(
-            User.email.ilike(f"%{search}%") | User.display_name.ilike(f"%{search}%")
-        )
+        query = query.filter(User.email.ilike(f"%{search}%") | User.display_name.ilike(f"%{search}%"))
     total = query.count()
     items = query.order_by(User.created_at.desc()).offset((page - 1) * page_size).limit(page_size).all()
     return AdminUserListResponse(
@@ -122,6 +127,7 @@ async def update_user(
 
 
 # ── Admin Challenges ──────────────────────────────────────────────────────────
+
 
 @router.post("/challenges", response_model=ChallengeResponse, status_code=201)
 async def create_challenge(
@@ -169,9 +175,8 @@ async def delete_challenge(
     db.commit()
 
 
-# ── ML model training ─────────────────────────────────────────────────────────
+# ── ML model training ────────────────────────────────────────────────────────
 
-from pydantic import BaseModel as _BaseModel
 
 class TrainModelResponse(_BaseModel):
     success: bool
@@ -189,12 +194,9 @@ async def train_recommendation_model(
     Requires at least 20 completed session interactions in the database.
     """
     from app.ml.model_trainer import train_and_save
-    from app.models.workout import WorkoutSession as WS, SessionStatus as SS
 
     interaction_count = (
-        db.query(WS)
-        .filter(WS.status == SS.completed)
-        .count()
+        db.query(WorkoutSession).filter(WorkoutSession.status == SessionStatus.completed).count()
     )
 
     if interaction_count < 20:
@@ -211,9 +213,8 @@ async def train_recommendation_model(
             message="Model trained and saved successfully. New recommendations will use ML stage.",
             interactions_used=interaction_count,
         )
-    else:
-        return TrainModelResponse(
-            success=False,
-            message="Training failed — check server logs for details.",
-            interactions_used=interaction_count,
-        )
+    return TrainModelResponse(
+        success=False,
+        message="Training failed — check server logs for details.",
+        interactions_used=interaction_count,
+    )

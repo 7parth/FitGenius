@@ -120,7 +120,7 @@ export default function DashboardPage() {
         </section>
 
         <section className="rounded-2xl border border-outline-variant/30 bg-surface-container-low p-5 shadow-md md:p-6">
-          <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-tertiary">Recovery insight</p><h2 className="mt-1 text-xl font-bold text-on-surface">Today’s training guidance</h2></div><span className="material-symbols-outlined text-tertiary">psychology</span></div>
+          <div className="flex items-center justify-between gap-3"><div><p className="text-xs font-bold uppercase tracking-widest text-tertiary">Recovery insight</p><h2 className="mt-1 text-xl font-bold text-on-surface">Today’s training guidance</h2></div><span className="material-symbols-outlined text-tertiary" aria-hidden="true">psychology</span></div>
           <p className="mt-3 text-on-surface-variant">{fatigue.data?.recommendation_note ?? 'Add wearable data to receive recovery-aware training guidance.'}</p>
           {fatigue.data?.disclaimer && <p className="mt-2 text-xs text-on-surface-variant">{fatigue.data.disclaimer}</p>}
           <button type="button" onClick={() => navigate('/coach')} className="mt-4 rounded-lg bg-tertiary-container/20 px-4 py-2 font-semibold text-tertiary">Ask your AI coach</button>
@@ -129,7 +129,7 @@ export default function DashboardPage() {
 
       <aside className="flex flex-col gap-6">
         <section className="rounded-2xl border border-outline-variant/30 bg-surface-container-low p-5 shadow-md">
-          <div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Metabolic fueling</p><h2 className="mt-1 text-xl font-bold text-on-surface">Nutrition today</h2></div><span className="material-symbols-outlined text-primary">restaurant</span></div>
+          <div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Metabolic fueling</p><h2 className="mt-1 text-xl font-bold text-on-surface">Nutrition today</h2></div><span className="material-symbols-outlined text-primary" aria-hidden="true">restaurant</span></div>
           {nutrition.isError ? <p role="alert" className="mt-4 text-sm text-error">Nutrition summary is unavailable.</p> : <>
             <div className="mt-5 flex items-center gap-5"><div className="relative grid h-24 w-24 shrink-0 place-items-center rounded-full" style={{ background: `conic-gradient(#00f0ff ${percent(calories, calorieGoal)}%, #30343d 0)` }}><div className="grid h-[70px] w-[70px] place-items-center rounded-full bg-surface-container-low text-center"><span className="text-sm font-bold text-on-surface">{calories}<small className="block text-xs font-normal text-on-surface-variant">kcal</small></span></div></div><div><p className="text-sm text-on-surface-variant">Daily calorie target</p><p className="text-xl font-bold text-on-surface">{calorieGoal || '—'} kcal</p><p className="mt-1 text-sm text-secondary">{calorieGoal ? `${Math.max(0, calorieGoal - calories)} kcal remaining` : 'Set your nutrition goal'}</p></div></div>
             <div className="mt-5 flex flex-col gap-4">{macros.map(macro => <div key={macro.name}><div className="flex justify-between text-sm"><span className="text-on-surface">{macro.name}</span><span className="text-on-surface-variant">{Math.round(macro.current)} / {macro.target || '—'} g</span></div><div className="mt-1.5 h-2 overflow-hidden rounded-full bg-surface-container-high"><div className={`h-full rounded-full ${macro.color}`} style={{ width: `${percent(macro.current, macro.target)}%` }} /></div></div>)}</div>
@@ -138,12 +138,12 @@ export default function DashboardPage() {
         </section>
 
         <section className="rounded-2xl border border-outline-variant/30 bg-surface-container-low p-5 shadow-md">
-          <div className="flex items-center gap-3"><span className="material-symbols-outlined text-2xl text-primary">videocam</span><div><h2 className="font-bold text-on-surface">Pose Tracker</h2><p className="text-sm text-on-surface-variant">Live exercise form and rep tracking</p></div></div>
+          <div className="flex items-center gap-3"><span className="material-symbols-outlined text-2xl text-primary" aria-hidden="true">videocam</span><div><h2 className="font-bold text-on-surface">Pose Tracker</h2><p className="text-sm text-on-surface-variant">Live exercise form and rep tracking</p></div></div>
           <button type="button" onClick={() => navigate('/workout/pose')} className="mt-4 w-full rounded-xl bg-primary-container/15 px-4 py-3 font-semibold text-primary">Open Pose Tracker</button>
         </section>
 
         <section className="rounded-2xl border border-outline-variant/30 bg-surface-container-low p-5 shadow-md">
-          <div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Your milestones</p><h2 className="mt-1 text-xl font-bold text-on-surface">Training progress</h2></div><span className="material-symbols-outlined text-secondary">emoji_events</span></div>
+          <div className="flex items-center justify-between"><div><p className="text-xs font-bold uppercase tracking-widest text-on-surface-variant">Your milestones</p><h2 className="mt-1 text-xl font-bold text-on-surface">Training progress</h2></div><span className="material-symbols-outlined text-secondary" aria-hidden="true">emoji_events</span></div>
           <div className="mt-4 grid grid-cols-2 gap-3"><div className="rounded-lg bg-surface-container p-3"><p className="text-xs text-on-surface-variant">Total points</p><p className="mt-1 text-xl font-bold text-primary">{gamification.data?.total_points ?? 0}</p></div><div className="rounded-lg bg-surface-container p-3"><p className="text-xs text-on-surface-variant">Level</p><p className="mt-1 text-xl font-bold text-secondary">{gamification.data?.level ?? 1}</p></div></div>
           <button type="button" onClick={() => navigate('/achievements')} className="mt-4 text-sm font-semibold text-primary underline">View achievements</button>
         </section>
@@ -155,5 +155,5 @@ export default function DashboardPage() {
 }
 
 function Stat({ label, value, detail, icon, compact = false }: { label: string; value: string; detail: string; icon: string; compact?: boolean }) {
-  return <div className={`rounded-xl bg-surface-container ${compact ? 'p-3' : 'p-4'}`}><div className="flex items-center gap-2 text-on-surface-variant"><span className="material-symbols-outlined text-lg text-primary">{icon}</span><span className="text-xs uppercase tracking-wide">{label}</span></div><p className={`mt-2 font-bold text-on-surface ${compact ? 'text-lg' : 'text-2xl'}`}>{value}</p><p className="mt-1 text-xs text-on-surface-variant">{detail}</p></div>
+  return <div className={`rounded-xl bg-surface-container ${compact ? 'p-3' : 'p-4'}`}><div className="flex items-center gap-2 text-on-surface-variant"><span className="material-symbols-outlined text-lg text-primary" aria-hidden="true">{icon}</span><span className="text-xs uppercase tracking-wide">{label}</span></div><p className={`mt-2 font-bold text-on-surface ${compact ? 'text-lg' : 'text-2xl'}`}>{value}</p><p className="mt-1 text-xs text-on-surface-variant">{detail}</p></div>
 }

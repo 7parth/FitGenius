@@ -1,19 +1,19 @@
 from pydantic import BaseModel, Field
-from typing import Optional
+
 from .exercise import ExerciseResponse
 
-
 # ── Template schemas ──────────────────────────────────────────────────────────
+
 
 class TemplateExerciseResponse(BaseModel):
     id: str
     exercise_id: str
     order_index: int
     sets: int
-    reps: Optional[int]
-    duration_seconds: Optional[int]
+    reps: int | None
+    duration_seconds: int | None
     rest_seconds: int
-    notes: Optional[str]
+    notes: str | None
     exercise: ExerciseResponse
 
     model_config = {"from_attributes": True}
@@ -22,7 +22,7 @@ class TemplateExerciseResponse(BaseModel):
 class WorkoutTemplateResponse(BaseModel):
     id: str
     name: str
-    description: Optional[str]
+    description: str | None
     difficulty: str
     category: str
     estimated_duration_minutes: int
@@ -36,19 +36,29 @@ class WorkoutTemplateResponse(BaseModel):
 
 # ── Session schemas ───────────────────────────────────────────────────────────
 
+
+class PlannedSessionExerciseRequest(BaseModel):
+    exercise_id: str
+    sets: int = Field(3, ge=1, le=50)
+    reps: int | None = Field(None, ge=1, le=1000)
+    duration_seconds: int | None = Field(None, ge=1, le=86400)
+    rest_seconds: int = Field(60, ge=0, le=3600)
+
+
 class StartSessionRequest(BaseModel):
-    template_id: Optional[str] = None
-    name: Optional[str] = Field(None, max_length=200)
+    template_id: str | None = None
+    name: str | None = Field(None, max_length=200)
+    exercises: list[PlannedSessionExerciseRequest] = Field(default_factory=list, max_length=50)
 
 
 class LogSetRequest(BaseModel):
     set_number: int = Field(..., ge=1)
-    reps_completed: Optional[int] = Field(None, ge=0)
-    duration_seconds: Optional[int] = Field(None, ge=0)
-    weight_kg: Optional[float] = Field(None, ge=0)
-    rpe: Optional[int] = Field(None, ge=1, le=10)
-    pose_score: Optional[float] = Field(None, ge=0, le=100)
-    notes: Optional[str] = None
+    reps_completed: int | None = Field(None, ge=0)
+    duration_seconds: int | None = Field(None, ge=0)
+    weight_kg: float | None = Field(None, ge=0)
+    rpe: int | None = Field(None, ge=1, le=10)
+    pose_score: float | None = Field(None, ge=0, le=100)
+    notes: str | None = None
 
 
 class SwapExerciseRequest(BaseModel):
@@ -59,12 +69,12 @@ class SwapExerciseRequest(BaseModel):
 class PerformanceResponse(BaseModel):
     id: str
     set_number: int
-    reps_completed: Optional[int]
-    duration_seconds: Optional[int]
-    weight_kg: Optional[float]
-    rpe: Optional[int]
-    pose_score: Optional[float]
-    notes: Optional[str]
+    reps_completed: int | None
+    duration_seconds: int | None
+    weight_kg: float | None
+    rpe: int | None
+    pose_score: float | None
+    notes: str | None
 
     model_config = {"from_attributes": True}
 
@@ -74,8 +84,8 @@ class SessionExerciseResponse(BaseModel):
     exercise_id: str
     order_index: int
     planned_sets: int
-    planned_reps: Optional[int]
-    planned_duration_seconds: Optional[int]
+    planned_reps: int | None
+    planned_duration_seconds: int | None
     rest_seconds: int
     is_substituted: bool
     exercise: ExerciseResponse
@@ -87,16 +97,16 @@ class SessionExerciseResponse(BaseModel):
 class WorkoutSessionResponse(BaseModel):
     id: str
     user_id: str
-    template_id: Optional[str]
+    template_id: str | None
     name: str
     status: str
-    started_at: Optional[str]
-    completed_at: Optional[str]
-    duration_seconds: Optional[int]
+    started_at: str | None
+    completed_at: str | None
+    duration_seconds: int | None
     total_volume_kg: float
     total_calories: float
-    notes: Optional[str]
-    fatigue_level: Optional[str]
+    notes: str | None
+    fatigue_level: str | None
     points_earned: int
     exercises: list[SessionExerciseResponse]
 
@@ -105,12 +115,13 @@ class WorkoutSessionResponse(BaseModel):
 
 class WorkoutSessionSummary(BaseModel):
     """Lightweight list item — no exercises nested."""
+
     id: str
     name: str
     status: str
-    started_at: Optional[str]
-    completed_at: Optional[str]
-    duration_seconds: Optional[int]
+    started_at: str | None
+    completed_at: str | None
+    duration_seconds: int | None
     total_volume_kg: float
     total_calories: float
     points_earned: int

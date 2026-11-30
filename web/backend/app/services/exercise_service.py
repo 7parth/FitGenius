@@ -2,10 +2,11 @@
 Exercise service — helpers for filtering exercises by user profile and accessibility needs.
 Used by the recommendation engine.
 """
+
 from sqlalchemy.orm import Session
 
 from app.models.exercise import Exercise
-from app.models.profile import UserProfile, AccessibilityProfile
+from app.models.profile import AccessibilityProfile, UserProfile
 
 
 def get_eligible_exercises(
@@ -66,11 +67,11 @@ def get_eligible_exercises(
 def get_exercises_for_goal(goal: str, exercises: list[Exercise]) -> list[Exercise]:
     """Filter a pre-filtered exercise list by primary goal."""
     goal_to_categories = {
-        "weight_loss":   ["cardio", "hiit"],
-        "muscle_gain":   ["strength"],
-        "endurance":     ["cardio", "hiit"],
-        "flexibility":   ["flexibility", "yoga"],
-        "general":       ["strength", "cardio", "flexibility", "balance"],
+        "weight_loss": ["cardio", "hiit"],
+        "muscle_gain": ["strength"],
+        "endurance": ["cardio", "hiit"],
+        "flexibility": ["flexibility", "yoga"],
+        "general": ["strength", "cardio", "flexibility", "balance"],
     }
     preferred = goal_to_categories.get(goal, [])
     if not preferred:

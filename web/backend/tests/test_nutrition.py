@@ -1,7 +1,3 @@
-import pytest
-from app.models.nutrition import MealType, DietaryPreference
-
-
 def test_get_nutrition_today_empty(client, auth_headers):
     res = client.get("/api/nutrition/today", headers=auth_headers)
     assert res.status_code == 200

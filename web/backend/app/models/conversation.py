@@ -1,7 +1,13 @@
-from sqlalchemy import String, Text, ForeignKey, Integer
+from typing import TYPE_CHECKING
+
+from sqlalchemy import ForeignKey, Integer, String
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from .base import Base, UUIDMixin, TimestampMixin
+
+from .base import Base, TimestampMixin, UUIDMixin
+
+if TYPE_CHECKING:
+    from .user import User
 
 
 class AIConversation(Base, UUIDMixin, TimestampMixin):

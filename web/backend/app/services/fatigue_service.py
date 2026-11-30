@@ -4,8 +4,9 @@ Fatigue computation service.
 Rule-based: derives NORMAL / REDUCED / RECOVERY from wearable inputs.
 Medical disclaimer: this is a general wellness indicator, not a medical diagnosis.
 """
-from app.schemas.wearable import WearableDataCreate
+
 from app.models.wearable import FatigueLevel
+from app.schemas.wearable import WearableDataCreate
 
 
 def compute_fatigue(data: WearableDataCreate) -> tuple[str, float]:
@@ -53,13 +54,13 @@ def compute_fatigue(data: WearableDataCreate) -> tuple[str, float]:
 
     if weighted_stress >= 0.65:
         return FatigueLevel.recovery, confidence
-    elif weighted_stress >= 0.40:
+    if weighted_stress >= 0.40:
         return FatigueLevel.reduced, confidence
-    else:
-        return FatigueLevel.normal, confidence
+    return FatigueLevel.normal, confidence
 
 
 # ── Signal sub-functions ───────────────────────────────────────────────────────
+
 
 def _hrv_stress(hrv_ms: float) -> float:
     """HRV < 20ms = max stress, > 80ms = no stress."""

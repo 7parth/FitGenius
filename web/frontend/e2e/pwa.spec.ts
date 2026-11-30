@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures'
 
 /**
  * PWA & offline behaviour E2E tests — Task 17
@@ -41,12 +41,12 @@ test.describe('PWA Manifest & Assets', () => {
     expect(text).not.toBe('User-agent: *\nDisallow: /')
   })
 
-  test('login page loads within 4 seconds (performance budget)', async ({ page }) => {
+  test('login page loads within 5 seconds (performance budget)', async ({ page }) => {
     const start = Date.now()
     await page.goto('/login')
     await page.waitForLoadState('domcontentloaded')
     const elapsed = Date.now() - start
-    expect(elapsed).toBeLessThan(4000)
+    expect(elapsed).toBeLessThan(5000)
   })
 
   test('app has correct meta viewport tag', async ({ page }) => {

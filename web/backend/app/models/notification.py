@@ -1,8 +1,14 @@
-from sqlalchemy import String, Boolean, Enum, ForeignKey
+import enum
+from typing import TYPE_CHECKING
+
+from sqlalchemy import Boolean, Enum, ForeignKey, String
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from .base import Base, UUIDMixin, TimestampMixin
-import enum
+
+from .base import Base, TimestampMixin, UUIDMixin
+
+if TYPE_CHECKING:
+    from .user import User
 
 
 class NotificationType(str, enum.Enum):

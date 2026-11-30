@@ -3,15 +3,15 @@ from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import get_current_active_user
+from app.ml.recommendation_engine import get_recommendation
+from app.models.recommendation import FeedbackRating, Recommendation
 from app.models.user import User
-from app.models.recommendation import Recommendation, FeedbackRating
 from app.schemas.recommendation import (
     GenerateRecommendationRequest,
     RecommendationFeedbackRequest,
-    RecommendationResponse,
     RecommendationHistoryResponse,
+    RecommendationResponse,
 )
-from app.ml.recommendation_engine import get_recommendation
 
 router = APIRouter()
 
@@ -22,7 +22,16 @@ async def generate_recommendation(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
-    rec = get_recommendation(current_user, db, context_override=body.context_override)
+    preferences = body.model_dump(exclude_none=True, exclude={"context_override"})
+    context_override = body.context_override or {}
+    if body.target_muscles:
+        context_override = {**context_override, "target_muscles": body.target_muscles}
+    rec = get_recommendation(
+        current_user,
+        db,
+        context_override=context_override or None,
+        preferences=preferences,
+    )
     db.add(rec)
     db.commit()
     db.refresh(rec)
@@ -51,10 +60,14 @@ async def submit_feedback(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
-    rec = db.query(Recommendation).filter(
-        Recommendation.id == body.recommendation_id,
-        Recommendation.user_id == current_user.id,
-    ).first()
+    rec = (
+        db.query(Recommendation)
+        .filter(
+            Recommendation.id == body.recommendation_id,
+            Recommendation.user_id == current_user.id,
+        )
+        .first()
+    )
     if not rec:
         raise HTTPException(status_code=404, detail="Recommendation not found")
 
@@ -62,8 +75,8 @@ async def submit_feedback(
     if body.rating:
         try:
             rec.feedback_rating = FeedbackRating(body.rating)
-        except ValueError:
-            raise HTTPException(status_code=400, detail="Invalid rating value")
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail="Invalid rating value") from exc
     rec.feedback_notes = body.notes
     db.commit()
     db.refresh(rec)

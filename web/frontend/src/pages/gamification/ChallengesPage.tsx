@@ -3,6 +3,7 @@ import { Flag, Users, Clock, CheckCircle2, Zap } from 'lucide-react'
 import { api, getErrorMessage } from '@/lib/api'
 import { cn } from '@/lib/utils'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import { toast } from '@/components/ui/Toast'
 
 export default function ChallengesPage() {
   const qc = useQueryClient()
@@ -15,7 +16,11 @@ export default function ChallengesPage() {
   const joinMutation = useMutation({
     mutationFn: (challengeId: string) =>
       api.post('/gamification/challenges/join', { challenge_id: challengeId }),
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['challenges'] }),
+    onSuccess: () => {
+      toast.success('You joined the challenge.')
+      qc.invalidateQueries({ queryKey: ['challenges'] })
+    },
+    onError: error => toast.error(getErrorMessage(error)),
   })
 
   const typeColors: Record<string, string> = {
@@ -86,13 +91,14 @@ export default function ChallengesPage() {
                   <span className="text-primary-400 font-medium">+{ch.points_reward} pts</span>
                 </div>
 
+                {ch.is_joined && ch.progress != null && <div className="text-xs text-gray-400">Progress: {Math.round(ch.progress * 100)}%</div>}
                 <button
                   onClick={() => joinMutation.mutate(ch.id)}
-                  disabled={joinMutation.isPending}
+                  disabled={joinMutation.isPending || ch.is_joined}
                   className="btn-primary w-full text-sm py-2 flex items-center justify-center gap-2"
                 >
                   <CheckCircle2 className="w-4 h-4" aria-hidden="true" />
-                  {joinMutation.isPending ? 'Joining…' : 'Join Challenge'}
+                  {joinMutation.isPending ? 'Joining…' : ch.is_joined ? 'Joined' : 'Join Challenge'}
                 </button>
               </div>
             )

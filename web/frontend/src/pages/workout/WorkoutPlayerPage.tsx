@@ -67,7 +67,6 @@ export default function WorkoutPlayerPage() {
   }
 
   const exercises = session.exercises ?? []
-  const activeEx = exercises[activeExIdx]
 
   const logSet = (seId: string, setNum: number) => {
     const inputs = setInputs[`${seId}-${setNum}`] ?? {}

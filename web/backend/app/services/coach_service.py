@@ -2,8 +2,10 @@
 AI Coach service — powered by LangChain and Groq LPU high-speed inference.
 API keys are kept strictly server-side and never exposed to the frontend.
 """
+
 import logging
 from typing import Any
+
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -15,18 +17,26 @@ logger = logging.getLogger("fitgenius.coach")
 
 _SYSTEM_PROMPT = """You are Coach Genesis, the premier Precision Bio-AI Coach in the FitGenius platform.
 You are powered by LangChain and Groq LPU high-speed inference.
-Your mission is to provide science-backed, personalized fitness coaching, workout adjustments, nutrition guidance, posture/form cues, and recovery periodization.
+Your mission is to provide science-backed, personalized fitness coaching, workout adjustments,
+nutrition guidance, posture/form cues, and recovery periodization.
 
 Core Persona & Guidelines:
 - High-tech, analytical, encouraging, and authoritative sports science persona.
-- Ground advice in modern exercise physiology: progressive overload, mechanical tension, RPE (Rate of Perceived Exertion), VBT (Velocity-Based Training), HRV (Heart Rate Variability), and autonomic recovery.
+- Ground advice in modern exercise physiology: progressive overload, mechanical tension,
+  RPE (Rate of Perceived Exertion), VBT (Velocity-Based Training), HRV (Heart Rate Variability),
+  and autonomic recovery.
 - When a user asks about muscle soreness, fatigue, or joint discomfort:
-  * Recommend intelligent biomechanical exercise swaps (e.g., swapping high axial compression movements like heavy Barbell Squats/Deadlifts for low-shear movements like Glute Bridges, Bulgarian Split Squats, or Seated Leg Curls).
+  * Recommend intelligent biomechanical exercise swaps (e.g., swapping high axial compression
+    movements like heavy Barbell Squats/Deadlifts for low-shear movements like Glute Bridges,
+    Bulgarian Split Squats, or Seated Leg Curls).
   * Highlight targeted active recovery protocols (e.g. mobility, contrast therapy, hydration).
   * For medical conditions or sharp pain, always recommend consulting a licensed healthcare provider.
-- For form questions, provide concise, numbered, step-by-step kinetic cues (e.g., foot tripod, bracing, bar path, inflection tempo like 3-1-1-0).
-- Keep responses focused, structured, and visually engaging (using markdown bullet points, bold tags, and clear sections).
-- Always incorporate the user's biometric context (readiness score, HRV, recent workout history) into your reasoning.
+- For form questions, provide concise, numbered, step-by-step kinetic cues
+  (e.g., foot tripod, bracing, bar path, inflection tempo like 3-1-1-0).
+- Keep responses focused, structured, and visually engaging
+  (using markdown bullet points, bold tags, and clear sections).
+- Always incorporate the user's biometric context (readiness score, HRV, recent workout history)
+  into your reasoning.
 """
 
 
@@ -35,18 +45,15 @@ async def get_coach_reply(
     user: User,
     db: Session,
 ) -> tuple[str, int, int, dict[str, str]]:
-    """
-    Send messages through LangChain Groq and return (reply_text, prompt_tokens, completion_tokens, engine_info).
-    Falls back gracefully if Groq is not configured or encounters an issue.
-    """
+    """Send messages through LangChain Groq and return reply, token counts, and engine info."""
     profile_context = _build_profile_context(user, db)
     system_content = f"{_SYSTEM_PROMPT}\n\n[Active Biometric & User Telemetry Context]\n{profile_context}"
 
     # 1. Try LangChain Groq if GROQ_API_KEY is configured
     if settings.GROQ_API_KEY:
         try:
+            from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
             from langchain_groq import ChatGroq
-            from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 
             chat = ChatGroq(
                 api_key=settings.GROQ_API_KEY,
@@ -149,7 +156,10 @@ def get_engine_status() -> dict[str, Any]:
         provider = "LangChain Groq Ready"
         model = settings.GROQ_MODEL
         status = "ready"
-        description = f"LangChain Groq integration ready. Add GROQ_API_KEY in web/.env to stream live {settings.GROQ_MODEL}."
+        description = (
+            f"LangChain Groq integration ready. Add GROQ_API_KEY in web/.env to stream "
+            f"live {settings.GROQ_MODEL}."
+        )
 
     return {
         "provider": provider,
@@ -244,40 +254,52 @@ def _generate_contextual_bio_reply(
     if any(k in last_query for k in ["back", "sore", "pain", "tight", "ache", "spine", "lumbar"]):
         reply = (
             f"**Coach Genesis Protocol Alignment for {user_name}**:\n\n"
-            "I've cross-referenced your query with your biometric telemetry. Localized lumbar tightness is common following spinal compression or heavy axial loading.\n\n"
+            "I've cross-referenced your query with your biometric telemetry. Localized lumbar "
+            "tightness is common following spinal compression or heavy axial loading.\n\n"
             "**Recommended Routine Adaptation (Low-Impact Lower Body)**:\n"
-            "1. **Swap Heavy Barbell Deadlifts** ➔ **Elevated Glute Bridges** (4 sets × 12 reps, 2s peak isometric hold) to load the posterior chain with zero lumbar shear.\n"
-            "2. **Swap Back Squats** ➔ **Dumbbell Bulgarian Split Squats** (3 sets × 10 reps/side) with a 15° torso tilt.\n"
-            "3. **Decompression Finisher** ➔ **Hanging Straight Leg Core Compression** (3 sets × 12 reps) for gentle spinal traction.\n\n"
-            "*Biometric Note: Ensure 500ml electrolyte rehydration and 10 minutes of cat-cow and couch-stretch mobility.*"
+            "1. **Swap Heavy Barbell Deadlifts** ➔ **Elevated Glute Bridges** "
+            "(4 sets × 12 reps, 2s peak isometric hold) to load the posterior chain with zero "
+            "lumbar shear.\n"
+            "2. **Swap Back Squats** ➔ **Dumbbell Bulgarian Split Squats** "
+            "(3 sets × 10 reps/side) with a 15° torso tilt.\n"
+            "3. **Decompression Finisher** ➔ **Hanging Straight Leg Core Compression** "
+            "(3 sets × 12 reps) for gentle spinal traction.\n\n"
+            "*Biometric Note: Ensure 500ml electrolyte rehydration and 10 minutes of cat-cow "
+            "and couch-stretch mobility.*"
         )
     elif any(k in last_query for k in ["diet", "food", "protein", "macro", "nutrition", "meal", "calorie"]):
         reply = (
             f"**Nutritional Telemetry Synthesis for {user_name}**:\n\n"
-            "To support optimal glycogen replenishment and myofibrillar protein synthesis, here is a targeted high-protein fuel profile:\n\n"
-            "- **Post-Workout Anabolic Bowl**: 180g Grilled Chicken Breast or Tempeh, 150g Quinoa, 1/2 Avocado, Steamed Broccoli (Approx. 620 kcal, **52g Protein**, 54g Carbs, 18g Healthy Fats).\n"
-            "- **Hydration & Mineral Balance**: 600ml water with 400mg sodium and 200mg potassium to replenish kinetic sweat loss.\n\n"
+            "To support optimal glycogen replenishment and myofibrillar protein synthesis, "
+            "here is a targeted high-protein fuel profile:\n\n"
+            "- **Post-Workout Anabolic Bowl**: 180g Grilled Chicken Breast or Tempeh, 150g "
+            "Quinoa, 1/2 Avocado, Steamed Broccoli (Approx. 620 kcal, **52g Protein**, 54g Carbs, "
+            "18g Healthy Fats).\n"
+            "- **Hydration & Mineral Balance**: 600ml water with 400mg sodium and 200mg "
+            "potassium to replenish kinetic sweat loss.\n\n"
             "Maintaining 1.6–2.2g of protein per kg of body weight will ensure rapid motor unit recovery."
         )
     elif any(k in last_query for k in ["deadlift", "squat", "bench", "form", "pose", "technique"]):
         reply = (
-            f"**Computer Vision Kinetic Cue Checklist**:\n\n"
+            "**Computer Vision Kinetic Cue Checklist**:\n\n"
             "Here is the 33-keypoint calibration checklist for optimal force transmission:\n\n"
-            "1. **Foot Tripod Anchor**: Root heels, first metatarsal, and fifth metatarsal firmly into the floor.\n"
-            "2. **Intra-Abdominal Bracing**: Breathe deep into the diaphragm, expanding 360° against your core belt.\n"
+            "1. **Foot Tripod Anchor**: Root heels, first metatarsal, and fifth metatarsal "
+            "firmly into the floor.\n"
+            "2. **Intra-Abdominal Bracing**: Breathe deep into the diaphragm, expanding 360° "
+            "against your core belt.\n"
             "3. **Scapular Depression**: Pull lats down into back pockets to secure the glenohumeral joint.\n"
-            "4. **Kinetic Tempo**: Follow a strict **3-1-1-0 tempo** (3s controlled eccentric, 1s inflection pause, explosive concentric).\n\n"
+            "4. **Kinetic Tempo**: Follow a strict **3-1-1-0 tempo** "
+            "(3s controlled eccentric, 1s inflection pause, explosive concentric).\n\n"
             "You can launch our **Pose Tracker Studio** to verify joint angles live at 60 FPS!"
         )
     else:
         reply = (
             f"**Coach Genesis Telemetry Stream Active**:\n\n"
             f"Greetings {user_name}. Neural inferences are calibrated against your goals. "
-            "Whether you need real-time workout periodization, exercise biomechanics swaps, or recovery advice based on your HRV and sleep architecture, I am ready.\n\n"
+            "Whether you need real-time workout periodization, exercise biomechanics swaps, or "
+            "recovery advice based on your HRV and sleep architecture, I am ready.\n\n"
             "How can I calibrate your training today?"
         )
-
-
 
     prompt_tokens = len(last_query.split()) * 2
     completion_tokens = len(reply.split()) * 2

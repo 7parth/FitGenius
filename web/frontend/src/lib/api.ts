@@ -2,7 +2,7 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios'
 import { useAuthStore } from '@/store/authStore'
 
-const BASE_URL = import.meta.env.VITE_API_URL || '/api'
+const BASE_URL = import.meta.env.VITE_API_BASE_URL || '/api'
 
 export const api = axios.create({
   baseURL: BASE_URL,
@@ -65,8 +65,8 @@ api.interceptors.response.use(
         const response = await axios.post(`${BASE_URL}/auth/refresh`, {
           refresh_token: refreshToken
         })
-        const { access_token } = response.data
-        useAuthStore.getState().setAccessToken(access_token)
+        const { access_token, refresh_token } = response.data
+        useAuthStore.getState().setTokens(access_token, refresh_token)
         processQueue(null, access_token)
         originalRequest.headers.Authorization = `Bearer ${access_token}`
         return api(originalRequest)
@@ -119,6 +119,9 @@ export const exportUserData = async () => {
   window.URL.revokeObjectURL(url)
 }
 
+export const deleteAccount = (password: string) =>
+  api.delete('/profile/account', { data: { password, confirm: true } })
+
 export const nutritionApi = {
   getTodaySummary: (date?: string) =>
     api.get(`/nutrition/today${date ? `?target_date=${date}` : ''}`).then((r) => r.data),
@@ -135,5 +138,4 @@ export const nutritionApi = {
 }
 
 export default api
-
 

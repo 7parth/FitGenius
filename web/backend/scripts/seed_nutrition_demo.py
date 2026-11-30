@@ -11,7 +11,7 @@ or development data.
 import argparse
 import os
 import sys
-from datetime import date
+from datetime import UTC, date, datetime
 
 _BACKEND_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if _BACKEND_ROOT not in sys.path:
@@ -54,13 +54,20 @@ SAMPLE_MEALS = [
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--email", required=True, help="Existing account to receive demo nutrition data")
-    parser.add_argument("--date", type=date.fromisoformat, default=date.today(), help="Date to seed (YYYY-MM-DD); defaults to today")
+    parser.add_argument(
+        "--date",
+        type=date.fromisoformat,
+        default=datetime.now(UTC).date(),
+        help="Date to seed (YYYY-MM-DD); defaults to today",
+    )
     args = parser.parse_args()
 
     with SessionLocal() as db:
         user = db.scalar(select(User).where(User.email == args.email.strip().lower()))
         if not user:
-            parser.error("No existing account matches that email; register the account before seeding sample data.")
+            parser.error(
+                "No existing account matches that email; register the account before seeding sample data."
+            )
 
         goal = db.scalar(select(UserNutritionGoal).where(UserNutritionGoal.user_id == user.id))
         if not goal:
@@ -74,12 +81,14 @@ def main() -> None:
             )
             db.add(goal)
 
-        existing_names = set(db.scalars(
-            select(NutritionLog.name).where(
-                NutritionLog.user_id == user.id,
-                NutritionLog.log_date == args.date,
-            )
-        ).all())
+        existing_names = set(
+            db.scalars(
+                select(NutritionLog.name).where(
+                    NutritionLog.user_id == user.id,
+                    NutritionLog.log_date == args.date,
+                )
+            ).all()
+        )
         created = 0
         for sample in SAMPLE_MEALS:
             if sample["name"] in existing_names:

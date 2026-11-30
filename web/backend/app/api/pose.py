@@ -1,25 +1,25 @@
-from fastapi import APIRouter, Depends, Query, HTTPException
+from datetime import UTC, datetime
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
-from datetime import datetime, timezone
 
 from app.core.database import get_db
 from app.core.deps import get_current_active_user
-from app.models.user import User
-from app.models.workout import ExercisePerformance, WorkoutSessionExercise, WorkoutSession, SessionStatus
 from app.models.exercise import Exercise
-from pydantic import BaseModel, Field
-from typing import Optional
+from app.models.user import User
+from app.models.workout import ExercisePerformance, SessionStatus, WorkoutSession, WorkoutSessionExercise
 
 router = APIRouter()
 
 
 class PoseSessionRecord(BaseModel):
-    session_exercise_id: Optional[str] = None
-    exercise_key: Optional[str] = None
+    session_exercise_id: str | None = None
+    exercise_key: str | None = None
     set_number: int = Field(ge=1)
     pose_score: float = Field(ge=0, le=100)
     reps_completed: int = Field(default=0, ge=0)
-    feedback: Optional[str] = None
+    feedback: str | None = None
 
 
 class PoseSessionResponse(BaseModel):
@@ -27,10 +27,10 @@ class PoseSessionResponse(BaseModel):
     exercise_name: str
     set_number: int
     pose_score: float
-    reps_completed: Optional[int] = None
-    feedback: Optional[str]
+    reps_completed: int | None = None
+    feedback: str | None
     recorded_at: str
-    session_id: Optional[str] = None
+    session_id: str | None = None
 
 
 @router.post("/sessions/record", response_model=PoseSessionResponse, status_code=201)
@@ -41,32 +41,49 @@ async def record_pose(
 ):
     """Store a pose analysis score for a set. Called from the frontend after MediaPipe analysis."""
     session_id = None
-    se = (
-        db.query(WorkoutSessionExercise)
-        .join(WorkoutSession)
-        .filter(
-            WorkoutSessionExercise.id == body.session_exercise_id,
-            WorkoutSession.user_id == current_user.id,
+    se = None
+    if body.session_exercise_id:
+        se = (
+            db.query(WorkoutSessionExercise)
+            .join(WorkoutSession)
+            .filter(
+                WorkoutSessionExercise.id == body.session_exercise_id,
+                WorkoutSession.user_id == current_user.id,
+            )
+            .first()
         )
-        .first()
-    )
-    if se:
+        if not se:
+            raise HTTPException(status_code=404, detail="Session exercise not found")
         session_id = se.session_id
     elif body.exercise_key:
-        exercise = db.query(Exercise).filter(
-            Exercise.pose_model_key == body.exercise_key,
-            Exercise.supports_pose_analysis == True,  # noqa: E712
-            Exercise.is_active == True,  # noqa: E712
-        ).first()
+        exercise = (
+            db.query(Exercise)
+            .filter(
+                Exercise.pose_model_key == body.exercise_key,
+                Exercise.supports_pose_analysis == True,  # noqa: E712
+                Exercise.is_active == True,  # noqa: E712
+            )
+            .first()
+        )
         if not exercise:
             raise HTTPException(status_code=404, detail="Pose-supported exercise not found")
-        now = datetime.now(timezone.utc).isoformat()
-        session = WorkoutSession(user_id=current_user.id, name=f"Pose session: {exercise.name}",
-                                 status=SessionStatus.in_progress, started_at=now)
+        now = datetime.now(UTC).isoformat()
+        session = WorkoutSession(
+            user_id=current_user.id,
+            name=f"Pose session: {exercise.name}",
+            status=SessionStatus.in_progress,
+            started_at=now,
+        )
         db.add(session)
         db.flush()
-        se = WorkoutSessionExercise(session_id=session.id, exercise_id=exercise.id, order_index=0,
-                                    planned_sets=4, planned_reps=12, rest_seconds=90)
+        se = WorkoutSessionExercise(
+            session_id=session.id,
+            exercise_id=exercise.id,
+            order_index=0,
+            planned_sets=4,
+            planned_reps=12,
+            rest_seconds=90,
+        )
         db.add(se)
         db.flush()
         session_id = session.id
@@ -78,11 +95,15 @@ async def record_pose(
         raise HTTPException(status_code=400, detail="Pose session is no longer in progress")
 
     # Upsert performance row with pose score
-    perf = db.query(ExercisePerformance).filter(
-        ExercisePerformance.session_exercise_id == se.id,
-        ExercisePerformance.set_number == body.set_number,
-    ).first()
-    now_iso = datetime.now(timezone.utc).isoformat()
+    perf = (
+        db.query(ExercisePerformance)
+        .filter(
+            ExercisePerformance.session_exercise_id == se.id,
+            ExercisePerformance.set_number == body.set_number,
+        )
+        .first()
+    )
+    now_iso = datetime.now(UTC).isoformat()
     if perf:
         perf.pose_score = body.pose_score
         perf.reps_completed = body.reps_completed

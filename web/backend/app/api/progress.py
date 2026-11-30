@@ -1,21 +1,22 @@
+from collections import defaultdict
+from datetime import UTC, datetime, timedelta
+
 from fastapi import APIRouter, Depends, Query
 from sqlalchemy.orm import Session
-from collections import defaultdict
-from datetime import datetime, timezone, timedelta
 
 from app.core.database import get_db
 from app.core.deps import get_current_active_user
-from app.models.user import User
-from app.models.workout import WorkoutSession, WorkoutSessionExercise, ExercisePerformance, SessionStatus
 from app.models.gamification import UserGamification
+from app.models.user import User
+from app.models.workout import SessionStatus, WorkoutSession, WorkoutSessionExercise
 from app.schemas.progress import (
-    ProgressSummaryResponse,
-    ProgressHistoryResponse,
-    ProgressHistoryPoint,
-    ActivityCalendarResponse,
     ActivityCalendarDay,
-    PersonalRecord,
+    ActivityCalendarResponse,
     ExerciseProgressResponse,
+    PersonalRecord,
+    ProgressHistoryPoint,
+    ProgressHistoryResponse,
+    ProgressSummaryResponse,
 )
 
 router = APIRouter()
@@ -35,7 +36,7 @@ async def get_progress_summary(
         .all()
     )
 
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     week_start = now - timedelta(days=7)
     month_start = now - timedelta(days=30)
 
@@ -43,17 +44,13 @@ async def get_progress_summary(
     total_volume = sum(s.total_volume_kg for s in sessions)
     total_calories = sum(s.total_calories for s in sessions)
     sessions_week = sum(
-        1 for s in sessions
-        if s.completed_at and datetime.fromisoformat(s.completed_at) >= week_start
+        1 for s in sessions if s.completed_at and datetime.fromisoformat(s.completed_at) >= week_start
     )
     sessions_month = sum(
-        1 for s in sessions
-        if s.completed_at and datetime.fromisoformat(s.completed_at) >= month_start
+        1 for s in sessions if s.completed_at and datetime.fromisoformat(s.completed_at) >= month_start
     )
 
-    gam = db.query(UserGamification).filter(
-        UserGamification.user_id == current_user.id
-    ).first()
+    gam = db.query(UserGamification).filter(UserGamification.user_id == current_user.id).first()
     streak = gam.current_streak_days if gam else 0
     avg_duration = (total_duration / 60 / len(sessions)) if sessions else 0.0
 
@@ -77,7 +74,7 @@ async def get_progress_history(
     db: Session = Depends(get_db),
 ):
     period_days = {"7d": 7, "30d": 30, "90d": 90, "1y": 365}[period]
-    since = datetime.now(timezone.utc) - timedelta(days=period_days)
+    since = datetime.now(UTC) - timedelta(days=period_days)
 
     sessions = (
         db.query(WorkoutSession)
@@ -87,10 +84,7 @@ async def get_progress_history(
         )
         .all()
     )
-    sessions = [
-        s for s in sessions
-        if s.completed_at and datetime.fromisoformat(s.completed_at) >= since
-    ]
+    sessions = [s for s in sessions if s.completed_at and datetime.fromisoformat(s.completed_at) >= since]
 
     daily: dict[str, float] = defaultdict(float)
     for s in sessions:
@@ -104,10 +98,7 @@ async def get_progress_history(
         elif metric == "sessions":
             daily[day] += 1
 
-    data = [
-        ProgressHistoryPoint(date=date, value=round(val, 2))
-        for date, val in sorted(daily.items())
-    ]
+    data = [ProgressHistoryPoint(date=date, value=round(val, 2)) for date, val in sorted(daily.items())]
     return ProgressHistoryResponse(metric=metric, period=period, data=data)
 
 
@@ -122,6 +113,7 @@ async def get_exercise_progress(
     exercise = db.query(Exercise).filter(Exercise.id == exercise_id).first()
     if not exercise:
         from fastapi import HTTPException
+
         raise HTTPException(status_code=404, detail="Exercise not found")
 
     session_exercises = (
@@ -150,10 +142,7 @@ async def get_exercise_progress(
                 vol = (perf.weight_kg or 0) * (perf.reps_completed or 1)
                 history_by_date[day] = history_by_date.get(day, 0) + vol
 
-    history = [
-        ProgressHistoryPoint(date=d, value=round(v, 2))
-        for d, v in sorted(history_by_date.items())
-    ]
+    history = [ProgressHistoryPoint(date=d, value=round(v, 2)) for d, v in sorted(history_by_date.items())]
 
     return ExerciseProgressResponse(
         exercise_id=exercise_id,
@@ -187,7 +176,9 @@ async def get_personal_records(
             ex_id = se.exercise_id
             if ex_id not in records:
                 records[ex_id] = {"weight": None, "reps": None, "at": None}
-            if perf.weight_kg and (records[ex_id]["weight"] is None or perf.weight_kg > records[ex_id]["weight"]):
+            if perf.weight_kg and (
+                records[ex_id]["weight"] is None or perf.weight_kg > records[ex_id]["weight"]
+            ):
                 records[ex_id]["weight"] = perf.weight_kg
                 records[ex_id]["at"] = se.session.completed_at
 
@@ -195,13 +186,15 @@ async def get_personal_records(
     for ex_id, data in records.items():
         ex = db.query(Exercise).filter(Exercise.id == ex_id).first()
         if ex:
-            result.append(PersonalRecord(
-                exercise_id=ex_id,
-                exercise_name=ex.name,
-                record_weight_kg=data["weight"],
-                record_reps=data["reps"],
-                achieved_at=data["at"] or "",
-            ))
+            result.append(
+                PersonalRecord(
+                    exercise_id=ex_id,
+                    exercise_name=ex.name,
+                    record_weight_kg=data["weight"],
+                    record_reps=data["reps"],
+                    achieved_at=data["at"] or "",
+                )
+            )
     return result
 
 
@@ -212,7 +205,7 @@ async def get_activity_calendar(
     db: Session = Depends(get_db),
 ):
     if not year:
-        year = datetime.now(timezone.utc).year
+        year = datetime.now(UTC).year
 
     sessions = (
         db.query(WorkoutSession)

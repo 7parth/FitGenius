@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures'
 
 /**
  * Accessibility (WCAG 2.1 AA) E2E tests — Tasks 11 & 17
@@ -52,12 +52,12 @@ test.describe('Accessibility — Public Pages', () => {
   test('login form fields have associated labels', async ({ page }) => {
     await page.goto('/login')
     await expect(page.getByLabel(/email/i)).toBeVisible()
-    await expect(page.getByLabel(/password/i)).toBeVisible()
+    await expect(page.getByLabel('Password', { exact: true })).toBeVisible()
   })
 
   test('404 page renders correctly', async ({ page }) => {
     await page.goto('/this-route-does-not-exist-xyz')
-    await expect(page.getByRole('heading', { name: /not found|404/i })).toBeVisible()
+    await expect(page.getByRole('heading', { name: 'Page not found' })).toBeVisible()
     await expect(page.getByRole('link', { name: /home|dashboard/i })).toBeVisible()
   })
 

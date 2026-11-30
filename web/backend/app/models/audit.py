@@ -1,8 +1,10 @@
-from sqlalchemy import String, Enum, ForeignKey, Text
+import enum
+
+from sqlalchemy import Enum, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
-from .base import Base, UUIDMixin, TimestampMixin
-import enum
+
+from .base import Base, TimestampMixin, UUIDMixin
 
 
 class AuditAction(str, enum.Enum):
@@ -11,6 +13,7 @@ class AuditAction(str, enum.Enum):
     user_login = "user_login"
     user_logout = "user_logout"
     password_changed = "password_changed"
+    account_deleted = "account_deleted"
     # Admin
     user_deactivated = "user_deactivated"
     user_role_changed = "user_role_changed"
@@ -30,9 +33,7 @@ class AuditLog(Base, UUIDMixin, TimestampMixin):
 
     actor_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
     target_id: Mapped[str | None] = mapped_column(String(36), nullable=True, index=True)
-    action: Mapped[str] = mapped_column(
-        Enum(AuditAction, name="audit_action"), nullable=False, index=True
-    )
+    action: Mapped[str] = mapped_column(Enum(AuditAction, name="audit_action"), nullable=False, index=True)
     resource_type: Mapped[str | None] = mapped_column(String(100), nullable=True)
     ip_address: Mapped[str | None] = mapped_column(String(50), nullable=True)
     user_agent: Mapped[str | None] = mapped_column(Text, nullable=True)

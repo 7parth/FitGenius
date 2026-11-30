@@ -1,15 +1,14 @@
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session
-from sqlalchemy import select, func, update, delete
-from typing import Optional
 
 from app.core.database import get_db
 from app.core.deps import get_current_active_user
-from app.models.user import User
 from app.models.notification import Notification
+from app.models.user import User
 from app.schemas.notification import (
-    NotificationResponse,
     NotificationListResponse,
+    NotificationResponse,
     UnreadCountResponse,
 )
 
@@ -41,14 +40,9 @@ def get_notifications(
     unread_count = db.scalar(unread_query) or 0
 
     # Paginate ordered by latest
-    items = (
-        db.scalars(
-            query.order_by(Notification.created_at.desc())
-            .offset((page - 1) * page_size)
-            .limit(page_size)
-        )
-        .all()
-    )
+    items = db.scalars(
+        query.order_by(Notification.created_at.desc()).offset((page - 1) * page_size).limit(page_size)
+    ).all()
 
     return NotificationListResponse(
         items=[NotificationResponse.model_validate(item) for item in items],
@@ -137,4 +131,4 @@ def delete_notification(
 
     db.delete(notif)
     db.commit()
-    return None
+    return

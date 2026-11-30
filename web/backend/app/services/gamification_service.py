@@ -4,19 +4,22 @@ Gamification service.
 Points formula: base(difficulty) × duration_multiplier × streak_multiplier.
 Leaderboard data is stored in PostgreSQL.
 """
-from datetime import date, datetime, timezone
+
+from datetime import UTC, date, datetime
+
 from sqlalchemy.orm import Session
 
 from app.models.gamification import Achievement, UserAchievement, UserGamification
 from app.models.user import User
 from app.models.workout import WorkoutSession
-from app.schemas.gamification import LeaderboardResponse, LeaderboardEntry
+from app.schemas.gamification import LeaderboardEntry, LeaderboardResponse
 
 # ── Points constants ───────────────────────────────────────────────────────────
 _BASE_POINTS = {"beginner": 50, "intermediate": 100, "advanced": 150}
 _LEVEL_THRESHOLDS = [0, 500, 1500, 3500, 7000, 12000, 20000, 30000, 45000, 65000]
 
 # ── Public API ─────────────────────────────────────────────────────────────────
+
 
 def award_session_points(session: WorkoutSession, db: Session) -> int:
     """
@@ -48,7 +51,7 @@ def award_session_points(session: WorkoutSession, db: Session) -> int:
     points = int(base * duration_mult * streak_mult)
 
     # Update streak
-    today = date.today().isoformat()
+    today = date.today().isoformat()  # noqa: DTZ011 — streak days follow the server's local calendar day
     _update_streak(gam, today)
 
     # Update totals
@@ -77,6 +80,7 @@ def compute_leaderboard(current_user_id: str, limit: int, db: Session) -> Leader
 
 
 # ── Internal helpers ───────────────────────────────────────────────────────────
+
 
 def _get_or_create_gamification(user_id: str, db: Session) -> UserGamification:
     gam = db.query(UserGamification).filter(UserGamification.user_id == user_id).first()
@@ -135,14 +139,16 @@ def _leaderboard_from_db(current_user_id: str, limit: int, db: Session) -> Leade
         is_current = gam.user_id == current_user_id
         if is_current:
             current_user_rank = rank
-        entries.append(LeaderboardEntry(
-            rank=rank,
-            display_name=user.display_name,   # NEVER email
-            total_points=gam.weekly_points,
-            current_streak_days=gam.current_streak_days,
-            level=gam.level,
-            is_current_user=is_current,
-        ))
+        entries.append(
+            LeaderboardEntry(
+                rank=rank,
+                display_name=user.display_name,  # NEVER email
+                total_points=gam.weekly_points,
+                current_streak_days=gam.current_streak_days,
+                level=gam.level,
+                is_current_user=is_current,
+            )
+        )
 
     # If current user outside top N
     if not any(e.is_current_user for e in entries):
@@ -161,13 +167,13 @@ def _leaderboard_from_db(current_user_id: str, limit: int, db: Session) -> Leade
 # ── Achievement checks ─────────────────────────────────────────────────────────
 
 _ACHIEVEMENT_CHECKS = [
-    ("first_workout",   lambda ctx: ctx["total_sessions"] >= 1),
-    ("ten_workouts",    lambda ctx: ctx["total_sessions"] >= 10),
-    ("fifty_workouts",  lambda ctx: ctx["total_sessions"] >= 50),
-    ("week_streak",     lambda ctx: ctx["streak"] >= 7),
-    ("month_streak",    lambda ctx: ctx["streak"] >= 30),
-    ("level_5",         lambda ctx: ctx["level"] >= 5),
-    ("level_10",        lambda ctx: ctx["level"] >= 10),
+    ("first_workout", lambda ctx: ctx["total_sessions"] >= 1),
+    ("ten_workouts", lambda ctx: ctx["total_sessions"] >= 10),
+    ("fifty_workouts", lambda ctx: ctx["total_sessions"] >= 50),
+    ("week_streak", lambda ctx: ctx["streak"] >= 7),
+    ("month_streak", lambda ctx: ctx["streak"] >= 30),
+    ("level_5", lambda ctx: ctx["level"] >= 5),
+    ("level_10", lambda ctx: ctx["level"] >= 10),
 ]
 
 
@@ -177,11 +183,13 @@ def _check_achievements(
     session: WorkoutSession,
     db: Session,
 ) -> None:
-    from app.models.workout import WorkoutSession as WS, SessionStatus
+    from app.models.workout import SessionStatus, WorkoutSession
 
-    total_sessions = db.query(WS).filter(
-        WS.user_id == user.id, WS.status == SessionStatus.completed
-    ).count()
+    total_sessions = (
+        db.query(WorkoutSession)
+        .filter(WorkoutSession.user_id == user.id, WorkoutSession.status == SessionStatus.completed)
+        .count()
+    )
 
     ctx = {
         "total_sessions": total_sessions,
@@ -191,9 +199,7 @@ def _check_achievements(
 
     earned_slugs = {
         ua.achievement.slug
-        for ua in db.query(UserAchievement)
-        .filter(UserAchievement.user_id == user.id)
-        .all()
+        for ua in db.query(UserAchievement).filter(UserAchievement.user_id == user.id).all()
     }
 
     for slug, check_fn in _ACHIEVEMENT_CHECKS:
@@ -205,7 +211,7 @@ def _check_achievements(
                 ua = UserAchievement(
                     user_id=user.id,
                     achievement_id=achievement.id,
-                    earned_at=datetime.now(timezone.utc).isoformat(),
+                    earned_at=datetime.now(UTC).isoformat(),
                     context=ctx,
                 )
                 db.add(ua)

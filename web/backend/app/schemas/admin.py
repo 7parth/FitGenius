@@ -1,5 +1,4 @@
-from pydantic import BaseModel, EmailStr
-from typing import Optional
+from pydantic import BaseModel
 
 
 class AdminUserListItem(BaseModel):
@@ -22,9 +21,9 @@ class AdminUserListResponse(BaseModel):
 
 
 class AdminUserUpdate(BaseModel):
-    is_active: Optional[bool] = None
-    role: Optional[str] = None
-    display_name: Optional[str] = None
+    is_active: bool | None = None
+    role: str | None = None
+    display_name: str | None = None
 
 
 class AdminStatsResponse(BaseModel):
@@ -44,5 +43,5 @@ class ChallengeCreate(BaseModel):
     goal_criteria: dict
     starts_at: str
     ends_at: str
-    max_participants: Optional[int] = None
-    badge_id: Optional[str] = None
+    max_participants: int | None = None
+    badge_id: str | None = None

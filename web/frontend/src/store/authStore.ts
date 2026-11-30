@@ -10,6 +10,7 @@ interface AuthState {
 
   setAuth: (user: User, accessToken: string, refreshToken: string) => void
   setAccessToken: (token: string) => void
+  setTokens: (accessToken: string, refreshToken?: string | null) => void
   setUser: (user: User) => void
   logout: () => void
 }
@@ -26,6 +27,12 @@ export const useAuthStore = create<AuthState>()(
         set({ user, accessToken, refreshToken, isAuthenticated: true }),
 
       setAccessToken: (token) => set({ accessToken: token }),
+
+      setTokens: (accessToken, refreshToken) =>
+        set((state) => ({
+          accessToken,
+          refreshToken: refreshToken ?? state.refreshToken,
+        })),
 
       setUser: (user) => set({ user }),
 

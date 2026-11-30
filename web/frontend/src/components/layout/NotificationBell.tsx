@@ -50,9 +50,16 @@ export const NotificationBell: React.FC = () => {
         setIsOpen(false)
       }
     }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') setIsOpen(false)
+    }
     document.addEventListener('mousedown', handleClickOutside)
-    return () => document.removeEventListener('mousedown', handleClickOutside)
-  }, [])
+    if (isOpen) document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('mousedown', handleClickOutside)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [isOpen])
 
   const handleMarkAsRead = async (id: string, e: React.MouseEvent) => {
     e.stopPropagation()
@@ -110,20 +117,23 @@ export const NotificationBell: React.FC = () => {
   return (
     <div className="relative" ref={popoverRef}>
       <button
+        type="button"
         onClick={() => setIsOpen(!isOpen)}
+        aria-expanded={isOpen}
+        aria-haspopup="dialog"
         className="relative p-2 text-surface-400 hover:text-white rounded-lg hover:bg-surface-800/60 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/50"
         aria-label={`Notifications ${unreadCount > 0 ? `(${unreadCount} unread)` : ''}`}
       >
-        <Bell className="w-5 h-5" />
+        <Bell className="w-5 h-5" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary-500 text-[10px] font-bold text-white shadow-sm shadow-primary-500/50 animate-pulse">
+          <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary-500 text-[10px] font-bold text-white shadow-sm shadow-primary-500/50 animate-pulse" aria-hidden="true">
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-surface-900 border border-surface-800 shadow-2xl shadow-black/80 z-50 overflow-hidden">
+        <div role="dialog" aria-label="Notifications" className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-surface-900 border border-surface-800 shadow-2xl shadow-black/80 z-50 overflow-hidden">
           <div className="flex items-center justify-between px-4 py-3 border-b border-surface-800/80 bg-surface-900/90 backdrop-blur-sm">
             <div className="flex items-center gap-2">
               <span className="font-semibold text-sm text-white">Notifications</span>

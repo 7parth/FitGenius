@@ -9,7 +9,6 @@ export default function WearablePage() {
   const qc = useQueryClient()
   const [showForm, setShowForm] = useState(false)
   const [syncStatus, setSyncStatus] = useState<string | null>(null)
-  const [timeFilter, setTimeFilter] = useState<'7D' | '30D' | '90D'>('7D')
 
   const { data: fatigue } = useQuery({
     queryKey: ['fatigue'],
@@ -22,7 +21,7 @@ export default function WearablePage() {
     queryFn: () => api.get('/wearables/data').then(r => r.data),
   })
 
-  const { register, handleSubmit, reset, formState: { errors } } = useForm({
+  const { register, handleSubmit, reset } = useForm({
     defaultValues: {
       source: 'manual',
       recorded_at: new Date().toISOString().slice(0, 16),

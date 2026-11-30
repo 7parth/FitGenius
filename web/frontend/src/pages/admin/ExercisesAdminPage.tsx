@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Plus, Pencil, Trash2, Search } from 'lucide-react'
+import { Trash2, Search } from 'lucide-react'
 import { api } from '@/lib/api'
 import { cn, difficultyColor } from '@/lib/utils'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'

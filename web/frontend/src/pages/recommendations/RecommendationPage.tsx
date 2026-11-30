@@ -1,24 +1,49 @@
 import { useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
-import { api } from '@/lib/api'
+import { api, getErrorMessage } from '@/lib/api'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import { toast } from '@/components/ui/Toast'
+
+type TrainingGoal = 'weight_loss' | 'muscle_gain' | 'endurance' | 'flexibility'
+type FitnessLevel = 'beginner' | 'intermediate' | 'advanced'
+
+const GOALS: { value: TrainingGoal; label: string; fit: string }[] = [
+  { value: 'muscle_gain', label: 'Muscle Gain', fit: 'Strength' },
+  { value: 'weight_loss', label: 'Weight Loss', fit: 'Cardio / HIIT' },
+  { value: 'endurance', label: 'Endurance', fit: 'Cardio' },
+  { value: 'flexibility', label: 'Flexibility', fit: 'Mobility' },
+]
+
+const MUSCLE_TARGETS: Record<string, string> = {
+  'Pectorals (Chest)': 'chest',
+  'Triceps Brachii': 'triceps',
+  'Anterior Deltoids': 'shoulders',
+  'Rectus Abdominis': 'core',
+  'Latissimus Dorsi': 'lats',
+}
 
 export default function RecommendationPage() {
   const navigate = useNavigate()
-  const [goal, setGoal] = useState<'Hypertrophy' | 'Max Strength' | 'Powerbuilding' | 'Bio-Resilience'>('Hypertrophy')
-  const [split, setSplit] = useState('Upper / Lower')
+  const [goal, setGoal] = useState<TrainingGoal>('muscle_gain')
   const [duration, setDuration] = useState(45)
-  const [fitnessLevel, setFitnessLevel] = useState('Intermediate / Adv')
+  const [fitnessLevel, setFitnessLevel] = useState<FitnessLevel>('intermediate')
   const [equipment, setEquipment] = useState({ barbell: true, dumbbells: true, cables: true, bodyweight: false })
   const [selectedMuscles, setSelectedMuscles] = useState(['Pectorals (Chest)', 'Triceps Brachii', 'Anterior Deltoids', 'Rectus Abdominis'])
   const [feedbackGiven, setFeedbackGiven] = useState<'liked' | 'disliked' | null>(null)
+  const availableEquipment = Object.entries(equipment)
+    .filter(([, available]) => available)
+    .map(([name]) => name)
+  const targetMuscles = selectedMuscles.map(muscle => MUSCLE_TARGETS[muscle]).filter(Boolean)
 
-  const { data: recommendation, isLoading, refetch, isFetching } = useQuery({
-    queryKey: ['recommendation', goal, split, duration],
+  const { data: recommendation, isLoading, isError, error, refetch, isFetching } = useQuery({
+    queryKey: ['recommendation', goal, duration, fitnessLevel, availableEquipment, targetMuscles],
     queryFn: () => api.post('/recommendations/generate', {
+      primary_goal: goal,
+      fitness_level: fitnessLevel,
+      available_equipment: availableEquipment,
       target_duration_minutes: duration,
-      preferences: { goal, split, fitnessLevel }
+      target_muscles: targetMuscles,
     }).then(r => r.data),
     staleTime: 0,
   })
@@ -32,107 +57,29 @@ export default function RecommendationPage() {
       }),
     onSuccess: (_, vars) => {
       setFeedbackGiven(vars.is_accepted ? 'liked' : 'disliked')
-    }
+    },
+    onError: error => toast.error(getErrorMessage(error)),
   })
 
   const startMutation = useMutation({
     mutationFn: () => api.post('/workouts/sessions/start', {
-      name: `Autonomous AI Protocol — ${goal} (${split})`,
+      name: `${GOALS.find(item => item.value === goal)?.label ?? 'Personalized'} Workout`,
+      exercises: exercises.map((exercise: any) => ({
+        exercise_id: exercise.exercise_id,
+        sets: exercise.sets,
+        reps: exercise.reps ?? undefined,
+        duration_seconds: exercise.duration_seconds ?? undefined,
+        rest_seconds: exercise.rest_seconds,
+      })),
     }).then(r => r.data),
     onSuccess: (session) => {
       feedbackMutation.mutate({ is_accepted: true, rating: 'just_right' })
       navigate(`/workout/session/${session.id}`)
     },
+    onError: error => toast.error(getErrorMessage(error)),
   })
 
-  const exercises: any[] = recommendation?.payload?.exercises?.length
-    ? recommendation.payload.exercises
-    : [
-        {
-          exercise_id: 'ex-1',
-          name: 'Incline Barbell Bench Press',
-          target: 'Upper Clavicular Chest',
-          tag: 'Primary Compound',
-          sets: 4,
-          reps: 8,
-          load: '77.5% (85kg)',
-          rpe: '8.5 RPE',
-          tempo: '3-1-1-0',
-          rest_seconds: 120,
-          cv_monitored: true,
-          angle: 'Peak Angle: 30°',
-        },
-        {
-          exercise_id: 'ex-2',
-          name: 'Neutral Grip DB Flat Bench',
-          target: 'Sternal Pectoralis Major',
-          tag: 'Joint-Friendly',
-          sets: 4,
-          reps: 10,
-          load: '72.5% (34kg/ea)',
-          rpe: '8.0 RPE',
-          tempo: '3-1-1-0',
-          rest_seconds: 90,
-          cv_monitored: true,
-          angle: 'Deep Stretch Focus',
-        },
-        {
-          exercise_id: 'ex-3',
-          name: 'Standing Dual Cable Flyes',
-          target: 'Lower Chest & Peak Contraction',
-          tag: 'Continuous Tension',
-          sets: 3,
-          reps: 12,
-          load: '65.0% (18kg/side)',
-          rpe: '8.5 RPE',
-          tempo: '2-1-2-1',
-          rest_seconds: 75,
-          cv_monitored: true,
-          angle: 'Scapular Plane 30°',
-        },
-        {
-          exercise_id: 'ex-4',
-          name: 'Overhead Cable Triceps Extension',
-          target: 'Long Head Triceps Brachii',
-          tag: 'High Tension Stretch',
-          sets: 4,
-          reps: 12,
-          load: '68.0% (24kg)',
-          rpe: '8.5 RPE',
-          tempo: '3-1-1-0',
-          rest_seconds: 75,
-          cv_monitored: true,
-          angle: 'Elbow-Safe Profile',
-        },
-        {
-          exercise_id: 'ex-5',
-          name: 'Weighted Chest Dips',
-          target: 'Pectoralis Major & Anterior Deltoid',
-          tag: 'Compound Finisher',
-          sets: 3,
-          reps: 10,
-          load: '+15kg Chain',
-          rpe: '9.0 RPE',
-          tempo: '3-1-1-0',
-          rest_seconds: 90,
-          cv_monitored: false,
-          angle: 'Torso 30° Forward Tilt',
-        },
-        {
-          exercise_id: 'ex-6',
-          name: 'Hanging Straight Leg Core Compression',
-          target: 'Rectus Abdominis & Deep Core',
-          tag: 'Spinal Decompression',
-          sets: 3,
-          reps: 12,
-          load: 'Bodyweight',
-          rpe: '8.0 RPE',
-          tempo: '2-1-2-0',
-          rest_seconds: 60,
-          cv_monitored: true,
-          angle: 'Posterior Pelvic Tilt',
-        },
-      ]
+  const exercises: any[] = recommendation?.payload?.exercises ?? []
 
   return (
     <div className="flex flex-col lg:flex-row gap-6 pb-16 text-on-surface">
@@ -144,38 +91,33 @@ export default function RecommendationPage() {
               <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-ping"></span>
               Autonomous Generator
             </span>
-            <span className="text-[11px] font-mono text-on-surface-variant">v4.8 Periodization</span>
+            <span className="text-[11px] font-mono text-on-surface-variant">Built from your profile</span>
           </div>
           <h1 className="text-xl lg:text-2xl font-black text-on-surface tracking-tight">AI Workout Generator</h1>
-          <p className="text-xs text-on-surface-variant mt-1">Configure telemetry constraints for real-time motor unit recruitment synthesis.</p>
+          <p className="text-xs text-on-surface-variant mt-1">Choose a goal, session length, equipment, and target muscles for your plan.</p>
         </div>
 
         {/* Goal Selection */}
         <div className="space-y-2">
           <label className="text-xs font-mono font-semibold text-on-surface flex items-center justify-between">
             <span>Primary Training Goal</span>
-            <span className="text-[11px] text-primary-container">Neural Target</span>
+            <span className="text-[11px] text-primary-container">Used in this plan</span>
           </label>
           <div className="grid grid-cols-2 gap-2">
-            {[
-              { id: 'Hypertrophy', fit: '94% Fit' },
-              { id: 'Max Strength', fit: '1RM Surge' },
-              { id: 'Powerbuilding', fit: 'Hybrid' },
-              { id: 'Bio-Resilience', fit: 'CNS Deload' },
-            ].map(g => (
+            {GOALS.map(g => (
               <button
-                key={g.id}
-                onClick={() => setGoal(g.id as any)}
+                key={g.value}
+                onClick={() => setGoal(g.value)}
                 className={`flex items-center justify-between px-3 py-2.5 rounded-xl border text-xs font-bold transition ${
-                  goal === g.id
+                  goal === g.value
                     ? 'bg-primary-container/15 border-primary-container text-on-surface shadow-[0_0_12px_rgba(0,240,255,0.2)]'
                     : 'bg-surface-container hover:bg-surface-container-high border-outline-variant/30 text-on-surface-variant'
                 }`}
                 type="button"
               >
                 <span className="flex items-center gap-1.5">
-                  <span className={`w-2 h-2 rounded-full ${goal === g.id ? 'bg-primary-container' : 'bg-surface-container-highest'}`}></span>
-                  {g.id}
+                  <span className={`w-2 h-2 rounded-full ${goal === g.value ? 'bg-primary-container' : 'bg-surface-container-highest'}`}></span>
+                  {g.label}
                 </span>
                 <span className="text-[10px] font-mono text-primary-container">{g.fit}</span>
               </button>
@@ -190,12 +132,12 @@ export default function RecommendationPage() {
             <div className="relative">
               <select
                 value={fitnessLevel}
-                onChange={e => setFitnessLevel(e.target.value)}
+                onChange={e => setFitnessLevel(e.target.value as FitnessLevel)}
                 className="w-full bg-surface-container border border-outline-variant/40 text-xs text-on-surface rounded-xl px-3 py-2.5 appearance-none focus:outline-none focus:border-primary-container font-medium"
               >
-                <option value="Intermediate / Adv">Intermediate / Adv</option>
-                <option value="Elite Lifter">Elite Lifter</option>
-                <option value="Novice Bio-Trainee">Novice Bio-Trainee</option>
+                <option value="beginner">Beginner</option>
+                <option value="intermediate">Intermediate</option>
+                <option value="advanced">Advanced</option>
               </select>
               <div className="absolute right-3 top-3 pointer-events-none text-on-surface-variant">
                 <span className="material-symbols-outlined text-sm">expand_more</span>
@@ -205,11 +147,11 @@ export default function RecommendationPage() {
 
           <div className="space-y-1.5">
             <label className="text-xs font-mono font-semibold text-on-surface flex justify-between">
-              <span>Strain Limit</span>
-              <span className="text-secondary font-bold">8.5 / 10</span>
+              <span>Intensity</span>
+              <span className="text-secondary font-bold">Fatigue-aware</span>
             </label>
             <div className="h-10 bg-surface-container border border-outline-variant/40 rounded-xl px-3 flex items-center justify-between">
-              <span className="text-xs font-bold text-on-surface">Aggressive Overload</span>
+              <span className="text-xs font-bold text-on-surface">Adjusted from recovery data</span>
               <span className="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_rgba(78,222,163,0.8)]"></span>
             </div>
           </div>
@@ -258,13 +200,15 @@ export default function RecommendationPage() {
             {/* Muscle Chips */}
             <div className="flex flex-wrap gap-1.5 mt-2">
               {selectedMuscles.map(m => (
-                <span
+                <button
                   key={m}
+                  type="button"
+                  aria-label={`Remove ${m} target`}
                   onClick={() => setSelectedMuscles(selectedMuscles.filter(x => x !== m))}
                   className="px-2.5 py-1 rounded-lg bg-primary-container/15 border border-primary-container/40 text-primary-container text-xs font-semibold flex items-center gap-1 cursor-pointer hover:bg-primary-container/25"
                 >
                   {m} <span className="text-[10px]">✕</span>
-                </span>
+                </button>
               ))}
               <button
                 onClick={() => {
@@ -278,27 +222,6 @@ export default function RecommendationPage() {
                 + Add Muscle
               </button>
             </div>
-          </div>
-        </div>
-
-        {/* Periodized Training Split */}
-        <div className="space-y-2">
-          <label className="text-xs font-mono font-semibold text-on-surface">Periodized Training Split</label>
-          <div className="grid grid-cols-2 gap-2">
-            {['Upper / Lower', 'Push / Pull / Legs (PPL)', 'Full Body Synergy', 'Conjugate / Westside'].map(s => (
-              <button
-                key={s}
-                onClick={() => setSplit(s)}
-                className={`px-3 py-2 rounded-xl text-xs font-medium border text-left transition ${
-                  split === s
-                    ? 'bg-primary-container/15 border-primary-container text-primary-container font-bold shadow-[0_0_12px_rgba(0,240,255,0.2)]'
-                    : 'bg-surface-container hover:bg-surface-container-high border-outline-variant/30 text-on-surface-variant'
-                }`}
-                type="button"
-              >
-                {s}
-              </button>
-            ))}
           </div>
         </div>
 
@@ -356,7 +279,7 @@ export default function RecommendationPage() {
         <div className="pt-1">
           <button
             onClick={() => refetch()}
-            disabled={isFetching}
+            disabled={isFetching || !exercises.length}
             className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-primary-container to-[#0284c7] text-[#0b0f17] font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(0,240,255,0.3)] hover:brightness-110 active:scale-[0.99] transition disabled:opacity-60"
             type="button"
           >
@@ -381,20 +304,18 @@ export default function RecommendationPage() {
                   AI Prescribed Protocol
                 </span>
                 <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono text-tertiary-container bg-tertiary-container/10 border border-tertiary-container/30">
-                  {goal} Focus
+                  {GOALS.find(item => item.value === goal)?.label} Focus
                 </span>
-                <span className="text-xs font-mono text-on-surface-variant">Calibration ID: #SYN-9942</span>
+                {recommendation?.id && <span className="text-xs font-mono text-on-surface-variant">Plan {recommendation.id.slice(0, 8)}</span>}
               </div>
 
               <h2 className="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
-                Hypertrophic Motor Unit Reconstitution
+                Personalized workout plan
               </h2>
               <div className="flex items-center gap-3 text-sm font-mono text-on-surface-variant flex-wrap">
-                <span className="text-primary-container font-bold">Microcycle 4, Day 2</span>
+                <span className="text-primary-container font-bold">{fitnessLevel}</span>
                 <span>•</span>
-                <span>{split}</span>
-                <span>•</span>
-                <span className="text-secondary font-semibold">Ready for Maximal Tension</span>
+                <span>{recommendation?.stage?.replaceAll('_', ' ') ?? 'Generating plan'}</span>
               </div>
             </div>
 
@@ -402,12 +323,12 @@ export default function RecommendationPage() {
             <div className="shrink-0 flex items-center gap-3">
               <button
                 onClick={() => startMutation.mutate()}
-                disabled={startMutation.isPending}
+                disabled={startMutation.isPending || isFetching || !exercises.length}
                 className="px-6 py-4 rounded-2xl bg-primary-container hover:bg-[#38f4ff] text-on-primary-container font-extrabold text-sm tracking-wide transition shadow-[0_0_24px_rgba(0,240,255,0.4)] flex items-center justify-center gap-2.5 disabled:opacity-60"
                 type="button"
               >
                 <span className="material-symbols-outlined text-xl">play_circle</span>
-                {startMutation.isPending ? 'LAUNCHING ENGINE…' : 'START AUTONOMOUS SESSION'}
+                {startMutation.isPending ? 'STARTING WORKOUT…' : 'START WORKOUT'}
               </button>
             </div>
           </div>
@@ -415,37 +336,37 @@ export default function RecommendationPage() {
           {/* Telemetry Badges & Stats Bar */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-outline-variant/30">
             <div className="p-3.5 rounded-2xl bg-surface-container border border-outline-variant/20">
-              <div className="text-[11px] font-mono text-on-surface-variant">Bio-Strain Index</div>
+              <div className="text-[11px] font-mono text-on-surface-variant">Intensity Modifier</div>
               <div className="text-2xl font-black text-on-surface mt-1 flex items-baseline gap-1">
-                8.4 <span className="text-xs font-mono text-secondary font-normal">/ 10 (Target Hit)</span>
+                {recommendation?.payload?.adjustments?.intensity_modifier ?? '—'}
               </div>
               <div className="w-full bg-surface-container-highest h-1 rounded-full mt-2 overflow-hidden">
-                <div className="bg-secondary h-full w-[84%]"></div>
+                <div className="bg-secondary h-full" style={{ width: `${Math.min(100, (recommendation?.payload?.adjustments?.intensity_modifier ?? 0) * 100)}%` }}></div>
               </div>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-surface-container border border-outline-variant/20">
-              <div className="text-[11px] font-mono text-on-surface-variant">Estimated Volume Load</div>
+              <div className="text-[11px] font-mono text-on-surface-variant">Confidence</div>
               <div className="text-2xl font-black text-primary-container mt-1 flex items-baseline gap-1">
-                18,400 <span className="text-xs font-mono text-on-surface-variant font-normal">kg</span>
+                {recommendation?.confidence_score != null ? `${Math.round(recommendation.confidence_score * 100)}%` : '—'}
               </div>
-              <p className="text-[10px] font-mono text-primary-container/80 mt-1.5">+6.2% vs Last Microcycle</p>
+              <p className="text-[10px] font-mono text-primary-container/80 mt-1.5">Recommendation estimate</p>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-surface-container border border-outline-variant/20">
-              <div className="text-[11px] font-mono text-on-surface-variant">Estimated Density</div>
+              <div className="text-[11px] font-mono text-on-surface-variant">Planned Duration</div>
               <div className="text-2xl font-black text-tertiary-container mt-1 flex items-baseline gap-1">
-                {duration} <span className="text-xs font-mono text-on-surface-variant font-normal">min ({exercises.length} Exercises)</span>
+                {recommendation?.payload?.estimated_duration_minutes ?? duration} <span className="text-xs font-mono text-on-surface-variant font-normal">min</span>
               </div>
-              <p className="text-[10px] font-mono text-tertiary-container/80 mt-1.5">Intra-set rest: 75-120s</p>
+              <p className="text-[10px] font-mono text-tertiary-container/80 mt-1.5">{exercises.length} exercises</p>
             </div>
 
             <div className="p-3.5 rounded-2xl bg-surface-container border border-outline-variant/20">
-              <div className="text-[11px] font-mono text-on-surface-variant">CNS Readiness Alignment</div>
+              <div className="text-[11px] font-mono text-on-surface-variant">Recovery Signal</div>
               <div className="text-2xl font-black text-secondary mt-1 flex items-baseline gap-1">
-                94% <span className="text-xs font-mono text-on-surface-variant font-normal">Autonomic</span>
+                {recommendation?.payload?.adjustments?.fatigue_level ?? '—'}
               </div>
-              <p className="text-[10px] font-mono text-secondary/80 mt-1.5">Zero lumbar restriction</p>
+              <p className="text-[10px] font-mono text-secondary/80 mt-1.5">From recent recovery data</p>
             </div>
           </div>
 
@@ -457,11 +378,10 @@ export default function RecommendationPage() {
             <div className="space-y-1 text-xs">
               <div className="flex items-center gap-2">
                 <span className="font-bold text-tertiary-container font-mono">COACH GENESIS REASONING SYNTHESIS</span>
-                <span className="text-[10px] text-on-surface-variant font-mono">• Biometric Telemetry Live</span>
+                  <span className="text-[10px] text-on-surface-variant font-mono">• {recommendation?.stage?.replaceAll('_', ' ') ?? 'Personalized'}</span>
               </div>
               <p className="text-on-surface leading-relaxed">
-                {recommendation?.payload?.rationale ||
-                  `"Parth, based on your 94% autonomic readiness and verified low lumbar shear strain from yesterday's deload, we have loaded an assertive 18,400 kg compound hypertrophic protocol. Today focuses on horizontal press recruitment and mechanical tension across the clavicular pectorals with deliberate 3-1-1-0 tempos."`}
+                {recommendation?.payload?.rationale || 'Your personalized plan rationale will appear here.'}
               </p>
             </div>
           </div>
@@ -471,18 +391,19 @@ export default function RecommendationPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
           <div>
             <h3 className="text-lg font-bold text-on-surface flex items-center gap-2">
-              Periodized Exercise Sequence
+              Recommended Exercises
               <span className="px-2 py-0.5 rounded-full text-xs font-mono bg-surface-container-high text-on-surface-variant">
                 {exercises.length} Movements
               </span>
             </h3>
-            <p className="text-xs text-on-surface-variant font-mono">Biomechanical order calibrated for post-activation potentiation &amp; tension curve</p>
+            <p className="text-xs text-on-surface-variant font-mono">Exercises are selected from your goal, profile, equipment, and accessibility settings.</p>
           </div>
           
           <div className="flex items-center gap-2">
             <span className="text-xs text-on-surface-variant font-mono">AI Calibration:</span>
             <button
-              onClick={() => feedbackMutation.mutate({ is_accepted: true, rating: 'challenging' })}
+              onClick={() => feedbackMutation.mutate({ is_accepted: true, rating: 'just_right' })}
+              disabled={!recommendation?.id || feedbackMutation.isPending}
               className={`p-2 rounded-xl border transition flex items-center gap-1 text-xs ${
                 feedbackGiven === 'liked' ? 'bg-secondary/20 text-secondary border-secondary/40' : 'bg-surface-container text-on-surface-variant border-outline-variant/30 hover:text-on-surface'
               }`}
@@ -492,6 +413,7 @@ export default function RecommendationPage() {
             </button>
             <button
               onClick={() => feedbackMutation.mutate({ is_accepted: false, rating: 'too_hard' })}
+              disabled={!recommendation?.id || feedbackMutation.isPending}
               className={`p-2 rounded-xl border transition flex items-center gap-1 text-xs ${
                 feedbackGiven === 'disliked' ? 'bg-error-container/30 text-error border-error/40' : 'bg-surface-container text-on-surface-variant border-outline-variant/30 hover:text-on-surface'
               }`}
@@ -504,7 +426,16 @@ export default function RecommendationPage() {
 
         {/* Exercise Cards Bento Grid */}
         {isLoading ? (
-          <div className="p-12 flex justify-center"><LoadingSpinner size="lg" /></div>
+          <div className="p-12 flex justify-center" role="status"><LoadingSpinner size="lg" /></div>
+        ) : isError ? (
+          <div className="rounded-2xl border border-error/30 bg-error-container/10 p-6 text-sm text-error" role="alert">
+            <p>Unable to generate a workout plan: {getErrorMessage(error)}</p>
+            <button type="button" onClick={() => refetch()} className="mt-3 underline">Try again</button>
+          </div>
+        ) : exercises.length === 0 ? (
+          <div className="rounded-2xl border border-outline-variant/30 bg-surface-container-low p-6 text-sm text-on-surface-variant" role="status">
+            No eligible exercises are available for these preferences. Try changing your equipment or target muscles.
+          </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {exercises.map((ex: any, idx: number) => (
@@ -522,21 +453,21 @@ export default function RecommendationPage() {
                         {ex.name}
                       </h4>
                       <div className="flex items-center gap-2 text-xs text-on-surface-variant font-mono">
-                        <span>{ex.target || 'Primary Target'}</span>
+                        <span>{ex.category}</span>
                         <span>•</span>
-                        <span className="text-secondary">{ex.tag || 'Calibrated'}</span>
+                        <span className="text-secondary">{ex.difficulty}</span>
                       </div>
                     </div>
                   </div>
-                  {ex.cv_monitored !== false && (
+                  {ex.supports_pose_analysis && (
                     <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-primary-container/10 text-primary-container border border-primary-container/30">
-                      CV Pose Monitored
+                      Form tracking
                     </span>
                   )}
                 </div>
 
                 {/* Parameters Grid */}
-                <div className="grid grid-cols-4 gap-2 text-center font-mono text-xs">
+                <div className="grid grid-cols-3 gap-2 text-center font-mono text-xs">
                   <div className="p-2 rounded-xl bg-surface-container border border-outline-variant/20">
                     <span className="text-[10px] text-on-surface-variant block">SETS &amp; REPS</span>
                     <span className="font-bold text-on-surface">
@@ -544,16 +475,12 @@ export default function RecommendationPage() {
                     </span>
                   </div>
                   <div className="p-2 rounded-xl bg-surface-container border border-outline-variant/20">
-                    <span className="text-[10px] text-on-surface-variant block">LOAD % 1RM</span>
-                    <span className="font-bold text-primary-container">{ex.load || '75.0%'}</span>
+                    <span className="text-[10px] text-on-surface-variant block">DIFFICULTY</span>
+                    <span className="font-bold text-primary-container capitalize">{ex.difficulty}</span>
                   </div>
                   <div className="p-2 rounded-xl bg-surface-container border border-outline-variant/20">
-                    <span className="text-[10px] text-on-surface-variant block">TARGET RPE</span>
-                    <span className="font-bold text-secondary">{ex.rpe || '8.5 RPE'}</span>
-                  </div>
-                  <div className="p-2 rounded-xl bg-surface-container border border-outline-variant/20">
-                    <span className="text-[10px] text-on-surface-variant block">TEMPO</span>
-                    <span className="font-bold text-tertiary-container">{ex.tempo || '3-1-1-0'}</span>
+                    <span className="text-[10px] text-on-surface-variant block">CATEGORY</span>
+                    <span className="font-bold text-tertiary-container capitalize">{ex.category}</span>
                   </div>
                 </div>
 
@@ -561,9 +488,9 @@ export default function RecommendationPage() {
                 <div className="flex items-center justify-between text-xs font-mono text-on-surface-variant pt-1 border-t border-outline-variant/20">
                   <span className="flex items-center gap-1.5">
                     <span className="material-symbols-outlined text-sm text-primary-container">timer</span>
-                    Rest: {ex.rest_seconds || 90}s (Phosphagen Refill)
+                    Rest: {ex.rest_seconds ?? 60}s
                   </span>
-                  <span className="text-secondary">{ex.angle || 'Depth Tracked'}</span>
+                  <span className="text-secondary">{ex.supports_pose_analysis ? 'Form tracking supported' : 'Standard tracking'}</span>
                 </div>
               </div>
             ))}

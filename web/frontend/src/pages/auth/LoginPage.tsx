@@ -28,11 +28,7 @@ export default function LoginPage() {
     try {
       const res = await api.post<AuthResponse>('/auth/login', data)
       setAuth(res.data.user, res.data.access_token, res.data.refresh_token)
-      if (!res.data.user) {
-        navigate('/onboarding')
-      } else {
-        navigate('/dashboard')
-      }
+      navigate(res.data.user.onboarding_completed ? '/dashboard' : '/onboarding', { replace: true })
     } catch (err) {
       toast.error(getErrorMessage(err))
     }

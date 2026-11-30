@@ -9,6 +9,7 @@ export interface User {
   is_active: boolean
   is_verified: boolean
   created_at: string
+  onboarding_completed: boolean
 }
 
 export interface AuthTokens {
@@ -457,4 +458,3 @@ export interface MealRecommendationResponse {
   recommendations: MealIdea[]
   rationale: string
 }
-

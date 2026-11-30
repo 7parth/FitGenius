@@ -1,25 +1,25 @@
-from datetime import datetime, timezone
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import get_current_active_user
+from app.models.exercise import Exercise
 from app.models.user import User
 from app.models.workout import (
+    ExercisePerformance,
+    SessionStatus,
     WorkoutSession,
     WorkoutSessionExercise,
     WorkoutTemplate,
-    WorkoutTemplateExercise,
-    ExercisePerformance,
-    SessionStatus,
 )
-from app.models.exercise import Exercise
 from app.schemas.workout import (
-    StartSessionRequest,
     LogSetRequest,
+    StartSessionRequest,
     SwapExerciseRequest,
-    WorkoutSessionResponse,
     WorkoutHistoryResponse,
+    WorkoutSessionResponse,
     WorkoutSessionSummary,
     WorkoutTemplateResponse,
 )
@@ -29,6 +29,7 @@ router = APIRouter()
 
 
 # ── Templates ─────────────────────────────────────────────────────────────────
+
 
 @router.get("/templates", response_model=list[WorkoutTemplateResponse])
 async def list_templates(
@@ -44,15 +45,18 @@ async def get_template(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
-    t = db.query(WorkoutTemplate).filter(
-        WorkoutTemplate.id == template_id, WorkoutTemplate.is_active == True  # noqa: E712
-    ).first()
+    t = (
+        db.query(WorkoutTemplate)
+        .filter(WorkoutTemplate.id == template_id, WorkoutTemplate.is_active == True)  # noqa: E712
+        .first()
+    )
     if not t:
         raise HTTPException(status_code=404, detail="Template not found")
     return t
 
 
 # ── Sessions ──────────────────────────────────────────────────────────────────
+
 
 @router.post("/sessions/start", response_model=WorkoutSessionResponse, status_code=201)
 async def start_session(
@@ -64,14 +68,14 @@ async def start_session(
     template = None
 
     if body.template_id:
-        template = db.query(WorkoutTemplate).filter(
-            WorkoutTemplate.id == body.template_id
-        ).first()
+        if body.exercises:
+            raise HTTPException(status_code=422, detail="Provide a template or custom exercises, not both")
+        template = db.query(WorkoutTemplate).filter(WorkoutTemplate.id == body.template_id).first()
         if not template:
             raise HTTPException(status_code=404, detail="Template not found")
         name = template.name
 
-    now_iso = datetime.now(timezone.utc).isoformat()
+    now_iso = datetime.now(UTC).isoformat()
     session = WorkoutSession(
         user_id=current_user.id,
         template_id=body.template_id,
@@ -94,6 +98,32 @@ async def start_session(
                 rest_seconds=te.rest_seconds,
             )
             db.add(se)
+    else:
+        for index, planned_exercise in enumerate(body.exercises):
+            exercise = (
+                db.query(Exercise)
+                .filter(
+                    Exercise.id == planned_exercise.exercise_id,
+                    Exercise.is_active == True,  # noqa: E712
+                )
+                .first()
+            )
+            if not exercise:
+                raise HTTPException(
+                    status_code=404,
+                    detail=f"Exercise not found: {planned_exercise.exercise_id}",
+                )
+            db.add(
+                WorkoutSessionExercise(
+                    session_id=session.id,
+                    exercise_id=exercise.id,
+                    order_index=index,
+                    planned_sets=planned_exercise.sets,
+                    planned_reps=planned_exercise.reps,
+                    planned_duration_seconds=planned_exercise.duration_seconds,
+                    rest_seconds=planned_exercise.rest_seconds,
+                )
+            )
 
     db.commit()
     db.refresh(session)
@@ -110,8 +140,9 @@ async def get_session(
     return session
 
 
-@router.post("/sessions/{session_id}/exercises/{session_exercise_id}/log",
-             response_model=WorkoutSessionResponse)
+@router.post(
+    "/sessions/{session_id}/exercises/{session_exercise_id}/log", response_model=WorkoutSessionResponse
+)
 async def log_set(
     session_id: str,
     session_exercise_id: str,
@@ -123,10 +154,14 @@ async def log_set(
     if session.status != SessionStatus.in_progress:
         raise HTTPException(status_code=400, detail="Session is not in progress")
 
-    se = db.query(WorkoutSessionExercise).filter(
-        WorkoutSessionExercise.id == session_exercise_id,
-        WorkoutSessionExercise.session_id == session_id,
-    ).first()
+    se = (
+        db.query(WorkoutSessionExercise)
+        .filter(
+            WorkoutSessionExercise.id == session_exercise_id,
+            WorkoutSessionExercise.session_id == session_id,
+        )
+        .first()
+    )
     if not se:
         raise HTTPException(status_code=404, detail="Session exercise not found")
 
@@ -162,14 +197,20 @@ async def swap_exercise(
     if session.status != SessionStatus.in_progress:
         raise HTTPException(status_code=400, detail="Session is not in progress")
 
-    se = db.query(WorkoutSessionExercise).filter(
-        WorkoutSessionExercise.id == body.session_exercise_id,
-        WorkoutSessionExercise.session_id == session_id,
-    ).first()
+    se = (
+        db.query(WorkoutSessionExercise)
+        .filter(
+            WorkoutSessionExercise.id == body.session_exercise_id,
+            WorkoutSessionExercise.session_id == session_id,
+        )
+        .first()
+    )
     if not se:
         raise HTTPException(status_code=404, detail="Session exercise not found")
 
-    new_ex = db.query(Exercise).filter(Exercise.id == body.new_exercise_id, Exercise.is_active == True).first()  # noqa: E712
+    new_ex = (
+        db.query(Exercise).filter(Exercise.id == body.new_exercise_id, Exercise.is_active.is_(True)).first()
+    )
     if not new_ex:
         raise HTTPException(status_code=404, detail="Replacement exercise not found")
 
@@ -192,7 +233,7 @@ async def complete_session(
     if session.status != SessionStatus.in_progress:
         raise HTTPException(status_code=400, detail="Session is not in progress")
 
-    now_iso = datetime.now(timezone.utc).isoformat()
+    now_iso = datetime.now(UTC).isoformat()
     session.status = SessionStatus.completed
     session.completed_at = now_iso
 
@@ -219,7 +260,7 @@ async def abandon_session(
     if session.status == SessionStatus.completed:
         raise HTTPException(status_code=400, detail="Session already completed")
     session.status = SessionStatus.abandoned
-    session.completed_at = datetime.now(timezone.utc).isoformat()
+    session.completed_at = datetime.now(UTC).isoformat()
     db.commit()
     db.refresh(session)
     return session
@@ -232,10 +273,14 @@ async def get_history(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
-    query = db.query(WorkoutSession).filter(
-        WorkoutSession.user_id == current_user.id,
-        WorkoutSession.status == SessionStatus.completed,
-    ).order_by(WorkoutSession.completed_at.desc())
+    query = (
+        db.query(WorkoutSession)
+        .filter(
+            WorkoutSession.user_id == current_user.id,
+            WorkoutSession.status == SessionStatus.completed,
+        )
+        .order_by(WorkoutSession.completed_at.desc())
+    )
 
     total = query.count()
     items = query.offset((page - 1) * page_size).limit(page_size).all()
@@ -248,6 +293,7 @@ async def get_history(
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+
 
 def _get_own_session(session_id: str, user_id: str, db: Session) -> WorkoutSession:
     session = db.query(WorkoutSession).filter(WorkoutSession.id == session_id).first()

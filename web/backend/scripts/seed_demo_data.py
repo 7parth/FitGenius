@@ -109,10 +109,12 @@ def _seed_workouts(db, user: User) -> int:
     added = 0
     now = datetime.now(UTC)
     for definition in WORKOUTS:
-        exists = db.scalar(select(WorkoutSession.id).where(
-            WorkoutSession.user_id == user.id,
-            WorkoutSession.name == definition["name"],
-        ))
+        exists = db.scalar(
+            select(WorkoutSession.id).where(
+                WorkoutSession.user_id == user.id,
+                WorkoutSession.name == definition["name"],
+            )
+        )
         if exists:
             continue
 
@@ -133,7 +135,7 @@ def _seed_workouts(db, user: User) -> int:
 
         total_volume = 0.0
         for order, (slug, sets, reps, weight) in enumerate(definition["exercises"]):
-            exercise = db.scalar(select(Exercise).where(Exercise.slug == slug, Exercise.is_active == True))  # noqa: E712
+            exercise = db.scalar(select(Exercise).where(Exercise.slug == slug, Exercise.is_active.is_(True)))
             if not exercise:
                 continue
             slot = WorkoutSessionExercise(
@@ -148,14 +150,16 @@ def _seed_workouts(db, user: User) -> int:
             db.flush()
             for set_number in range(1, sets + 1):
                 set_weight = max(0.0, weight - (set_number - 1) * 2.5)
-                db.add(ExercisePerformance(
-                    session_exercise_id=slot.id,
-                    set_number=set_number,
-                    reps_completed=reps,
-                    weight_kg=set_weight,
-                    rpe=7 + (set_number % 3),
-                    notes="Demo set entry.",
-                ))
+                db.add(
+                    ExercisePerformance(
+                        session_exercise_id=slot.id,
+                        set_number=set_number,
+                        reps_completed=reps,
+                        weight_kg=set_weight,
+                        rpe=7 + (set_number % 3),
+                        notes="Demo set entry.",
+                    )
+                )
                 total_volume += set_weight * reps
         session.total_volume_kg = round(total_volume, 1)
         added += 1
@@ -177,31 +181,35 @@ def _seed_wearables(db, user: User) -> int:
     for days_ago, (steps, resting_hr, hrv, sleep, sleep_score, recovery) in enumerate(daily):
         recorded_at = now.replace(hour=8, minute=0, second=0, microsecond=0) - timedelta(days=6 - days_ago)
         recorded_iso = _iso(recorded_at)
-        exists = db.scalar(select(WearableData.id).where(
-            WearableData.user_id == user.id,
-            WearableData.recorded_at == recorded_iso,
-            WearableData.source == WearableSource.manual,
-        ))
+        exists = db.scalar(
+            select(WearableData.id).where(
+                WearableData.user_id == user.id,
+                WearableData.recorded_at == recorded_iso,
+                WearableData.source == WearableSource.manual,
+            )
+        )
         if exists:
             continue
         level = "REDUCED" if recovery < 78 else "NORMAL"
-        db.add(WearableData(
-            user_id=user.id,
-            source=WearableSource.manual,
-            recorded_at=recorded_iso,
-            steps=steps,
-            active_calories=380 + (steps % 700),
-            resting_heart_rate=resting_hr,
-            avg_heart_rate=92 + (days_ago % 8),
-            max_heart_rate=142 + (days_ago % 12),
-            hrv_ms=hrv,
-            sleep_hours=sleep,
-            sleep_quality_score=sleep_score,
-            recovery_score=recovery,
-            fatigue_level=level,
-            fatigue_confidence=0.72,
-            raw_payload={"demo_seed": "fitgenius-dashboard-v1"},
-        ))
+        db.add(
+            WearableData(
+                user_id=user.id,
+                source=WearableSource.manual,
+                recorded_at=recorded_iso,
+                steps=steps,
+                active_calories=380 + (steps % 700),
+                resting_heart_rate=resting_hr,
+                avg_heart_rate=92 + (days_ago % 8),
+                max_heart_rate=142 + (days_ago % 12),
+                hrv_ms=hrv,
+                sleep_hours=sleep,
+                sleep_quality_score=sleep_score,
+                recovery_score=recovery,
+                fatigue_level=level,
+                fatigue_confidence=0.72,
+                raw_payload={"demo_seed": "fitgenius-dashboard-v1"},
+            )
+        )
         added += 1
     return added
 
@@ -229,17 +237,21 @@ def _seed_challenges(db, user: User) -> tuple[int, int]:
             db.flush()
             challenge_count += 1
 
-        participation = db.scalar(select(ChallengeParticipant.id).where(
-            ChallengeParticipant.user_id == user.id,
-            ChallengeParticipant.challenge_id == challenge.id,
-        ))
+        participation = db.scalar(
+            select(ChallengeParticipant.id).where(
+                ChallengeParticipant.user_id == user.id,
+                ChallengeParticipant.challenge_id == challenge.id,
+            )
+        )
         if not participation:
-            db.add(ChallengeParticipant(
-                user_id=user.id,
-                challenge_id=challenge.id,
-                progress=definition["progress"],
-                status=ChallengeStatus.active,
-            ))
+            db.add(
+                ChallengeParticipant(
+                    user_id=user.id,
+                    challenge_id=challenge.id,
+                    progress=definition["progress"],
+                    status=ChallengeStatus.active,
+                )
+            )
             participant_count += 1
     return challenge_count, participant_count
 
@@ -267,20 +279,24 @@ def _seed_notifications(db, user: User) -> int:
     ]
     added = 0
     for kind, title, body, payload in examples:
-        exists = db.scalar(select(Notification.id).where(
-            Notification.user_id == user.id,
-            Notification.title == title,
-        ))
+        exists = db.scalar(
+            select(Notification.id).where(
+                Notification.user_id == user.id,
+                Notification.title == title,
+            )
+        )
         if exists:
             continue
-        db.add(Notification(
-            user_id=user.id,
-            notification_type=kind,
-            title=title,
-            body=body,
-            is_read=False,
-            payload=payload,
-        ))
+        db.add(
+            Notification(
+                user_id=user.id,
+                notification_type=kind,
+                title=title,
+                body=body,
+                is_read=False,
+                payload=payload,
+            )
+        )
         added += 1
     return added
 

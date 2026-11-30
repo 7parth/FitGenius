@@ -1,6 +1,8 @@
 from datetime import datetime
+from typing import Any
+
 from pydantic import BaseModel, ConfigDict
-from typing import Optional, Any
+
 from app.models.notification import NotificationType
 
 

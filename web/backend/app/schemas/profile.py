@@ -1,52 +1,59 @@
 from pydantic import BaseModel, Field
-from typing import Optional
 
 
 class BasicProfileUpdate(BaseModel):
-    age: Optional[int] = Field(None, ge=13, le=120)
-    gender: Optional[str] = None
-    height_cm: Optional[float] = Field(None, ge=50, le=300)
-    weight_kg: Optional[float] = Field(None, ge=20, le=500)
+    age: int | None = Field(None, ge=13, le=120)
+    gender: str | None = None
+    height_cm: float | None = Field(None, ge=50, le=300)
+    weight_kg: float | None = Field(None, ge=20, le=500)
 
 
 class FitnessProfileUpdate(BaseModel):
-    fitness_level: Optional[str] = None
-    primary_goal: Optional[str] = None
-    workout_frequency_per_week: Optional[int] = Field(None, ge=1, le=7)
-    preferred_duration_minutes: Optional[int] = Field(None, ge=10, le=180)
-    preferred_exercise_types: Optional[list[str]] = None
-    available_equipment: Optional[list[str]] = None
-    training_location: Optional[str] = None
+    fitness_level: str | None = None
+    primary_goal: str | None = None
+    workout_frequency_per_week: int | None = Field(None, ge=1, le=7)
+    preferred_duration_minutes: int | None = Field(None, ge=10, le=180)
+    preferred_exercise_types: list[str] | None = None
+    available_equipment: list[str] | None = None
+    training_location: str | None = None
 
 
 class AccessibilityProfileUpdate(BaseModel):
-    has_visual_impairment: Optional[bool] = None
-    has_hearing_impairment: Optional[bool] = None
-    has_mobility_limitation: Optional[bool] = None
-    mobility_notes: Optional[str] = None
-    preferred_interaction_mode: Optional[str] = None
-    font_size_preference: Optional[str] = None
-    high_contrast_mode: Optional[bool] = None
-    reduced_motion: Optional[bool] = None
-    captions_enabled: Optional[bool] = None
-    simplified_ui: Optional[bool] = None
-    exercise_restrictions: Optional[list[str]] = None
-    exercises_to_avoid: Optional[list[str]] = None
+    has_visual_impairment: bool | None = None
+    has_hearing_impairment: bool | None = None
+    has_mobility_limitation: bool | None = None
+    mobility_notes: str | None = None
+    preferred_interaction_mode: str | None = None
+    font_size_preference: str | None = None
+    high_contrast_mode: bool | None = None
+    reduced_motion: bool | None = None
+    captions_enabled: bool | None = None
+    simplified_ui: bool | None = None
+    exercise_restrictions: list[str] | None = None
+    exercises_to_avoid: list[str] | None = None
 
 
 class OnboardingCompleteRequest(BaseModel):
     """Sent at step 5 of onboarding wizard to commit the full profile."""
+
     basic: BasicProfileUpdate
     fitness: FitnessProfileUpdate
     accessibility: AccessibilityProfileUpdate
 
 
+class AccountDeletionRequest(BaseModel):
+    """Confirms a destructive, irreversible account deletion."""
+
+    password: str = Field(min_length=1, max_length=256)
+    confirm: bool = False
+
+
 class UserProfileResponse(BaseModel):
     user_id: str
-    age: Optional[int]
-    gender: Optional[str]
-    height_cm: Optional[float]
-    weight_kg: Optional[float]
+    age: int | None
+    gender: str | None
+    height_cm: float | None
+    weight_kg: float | None
     fitness_level: str
     primary_goal: str
     workout_frequency_per_week: int
@@ -65,7 +72,7 @@ class AccessibilityProfileResponse(BaseModel):
     has_visual_impairment: bool
     has_hearing_impairment: bool
     has_mobility_limitation: bool
-    mobility_notes: Optional[str]
+    mobility_notes: str | None
     preferred_interaction_mode: str
     font_size_preference: str
     high_contrast_mode: bool

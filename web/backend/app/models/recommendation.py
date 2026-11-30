@@ -1,14 +1,21 @@
-from sqlalchemy import String, Float, Boolean, Enum, Text, ForeignKey, Integer
+import enum
+from typing import TYPE_CHECKING
+
+from sqlalchemy import Boolean, Enum, Float, ForeignKey, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from .base import Base, UUIDMixin, TimestampMixin
-import enum
+
+from .base import Base, TimestampMixin, UUIDMixin
+
+if TYPE_CHECKING:
+    from .exercise import WorkoutTemplate
+    from .user import User
 
 
 class RecommendationStage(str, enum.Enum):
-    rule_based = "rule_based"       # Stage 1: cold start (<3 sessions)
+    rule_based = "rule_based"  # Stage 1: cold start (<3 sessions)
     content_based = "content_based"  # Stage 2: content-based (3–19 sessions)
-    ml_hybrid = "ml_hybrid"         # Stage 3: TruncatedSVD hybrid (20+ sessions)
+    ml_hybrid = "ml_hybrid"  # Stage 3: TruncatedSVD hybrid (20+ sessions)
 
 
 class FeedbackRating(str, enum.Enum):

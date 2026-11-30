@@ -1,16 +1,16 @@
 """
 Profile endpoint tests.
 """
+
 import uuid
-import pytest
 
 
 def _make_user(client):
     """Create a unique user and return auth headers."""
     email = f"profile-{uuid.uuid4().hex[:8]}@fitgenius.com"
-    resp = client.post("/api/auth/register", json={
-        "email": email, "password": "TestPass1", "display_name": "Profile Tester"
-    })
+    resp = client.post(
+        "/api/auth/register", json={"email": email, "password": "TestPass1", "display_name": "Profile Tester"}
+    )
     assert resp.status_code == 201, resp.text
     token = resp.json()["access_token"]
     return {"Authorization": f"Bearer {token}"}
@@ -32,9 +32,11 @@ class TestProfile:
 
     def test_update_basic_profile(self, client):
         auth_headers = _make_user(client)
-        resp = client.put("/api/profile/basic",
-                          json={"age": 28, "height_cm": 175.0, "weight_kg": 72.0},
-                          headers=auth_headers)
+        resp = client.put(
+            "/api/profile/basic",
+            json={"age": 28, "height_cm": 175.0, "weight_kg": 72.0},
+            headers=auth_headers,
+        )
         assert resp.status_code == 200
         data = resp.json()
         assert data["age"] == 28
@@ -42,10 +44,16 @@ class TestProfile:
 
     def test_update_fitness_profile(self, client):
         auth_headers = _make_user(client)
-        resp = client.put("/api/profile/fitness",
-                          json={"fitness_level": "intermediate", "primary_goal": "muscle_gain",
-                                "workout_frequency_per_week": 4, "preferred_duration_minutes": 45},
-                          headers=auth_headers)
+        resp = client.put(
+            "/api/profile/fitness",
+            json={
+                "fitness_level": "intermediate",
+                "primary_goal": "muscle_gain",
+                "workout_frequency_per_week": 4,
+                "preferred_duration_minutes": 45,
+            },
+            headers=auth_headers,
+        )
         assert resp.status_code == 200
         data = resp.json()
         assert data["fitness_level"] == "intermediate"
@@ -61,10 +69,11 @@ class TestProfile:
 
     def test_update_accessibility_profile(self, client):
         auth_headers = _make_user(client)
-        resp = client.put("/api/profile/accessibility",
-                          json={"high_contrast_mode": True, "reduced_motion": True,
-                                "font_size_preference": "lg"},
-                          headers=auth_headers)
+        resp = client.put(
+            "/api/profile/accessibility",
+            json={"high_contrast_mode": True, "reduced_motion": True, "font_size_preference": "lg"},
+            headers=auth_headers,
+        )
         assert resp.status_code == 200
         data = resp.json()
         assert data["high_contrast_mode"] is True
@@ -78,18 +87,20 @@ class TestProfile:
 
     def test_complete_onboarding(self, client):
         auth_headers = _make_user(client)
-        resp = client.post("/api/profile/onboarding/complete",
-                           json={
-                               "basic": {"age": 25},
-                               "fitness": {
-                                   "fitness_level": "beginner",
-                                   "primary_goal": "general",
-                                   "workout_frequency_per_week": 3,
-                                   "preferred_duration_minutes": 30,
-                               },
-                               "accessibility": {},
-                           },
-                           headers=auth_headers)
+        resp = client.post(
+            "/api/profile/onboarding/complete",
+            json={
+                "basic": {"age": 25},
+                "fitness": {
+                    "fitness_level": "beginner",
+                    "primary_goal": "general",
+                    "workout_frequency_per_week": 3,
+                    "preferred_duration_minutes": 30,
+                },
+                "accessibility": {},
+            },
+            headers=auth_headers,
+        )
         assert resp.status_code == 200
         data = resp.json()
         assert data["onboarding_completed"] is True

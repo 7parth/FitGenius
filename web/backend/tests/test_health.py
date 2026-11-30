@@ -1,7 +1,6 @@
 """
 Health check and infrastructure tests.
 """
-import pytest
 
 
 class TestHealth:

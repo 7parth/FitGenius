@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test'
+import { test, expect } from './fixtures'
 
 // Requires an authenticated session — run login first
 test.describe('Navigation (authenticated)', () => {

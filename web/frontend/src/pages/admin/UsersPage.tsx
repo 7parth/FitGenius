@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Search, Shield, UserX, UserCheck, ChevronDown } from 'lucide-react'
-import { api, getErrorMessage } from '@/lib/api'
+import { Search, Shield, UserX, UserCheck } from 'lucide-react'
+import { api } from '@/lib/api'
 import { cn, formatDate } from '@/lib/utils'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 

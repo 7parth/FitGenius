@@ -5,7 +5,7 @@ from app.core.database import get_db
 from app.core.deps import get_current_active_user
 from app.models.user import User
 from app.models.wearable import WearableData
-from app.schemas.wearable import WearableDataCreate, WearableDataResponse, FatigueResponse
+from app.schemas.wearable import FatigueResponse, WearableDataCreate, WearableDataResponse
 from app.services.fatigue_service import compute_fatigue
 
 router = APIRouter()
@@ -80,14 +80,18 @@ async def get_current_fatigue(
         return FatigueResponse(
             fatigue_level="NORMAL",
             fatigue_confidence=0.5,
-            recommendation_note="No wearable data recorded yet. Add data to get personalized fatigue tracking.",
+            recommendation_note=(
+                "No wearable data recorded yet. Add data to get personalized fatigue tracking."
+            ),
             recorded_at=None,
         )
 
     notes = {
         "NORMAL": "You're well-recovered — great time for a regular or intense workout.",
         "REDUCED": "Your recovery metrics suggest moderate fatigue. Consider a lighter session today.",
-        "RECOVERY": "Your body shows signs of significant fatigue. A rest day or gentle movement is recommended.",
+        "RECOVERY": (
+            "Your body shows signs of significant fatigue. A rest day or gentle movement is recommended."
+        ),
     }
 
     return FatigueResponse(

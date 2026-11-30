@@ -1,15 +1,16 @@
-from pydantic import BaseModel, ConfigDict, Field
 from datetime import date, datetime
-from typing import Optional
-from app.models.nutrition import MealType, DietaryPreference
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from app.models.nutrition import DietaryPreference, MealType
 
 
 class NutritionGoalCreateUpdate(BaseModel):
-    target_calories: Optional[int] = Field(2000, ge=800, le=10000)
-    target_protein_g: Optional[int] = Field(150, ge=0, le=500)
-    target_carbs_g: Optional[int] = Field(200, ge=0, le=1000)
-    target_fat_g: Optional[int] = Field(65, ge=0, le=300)
-    dietary_preference: Optional[DietaryPreference] = DietaryPreference.anything
+    target_calories: int | None = Field(2000, ge=800, le=10000)
+    target_protein_g: int | None = Field(150, ge=0, le=500)
+    target_carbs_g: int | None = Field(200, ge=0, le=1000)
+    target_fat_g: int | None = Field(65, ge=0, le=300)
+    dietary_preference: DietaryPreference | None = DietaryPreference.anything
 
 
 class NutritionGoalResponse(BaseModel):
@@ -31,7 +32,7 @@ class NutritionLogCreate(BaseModel):
     protein_g: float = Field(0.0, ge=0.0)
     carbs_g: float = Field(0.0, ge=0.0)
     fat_g: float = Field(0.0, ge=0.0)
-    log_date: Optional[date] = None
+    log_date: date | None = None
 
 
 class NutritionLogResponse(BaseModel):
@@ -60,8 +61,8 @@ class DailyNutritionSummary(BaseModel):
 
 
 class MealRecommendationRequest(BaseModel):
-    target_meal: Optional[MealType] = MealType.lunch
-    max_calories: Optional[int] = Field(600, ge=100, le=2000)
+    target_meal: MealType | None = MealType.lunch
+    max_calories: int | None = Field(600, ge=100, le=2000)
 
 
 class MealIdea(BaseModel):

@@ -8,27 +8,31 @@ Tests cover:
 - model_trainer.train_and_save — succeeds with synthetic data + scikit-learn
 - Recommendation API endpoints (generate, feedback, history)
 """
-import os
-import pytest
+
 import uuid as _uuid
 
 
 def _register(client):
     email = f"ml-test-{_uuid.uuid4().hex[:6]}@fitgenius.com"
-    resp = client.post("/api/auth/register", json={
-        "email": email,
-        "password": "TestPass1",
-        "display_name": "ML Tester",
-    })
+    resp = client.post(
+        "/api/auth/register",
+        json={
+            "email": email,
+            "password": "TestPass1",
+            "display_name": "ML Tester",
+        },
+    )
     assert resp.status_code == 201
     return resp.json()["access_token"]
 
 
 # ── Stage selection ────────────────────────────────────────────────────────────
 
+
 def _seed_exercises(db, count: int = 6):
     """Insert minimal exercises so the rule-based engine has something to pick."""
     from app.models.exercise import Exercise
+
     exercises = []
     for i in range(count):
         e = Exercise(
@@ -161,12 +165,14 @@ class TestRecommendationStageSelection:
 
 # ── MLRecommender unit tests ───────────────────────────────────────────────────
 
+
 class TestMLRecommenderUnit:
     """Unit-test the MLRecommender class in isolation (no DB)."""
 
     def test_is_trained_false_when_no_model_on_disk(self, tmp_path, monkeypatch):
         """is_trained() returns False when the model file does not exist."""
         from app.ml import ml_recommender
+
         ml_recommender.MLRecommender._instance = None
 
         # Patch the module-level _MODEL_PATH directly
@@ -179,6 +185,7 @@ class TestMLRecommenderUnit:
     def test_predict_returns_candidates_when_not_trained(self, tmp_path, monkeypatch):
         """predict() falls back to returning the candidate list if not trained."""
         from app.ml import ml_recommender
+
         ml_recommender.MLRecommender._instance = None
         monkeypatch.setattr(ml_recommender, "_MODEL_PATH", tmp_path / "no_model.pkl")
 
@@ -191,6 +198,7 @@ class TestMLRecommenderUnit:
     def test_reload_clears_singleton(self, tmp_path, monkeypatch):
         """reload() sets _instance to None so next call creates a fresh instance."""
         from app.ml import ml_recommender
+
         ml_recommender.MLRecommender._instance = None
         monkeypatch.setattr(ml_recommender, "_MODEL_PATH", tmp_path / "no_model.pkl")
 
@@ -202,12 +210,14 @@ class TestMLRecommenderUnit:
 
 # ── model_trainer unit tests ───────────────────────────────────────────────────
 
+
 class TestModelTrainer:
     """Tests for app.ml.model_trainer.train_and_save."""
 
     def test_train_returns_false_when_insufficient_data(self, db):
         """train_and_save returns False when < 20 interactions exist."""
-        from app.ml import model_trainer, ml_recommender
+        from app.ml import ml_recommender, model_trainer
+
         ml_recommender.MLRecommender._instance = None
 
         result = model_trainer.train_and_save(db)
@@ -221,7 +231,7 @@ class TestModelTrainer:
 
         Validates the full scikit-learn TruncatedSVD path (Task 14 Stage 3).
         """
-        from app.ml import model_trainer, ml_recommender
+        from app.ml import ml_recommender, model_trainer
 
         # Patch both modules' _MODEL_PATH to use tmp_path
         model_path = tmp_path / "model.pkl"
@@ -229,11 +239,11 @@ class TestModelTrainer:
         monkeypatch.setattr(ml_recommender, "_MODEL_PATH", model_path)
         ml_recommender.MLRecommender._instance = None
 
-        from app.models.user import User, UserRole
         from app.models.exercise import Exercise
-        from app.models.workout import WorkoutSession, WorkoutSessionExercise, SessionStatus
-        from app.models.profile import UserProfile
         from app.models.gamification import UserGamification
+        from app.models.profile import UserProfile
+        from app.models.user import User, UserRole
+        from app.models.workout import SessionStatus, WorkoutSession, WorkoutSessionExercise
 
         # Create synthetic users + exercises + completed sessions
         users = []
@@ -293,8 +303,9 @@ class TestModelTrainer:
         assert model_path.exists()
 
         import pickle
+
         with open(model_path, "rb") as f:
-            model_data = pickle.load(f)
+            model_data = pickle.load(f)  # noqa: S301 — the trainer wrote this temp artifact
 
         assert "user_index" in model_data
         assert "exercise_index" in model_data
@@ -307,18 +318,18 @@ class TestModelTrainer:
 
     def test_trained_recommender_predict_returns_ranked_list(self, db, tmp_path, monkeypatch):
         """After training, predict() returns a ranked subset of candidates."""
-        from app.ml import model_trainer, ml_recommender
+        from app.ml import ml_recommender, model_trainer
 
         model_path = tmp_path / "model2.pkl"
         monkeypatch.setattr(model_trainer, "_MODEL_PATH", model_path)
         monkeypatch.setattr(ml_recommender, "_MODEL_PATH", model_path)
         ml_recommender.MLRecommender._instance = None
 
-        from app.models.user import User, UserRole
         from app.models.exercise import Exercise
-        from app.models.workout import WorkoutSession, WorkoutSessionExercise, SessionStatus
-        from app.models.profile import UserProfile
         from app.models.gamification import UserGamification
+        from app.models.profile import UserProfile
+        from app.models.user import User, UserRole
+        from app.models.workout import SessionStatus, WorkoutSession, WorkoutSessionExercise
 
         users = []
         for i in range(3):
@@ -359,12 +370,14 @@ class TestModelTrainer:
                 db.add(sess)
                 db.flush()
                 for j, ex in enumerate(exercises[:4]):
-                    db.add(WorkoutSessionExercise(
-                        session_id=sess.id,
-                        exercise_id=ex.id,
-                        order_index=j,
-                        planned_sets=2,
-                    ))
+                    db.add(
+                        WorkoutSessionExercise(
+                            session_id=sess.id,
+                            exercise_id=ex.id,
+                            order_index=j,
+                            planned_sets=2,
+                        )
+                    )
 
         db.commit()
 

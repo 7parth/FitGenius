@@ -1,5 +1,4 @@
 from pydantic import BaseModel
-from typing import Optional
 
 
 class AchievementResponse(BaseModel):
@@ -29,7 +28,7 @@ class GamificationSummaryResponse(BaseModel):
     longest_streak_days: int
     level: int
     xp_toward_next_level: int
-    last_workout_date: Optional[str]
+    last_workout_date: str | None
     recent_achievements: list[UserAchievementResponse]
 
     model_config = {"from_attributes": True}
@@ -37,7 +36,7 @@ class GamificationSummaryResponse(BaseModel):
 
 class LeaderboardEntry(BaseModel):
     rank: int
-    display_name: str      # NEVER email — enforced at service layer
+    display_name: str  # NEVER email — enforced at service layer
     total_points: int
     current_streak_days: int
     level: int
@@ -60,6 +59,8 @@ class ChallengeResponse(BaseModel):
     starts_at: str
     ends_at: str
     participant_count: int
+    is_joined: bool = False
+    progress: float | None = None
 
     model_config = {"from_attributes": True}
 
@@ -68,7 +69,7 @@ class ChallengeProgressResponse(BaseModel):
     challenge_id: str
     progress: float  # 0.0–1.0
     status: str
-    completed_at: Optional[str]
+    completed_at: str | None
 
     model_config = {"from_attributes": True}
 

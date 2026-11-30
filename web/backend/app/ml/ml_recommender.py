@@ -10,9 +10,9 @@ falls back to content-based if the model is not yet trained.
 
 from __future__ import annotations
 
+import logging
 import os
 import pickle
-import logging
 from pathlib import Path
 
 import numpy as np
@@ -28,10 +28,10 @@ class MLRecommender:
     Loaded once and cached as a module-level singleton.
     """
 
-    _instance: "MLRecommender | None" = None
+    _instance: MLRecommender | None = None
     _model_data: dict | None = None
 
-    def __new__(cls) -> "MLRecommender":
+    def __new__(cls) -> MLRecommender:
         if cls._instance is None:
             cls._instance = super().__new__(cls)
             cls._instance._load()
@@ -41,7 +41,8 @@ class MLRecommender:
         if _MODEL_PATH.exists():
             try:
                 with open(_MODEL_PATH, "rb") as f:
-                    self._model_data = pickle.load(f)
+                    # The artifact is written only by the server-side trainer.
+                    self._model_data = pickle.load(f)  # noqa: S301
                 logger.info("ML recommendation model loaded from %s", _MODEL_PATH)
             except Exception as exc:
                 logger.warning("Failed to load ML model: %s", exc)
@@ -62,8 +63,8 @@ class MLRecommender:
 
         user_index: dict[str, int] = self._model_data.get("user_index", {})
         exercise_index: dict[str, int] = self._model_data.get("exercise_index", {})
-        user_factors: np.ndarray = self._model_data.get("user_factors")   # shape (n_users, k)
-        item_factors: np.ndarray = self._model_data.get("item_factors")   # shape (n_items, k)
+        user_factors: np.ndarray = self._model_data.get("user_factors")  # shape (n_users, k)
+        item_factors: np.ndarray = self._model_data.get("item_factors")  # shape (n_items, k)
 
         if user_id not in user_index:
             # Cold-start within ML stage: return in original order

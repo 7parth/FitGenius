@@ -1,7 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
-import { Trophy, Lock } from 'lucide-react'
+import { Trophy } from 'lucide-react'
 import { api } from '@/lib/api'
-import { cn, badgeTierColor, capitalize } from '@/lib/utils'
+import { cn, badgeTierColor } from '@/lib/utils'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 
 export default function AchievementsPage() {
@@ -14,8 +14,6 @@ export default function AchievementsPage() {
     queryKey: ['gamification-summary'],
     queryFn: () => api.get('/gamification/summary').then(r => r.data),
   })
-
-  const earnedIds = new Set(earned.map((ua: any) => ua.achievement?.id))
 
   return (
     <div className="space-y-6">

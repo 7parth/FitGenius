@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { getErrorMessage, nutritionApi } from '@/lib/api'
 import type { DailyNutritionSummary, DietaryPreference, MealIdea, MealLog, MealType } from '@/types'
@@ -152,11 +152,18 @@ export default function NutritionPage() {
 }
 
 function MealRow({ log, deleting, onDelete }: { log: MealLog; deleting: boolean; onDelete: () => void }) {
-  return <li className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate font-medium text-on-surface">{log.name}</p><p className="mt-0.5 text-xs text-on-surface-variant">{new Date(log.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · {log.calories} kcal · P {log.protein_g}g · C {log.carbs_g}g · F {log.fat_g}g</p></div><button type="button" disabled={deleting} aria-label={`Delete ${log.name}`} onClick={onDelete} className="rounded-lg p-2 text-on-surface-variant hover:bg-error-container/20 hover:text-error disabled:opacity-40"><span className="material-symbols-outlined">delete</span></button></li>
+  return <li className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate font-medium text-on-surface">{log.name}</p><p className="mt-0.5 text-xs text-on-surface-variant">{new Date(log.created_at).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })} · {log.calories} kcal · P {log.protein_g}g · C {log.carbs_g}g · F {log.fat_g}g</p></div><button type="button" disabled={deleting} aria-label={`Delete ${log.name}`} onClick={onDelete} className="rounded-lg p-2 text-on-surface-variant hover:bg-error-container/20 hover:text-error disabled:opacity-40"><span className="material-symbols-outlined" aria-hidden="true">delete</span></button></li>
 }
 
 function Modal({ title, onClose, children }: { title: string; onClose: () => void; children: React.ReactNode }) {
-  return <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}><section role="dialog" aria-modal="true" aria-label={title} className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-outline-variant/30 bg-surface-container-low p-5 shadow-2xl"><div className="mb-5 flex items-center justify-between"><h2 className="text-xl font-bold text-on-surface">{title}</h2><button type="button" onClick={onClose} aria-label="Close dialog" className="rounded-lg p-2 text-on-surface-variant hover:bg-surface-container-high"><span className="material-symbols-outlined">close</span></button></div>{children}</section></div>
+  useEffect(() => {
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handleKeyDown)
+    return () => window.removeEventListener('keydown', handleKeyDown)
+  }, [onClose])
+  return <div className="fixed inset-0 z-50 flex items-center justify-center bg-background/80 p-4 backdrop-blur-sm" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}><section role="dialog" aria-modal="true" aria-label={title} className="max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-2xl border border-outline-variant/30 bg-surface-container-low p-5 shadow-2xl"><div className="mb-5 flex items-center justify-between"><h2 className="text-xl font-bold text-on-surface">{title}</h2><button type="button" onClick={onClose} aria-label="Close dialog" className="rounded-lg p-2 text-on-surface-variant hover:bg-surface-container-high"><span className="material-symbols-outlined" aria-hidden="true">close</span></button></div>{children}</section></div>
 }
 
 function Field({ label, className = '', children }: { label: string; className?: string; children: React.ReactNode }) {

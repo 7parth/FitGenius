@@ -1,9 +1,10 @@
 """
 Wearable service — higher-level helpers for fetching and summarising wearable data.
 """
+
 from sqlalchemy.orm import Session
 
-from app.models.wearable import WearableData, FatigueLevel
+from app.models.wearable import FatigueLevel, WearableData
 
 
 def get_latest_fatigue(user_id: str, db: Session) -> str:
@@ -25,7 +26,7 @@ def fatigue_intensity_modifier(fatigue_level: str) -> float:
     NORMAL → 1.0, REDUCED → 0.7, RECOVERY → 0.4
     """
     return {
-        FatigueLevel.normal:   1.0,
-        FatigueLevel.reduced:  0.7,
+        FatigueLevel.normal: 1.0,
+        FatigueLevel.reduced: 0.7,
         FatigueLevel.recovery: 0.4,
     }.get(fatigue_level, 1.0)

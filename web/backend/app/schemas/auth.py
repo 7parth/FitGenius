@@ -1,5 +1,7 @@
-from pydantic import BaseModel, EmailStr, field_validator
 import re
+from datetime import datetime
+
+from pydantic import BaseModel, EmailStr, field_validator
 
 
 class RegisterRequest(BaseModel):
@@ -36,12 +38,6 @@ class RefreshRequest(BaseModel):
     refresh_token: str
 
 
-class TokenResponse(BaseModel):
-    access_token: str
-    refresh_token: str
-    token_type: str = "bearer"
-
-
 class AccessTokenResponse(BaseModel):
     access_token: str
     token_type: str = "bearer"
@@ -55,5 +51,13 @@ class MeResponse(BaseModel):
     is_active: bool
     is_verified: bool
     onboarding_completed: bool
+    created_at: datetime
 
     model_config = {"from_attributes": True}
+
+
+class TokenResponse(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+    user: MeResponse

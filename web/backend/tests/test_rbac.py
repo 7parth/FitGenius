@@ -1,10 +1,9 @@
 """
 RBAC, token rotation, logout, and admin-access tests — Task 3.
 """
-import pytest
-
 
 # ── Admin-only access ──────────────────────────────────────────────────────────
+
 
 class TestAdminRBAC:
     """Non-admin users must not reach /api/admin/* endpoints."""
@@ -42,11 +41,14 @@ class TestAdminRBAC:
         from app.models.user import User, UserRole
 
         # Register a user
-        resp = client.post("/api/auth/register", json={
-            "email": "admin_test@fitgenius.com",
-            "password": "AdminPass1",
-            "display_name": "Admin",
-        })
+        resp = client.post(
+            "/api/auth/register",
+            json={
+                "email": "admin_test@fitgenius.com",
+                "password": "AdminPass1",
+                "display_name": "Admin",
+            },
+        )
         assert resp.status_code == 201
         token = resp.json()["access_token"]
 
@@ -64,6 +66,7 @@ class TestAdminRBAC:
 
 # ── Token Rotation ─────────────────────────────────────────────────────────────
 
+
 class TestTokenRotation:
     """Each /refresh call returns a fresh pair; old refresh token stays valid until revoked."""
 
@@ -77,9 +80,7 @@ class TestTokenRotation:
         # The new refresh token must always differ (it uses a fresh exp)
         # Access tokens can match if issued within the same second, so we just
         # verify the new access token is valid by calling /me
-        me_resp = client.get(
-            "/api/auth/me", headers={"Authorization": f"Bearer {data['access_token']}"}
-        )
+        me_resp = client.get("/api/auth/me", headers={"Authorization": f"Bearer {data['access_token']}"})
         assert me_resp.status_code == 200
 
     def test_refreshed_access_token_is_valid(self, client, registered_user):
@@ -87,9 +88,25 @@ class TestTokenRotation:
             "/api/auth/refresh",
             json={"refresh_token": registered_user["refresh_token"]},
         )
-        new_access = resp.json()["access_token"]
+        assert resp.status_code == 200
+        data = resp.json()
+        new_access = data["access_token"]
         me_resp = client.get("/api/auth/me", headers={"Authorization": f"Bearer {new_access}"})
         assert me_resp.status_code == 200
+
+        # Old refresh token is single-use and cannot be replayed after rotation
+        replay = client.post(
+            "/api/auth/refresh",
+            json={"refresh_token": registered_user["refresh_token"]},
+        )
+        assert replay.status_code == 401
+
+        # Replacement refresh token remains valid
+        next_resp = client.post(
+            "/api/auth/refresh",
+            json={"refresh_token": data["refresh_token"]},
+        )
+        assert next_resp.status_code == 200
 
     def test_access_token_cannot_be_used_as_refresh(self, client, registered_user):
         """Access tokens have type='access'; the refresh endpoint must reject them."""
@@ -119,6 +136,7 @@ class TestTokenRotation:
 
 
 # ── Logout & Token Blacklist ───────────────────────────────────────────────────
+
 
 class TestLogout:
     """Logout revokes refresh tokens in PostgreSQL."""
@@ -156,6 +174,7 @@ class TestLogout:
 
 # ── Protected route enforcement ────────────────────────────────────────────────
 
+
 class TestProtectedRoutes:
     def test_profile_requires_auth(self, client):
         resp = client.get("/api/profile/me")
@@ -178,11 +197,14 @@ class TestProtectedRoutes:
         from app.models.user import User
 
         # Register
-        resp = client.post("/api/auth/register", json={
-            "email": "deactivated@fitgenius.com",
-            "password": "TestPass1",
-            "display_name": "Deactivated User",
-        })
+        resp = client.post(
+            "/api/auth/register",
+            json={
+                "email": "deactivated@fitgenius.com",
+                "password": "TestPass1",
+                "display_name": "Deactivated User",
+            },
+        )
         assert resp.status_code == 201
 
         # Deactivate via DB
@@ -190,21 +212,27 @@ class TestProtectedRoutes:
         user.is_active = False
         db.commit()
 
-        resp2 = client.post("/api/auth/login", json={
-            "email": "deactivated@fitgenius.com",
-            "password": "TestPass1",
-        })
+        resp2 = client.post(
+            "/api/auth/login",
+            json={
+                "email": "deactivated@fitgenius.com",
+                "password": "TestPass1",
+            },
+        )
         assert resp2.status_code == 403
 
     def test_deactivated_user_token_rejected(self, client, db):
         """Even with a valid token, a deactivated user should get 401."""
         from app.models.user import User
 
-        resp = client.post("/api/auth/register", json={
-            "email": "deactivated2@fitgenius.com",
-            "password": "TestPass1",
-            "display_name": "Deactivated2",
-        })
+        resp = client.post(
+            "/api/auth/register",
+            json={
+                "email": "deactivated2@fitgenius.com",
+                "password": "TestPass1",
+                "display_name": "Deactivated2",
+            },
+        )
         access = resp.json()["access_token"]
 
         # Deactivate the user

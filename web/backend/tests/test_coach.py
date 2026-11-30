@@ -3,8 +3,6 @@ import sys
 import types
 from types import SimpleNamespace
 
-import pytest
-
 
 def test_get_coach_engine_status(client):
     res = client.get("/api/coach/engine")

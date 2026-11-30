@@ -2,11 +2,13 @@
 Alembic env.py — reads DATABASE_URL from the app settings and imports
 all models so autogenerate can detect every table.
 """
+
 import os
 import sys
 from logging.config import fileConfig
 
 from sqlalchemy import engine_from_config, pool
+
 from alembic import context
 
 # ── Make the backend package importable ──────────────────────────────────────
@@ -18,8 +20,8 @@ if _BACKEND_ROOT not in sys.path:
     sys.path.insert(0, _BACKEND_ROOT)
 
 # ── Import app config & all models ───────────────────────────────────────────
-from app.core.config import settings           # noqa: E402
-from app.models import Base                    # noqa: E402  — imports all models
+from app.core.config import settings  # noqa: E402
+from app.models import Base  # noqa: E402  — imports all models
 
 # Alembic Config object
 config = context.config
@@ -37,6 +39,7 @@ target_metadata = Base.metadata
 
 
 # ── Run migrations ────────────────────────────────────────────────────────────
+
 
 def run_migrations_offline() -> None:
     """Run in 'offline' mode — emit SQL to stdout without a live connection."""

@@ -1,17 +1,19 @@
+from datetime import UTC
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import get_current_active_user
-from app.models.user import User
 from app.models.conversation import AIConversation
+from app.models.user import User
 from app.schemas.coach import (
+    CoachEngineInfo,
+    CoachMessage,
+    ConversationDetailResponse,
+    ConversationSummary,
     SendMessageRequest,
     SendMessageResponse,
-    ConversationSummary,
-    ConversationDetailResponse,
-    CoachMessage,
-    CoachEngineInfo,
 )
 from app.services.coach_service import get_coach_reply, get_engine_status
 
@@ -30,16 +32,20 @@ async def send_message(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
-    from datetime import datetime, timezone
+    from datetime import datetime
 
-    now_iso = datetime.now(timezone.utc).isoformat()
+    now_iso = datetime.now(UTC).isoformat()
 
     # Resolve or create conversation
     if body.conversation_id:
-        conv = db.query(AIConversation).filter(
-            AIConversation.id == body.conversation_id,
-            AIConversation.user_id == current_user.id,
-        ).first()
+        conv = (
+            db.query(AIConversation)
+            .filter(
+                AIConversation.id == body.conversation_id,
+                AIConversation.user_id == current_user.id,
+            )
+            .first()
+        )
         if not conv:
             raise HTTPException(status_code=404, detail="Conversation not found")
     else:
@@ -63,7 +69,7 @@ async def send_message(
         db=db,
     )
 
-    reply_ts = datetime.now(timezone.utc).isoformat()
+    reply_ts = datetime.now(UTC).isoformat()
     messages.append({"role": "assistant", "content": reply_text, "ts": reply_ts})
 
     conv.messages = messages
@@ -120,10 +126,14 @@ async def get_conversation(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
-    conv = db.query(AIConversation).filter(
-        AIConversation.id == conversation_id,
-        AIConversation.user_id == current_user.id,
-    ).first()
+    conv = (
+        db.query(AIConversation)
+        .filter(
+            AIConversation.id == conversation_id,
+            AIConversation.user_id == current_user.id,
+        )
+        .first()
+    )
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation not found")
 
@@ -142,10 +152,14 @@ async def delete_conversation(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
-    conv = db.query(AIConversation).filter(
-        AIConversation.id == conversation_id,
-        AIConversation.user_id == current_user.id,
-    ).first()
+    conv = (
+        db.query(AIConversation)
+        .filter(
+            AIConversation.id == conversation_id,
+            AIConversation.user_id == current_user.id,
+        )
+        .first()
+    )
     if not conv:
         raise HTTPException(status_code=404, detail="Conversation not found")
     conv.is_archived = True

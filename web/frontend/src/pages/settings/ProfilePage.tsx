@@ -1,21 +1,25 @@
+import { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
 import { useAuthStore } from '@/store/authStore'
-import { api, getErrorMessage, exportUserData } from '@/lib/api'
-import { User, Save, Target, MapPin, Download } from 'lucide-react'
+import { api, getErrorMessage, exportUserData, deleteAccount } from '@/lib/api'
+import { User, Save, Target, Download, Trash2, AlertTriangle } from 'lucide-react'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
-import { cn } from '@/lib/utils'
 
 export default function ProfilePage() {
   const qc = useQueryClient()
-  const { user } = useAuthStore()
+  const navigate = useNavigate()
+  const { user, logout } = useAuthStore()
+  const [deletePassword, setDeletePassword] = useState('')
+  const [deleteConfirmed, setDeleteConfirmed] = useState(false)
 
   const { data: profile, isLoading } = useQuery({
     queryKey: ['my-profile'],
     queryFn: () => api.get('/profile/me').then(r => r.data),
   })
 
-  const { register, handleSubmit, watch, setValue, reset, formState: { isDirty } } = useForm({
+  const { register, handleSubmit, watch, reset, formState: { isDirty } } = useForm({
     defaultValues: profile ?? {},
   })
   if (profile && !isDirty && Object.keys(watch()).length === 0) reset(profile)
@@ -28,6 +32,14 @@ export default function ProfilePage() {
   const fitnessMutation = useMutation({
     mutationFn: (data: any) => api.put('/profile/fitness', data).then(r => r.data),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['my-profile'] }),
+  })
+
+  const deleteMutation = useMutation({
+    mutationFn: (password: string) => deleteAccount(password),
+    onSuccess: () => {
+      logout()
+      navigate('/login', { replace: true })
+    },
   })
 
   if (isLoading) return <div className="flex justify-center py-16"><LoadingSpinner /></div>
@@ -150,18 +162,77 @@ export default function ProfilePage() {
           <Download className="w-4 h-4" aria-hidden="true" /> Export My Data (JSON)
         </button>
       </section>
+
+      {/* Danger zone — irreversible account deletion */}
+      <section className="card p-6 space-y-4 border border-red-500/30" aria-labelledby="danger-heading">
+        <h2 id="danger-heading" className="font-semibold text-red-400 flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4" aria-hidden="true" /> Delete Account
+        </h2>
+        <p className="text-xs text-gray-400 leading-relaxed">
+          Permanently deletes your account together with your profile, workout history, nutrition logs,
+          wearable data, notifications, and coach conversations. One non-identifying audit record is kept
+          to show the deletion happened. This cannot be undone — export your data first if you want a copy.
+        </p>
+        <form
+          onSubmit={(event) => {
+            event.preventDefault()
+            deleteMutation.mutate(deletePassword)
+          }}
+          className="space-y-3"
+          noValidate
+        >
+          <div>
+            <label htmlFor="delete-password" className="block text-sm text-gray-400 mb-1.5">
+              Current password
+            </label>
+            <input
+              id="delete-password"
+              type="password"
+              autoComplete="current-password"
+              value={deletePassword}
+              onChange={(event) => setDeletePassword(event.target.value)}
+              className="input w-full"
+              required
+            />
+          </div>
+          <label className="flex items-start gap-2 text-xs text-gray-400">
+            <input
+              type="checkbox"
+              checked={deleteConfirmed}
+              onChange={(event) => setDeleteConfirmed(event.target.checked)}
+              className="mt-0.5 accent-red-500"
+            />
+            <span>I understand this permanently deletes my account and all of my fitness data.</span>
+          </label>
+          <button
+            type="submit"
+            disabled={!deleteConfirmed || deletePassword.length === 0 || deleteMutation.isPending}
+            className="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-red-500/10 text-red-400 border border-red-500/40 hover:bg-red-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <Trash2 className="w-4 h-4" aria-hidden="true" />
+            {deleteMutation.isPending ? 'Deleting…' : 'Delete my account permanently'}
+          </button>
+          {deleteMutation.isError && (
+            <p className="text-xs text-red-400" role="alert">{getErrorMessage(deleteMutation.error)}</p>
+          )}
+        </form>
+      </section>
     </div>
   )
 }
 
-import { forwardRef } from 'react'
+import { forwardRef, useId } from 'react'
 
 const Field = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement> & { label: string }>(
-  ({ label, ...props }, ref) => (
-    <div>
-      <label className="block text-sm text-gray-400 mb-1.5">{label}</label>
-      <input ref={ref} {...props} className="input w-full" />
-    </div>
-  )
+  ({ label, id, ...props }, ref) => {
+    const generatedId = useId()
+    const inputId = id ?? generatedId
+    return (
+      <div>
+        <label htmlFor={inputId} className="block text-sm text-gray-400 mb-1.5">{label}</label>
+        <input id={inputId} ref={ref} {...props} className="input w-full" />
+      </div>
+    )
+  }
 )
 Field.displayName = 'Field'

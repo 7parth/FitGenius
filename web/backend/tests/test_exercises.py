@@ -1,15 +1,16 @@
 """
 Exercise endpoint tests — list, detail, alternatives, admin CRUD.
 """
+
 import uuid
-import pytest
 
 
 def _make_user(client):
     email = f"exercise-{uuid.uuid4().hex[:8]}@fitgenius.com"
-    resp = client.post("/api/auth/register", json={
-        "email": email, "password": "TestPass1", "display_name": "Exercise Tester"
-    })
+    resp = client.post(
+        "/api/auth/register",
+        json={"email": email, "password": "TestPass1", "display_name": "Exercise Tester"},
+    )
     assert resp.status_code == 201, resp.text
     return {"Authorization": f"Bearer {resp.json()['access_token']}"}
 
@@ -71,6 +72,50 @@ class TestExerciseList:
         for item in items:
             assert item["supports_pose_analysis"] is True
 
+    def test_list_filters_by_primary_muscle_and_equipment(self, client, db):
+        from app.models.exercise import Exercise
+
+        db.add_all(
+            [
+                Exercise(
+                    name="Bodyweight Chest Press",
+                    slug="bodyweight-chest-press",
+                    category="strength",
+                    difficulty="beginner",
+                    primary_muscles=["chest"],
+                    equipment_required=[],
+                    is_bodyweight=True,
+                ),
+                Exercise(
+                    name="Barbell Chest Press",
+                    slug="barbell-chest-press",
+                    category="strength",
+                    difficulty="beginner",
+                    primary_muscles=["chest"],
+                    equipment_required=["barbell"],
+                    is_bodyweight=False,
+                ),
+                Exercise(
+                    name="Bodyweight Squat",
+                    slug="bodyweight-squat",
+                    category="strength",
+                    difficulty="beginner",
+                    primary_muscles=["quadriceps"],
+                    equipment_required=[],
+                    is_bodyweight=True,
+                ),
+            ]
+        )
+        db.commit()
+        auth_headers = _make_user(client)
+
+        resp = client.get(
+            "/api/exercises?primary_muscle=chest&equipment=bodyweight",
+            headers=auth_headers,
+        )
+        assert resp.status_code == 200
+        assert [item["name"] for item in resp.json()["items"]] == ["Bodyweight Chest Press"]
+
 
 class TestExerciseDetail:
     def test_get_nonexistent(self, client):
@@ -99,8 +144,8 @@ class TestExerciseAdmin:
 
     def test_create_as_admin(self, client, db):
         """Admin users can create exercises."""
-        from app.models.user import User, UserRole
         from app.core.security import hash_password
+        from app.models.user import User, UserRole
 
         admin = User(
             email="admin_ex@fitgenius.com",
@@ -112,7 +157,9 @@ class TestExerciseAdmin:
         db.flush()
 
         # Login as admin
-        resp = client.post("/api/auth/login", json={"email": "admin_ex@fitgenius.com", "password": "AdminPass1"})
+        resp = client.post(
+            "/api/auth/login", json={"email": "admin_ex@fitgenius.com", "password": "AdminPass1"}
+        )
         token = resp.json()["access_token"]
         headers = {"Authorization": f"Bearer {token}"}
 

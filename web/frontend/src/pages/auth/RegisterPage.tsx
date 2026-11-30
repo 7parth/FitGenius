@@ -14,7 +14,7 @@ const schema = z.object({
   email: z.string().email('Invalid email address'),
   password: z.string()
     .min(8, 'Password must be at least 8 characters')
-    .regex(/[a-zA-Z]/, 'Must contain at least one letter')
+    .regex(/[A-Z]/, 'Must contain at least one uppercase letter')
     .regex(/[0-9]/, 'Must contain at least one number'),
   confirm_password: z.string(),
 }).refine((d) => d.password === d.confirm_password, {
@@ -41,7 +41,7 @@ export default function RegisterPage() {
       })
       setAuth(res.data.user, res.data.access_token, res.data.refresh_token)
       toast.success('Bio-profile registered! Initializing onboarding calibration...')
-      navigate('/onboarding')
+      navigate('/onboarding', { replace: true })
     } catch (err) {
       toast.error(getErrorMessage(err))
     }

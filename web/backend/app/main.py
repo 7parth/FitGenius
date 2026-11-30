@@ -1,54 +1,58 @@
+import logging
+import time
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from slowapi import Limiter, _rate_limit_exceeded_handler
-from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
-import time
-import logging
+from slowapi.util import get_remote_address
 
-from app.core.config import settings
 from app.api import (
+    admin,
     auth,
-    profile,
-    exercises,
-    workouts,
-    recommendations,
-    gamification,
-    progress,
     coach,
-    pose,
-    wearables,
+    exercises,
+    gamification,
     notifications,
     nutrition,
-    admin,
+    pose,
+    profile,
+    progress,
+    recommendations,
+    wearables,
+    workouts,
 )
-
+from app.core.config import settings
+from app.core.startup_checks import secret_key_is_placeholder, validate_database_url
 
 logger = logging.getLogger("fitgenius")
 
 # ── Rate limiter ──────────────────────────────────────────────────────────────
 limiter = Limiter(key_func=get_remote_address)
 
-# ── App ───────────────────────────────────────────────────────────────────────
-from contextlib import asynccontextmanager
-from typing import TYPE_CHECKING
-if TYPE_CHECKING:
-    from fastapi import FastAPI as _FastAPI
 
+# ── App ───────────────────────────────────────────────────────────────────────
 @asynccontextmanager
 async def lifespan(application: "FastAPI"):
     """Startup validation and graceful shutdown."""
     warnings = []
-    if settings.SECRET_KEY in (
-        "change-me-in-production-use-long-random-string-here",
-        "dev-secret-key-change-in-production-use-64-chars",
-    ):
-        if settings.ENVIRONMENT == "production":
-            raise RuntimeError("SECRET_KEY must be changed from default in production!")
+    secret_is_placeholder = secret_key_is_placeholder(settings.SECRET_KEY)
+    if settings.ENVIRONMENT == "production" and secret_is_placeholder:
+        raise RuntimeError(
+            "SECRET_KEY must be a non-placeholder value of at least 64 characters in production"
+        )
+    if secret_is_placeholder:
         warnings.append("SECRET_KEY is using a default value — change before deploying")
+
+    if settings.ENVIRONMENT != "test":
+        validate_database_url(settings.DATABASE_URL)
+
     if not settings.GROQ_API_KEY and not settings.OPENAI_API_KEY and settings.ENVIRONMENT == "production":
-        warnings.append("Neither GROQ_API_KEY nor OPENAI_API_KEY is set — AI Coach will use simulated responses")
+        warnings.append(
+            "Neither GROQ_API_KEY nor OPENAI_API_KEY is set — AI Coach will use simulated responses"
+        )
     for w in warnings:
         logger.warning("⚠️  CONFIG: %s", w)
     logger.info("✅ FitGenius API v%s starting in %s mode", settings.APP_VERSION, settings.ENVIRONMENT)
@@ -95,6 +99,7 @@ async def add_security_headers(request: Request, call_next):
 @app.middleware("http")
 async def add_process_time_header(request: Request, call_next):
     import uuid as _uuid
+
     request_id = request.headers.get("X-Request-ID", str(_uuid.uuid4())[:8])
     start = time.perf_counter()
     response = await call_next(request)
@@ -105,26 +110,27 @@ async def add_process_time_header(request: Request, call_next):
 
 
 # ── Routers ───────────────────────────────────────────────────────────────────
-app.include_router(auth.router,            prefix="/api/auth",            tags=["Auth"])
-app.include_router(profile.router,         prefix="/api/profile",         tags=["Profile"])
-app.include_router(exercises.router,       prefix="/api/exercises",       tags=["Exercises"])
-app.include_router(workouts.router,        prefix="/api/workouts",        tags=["Workouts"])
+app.include_router(auth.router, prefix="/api/auth", tags=["Auth"])
+app.include_router(profile.router, prefix="/api/profile", tags=["Profile"])
+app.include_router(exercises.router, prefix="/api/exercises", tags=["Exercises"])
+app.include_router(workouts.router, prefix="/api/workouts", tags=["Workouts"])
 app.include_router(recommendations.router, prefix="/api/recommendations", tags=["Recommendations"])
-app.include_router(gamification.router,    prefix="/api/gamification",    tags=["Gamification"])
-app.include_router(progress.router,        prefix="/api/progress",        tags=["Progress"])
-app.include_router(coach.router,           prefix="/api/coach",           tags=["Coach"])
-app.include_router(pose.router,            prefix="/api/pose",            tags=["Pose"])
-app.include_router(wearables.router,       prefix="/api/wearables",       tags=["Wearables"])
-app.include_router(notifications.router,   prefix="/api/notifications",   tags=["Notifications"])
-app.include_router(nutrition.router,       prefix="/api/nutrition",       tags=["Nutrition"])
-app.include_router(admin.router,           prefix="/api/admin",           tags=["Admin"])
+app.include_router(gamification.router, prefix="/api/gamification", tags=["Gamification"])
+app.include_router(progress.router, prefix="/api/progress", tags=["Progress"])
+app.include_router(coach.router, prefix="/api/coach", tags=["Coach"])
+app.include_router(pose.router, prefix="/api/pose", tags=["Pose"])
+app.include_router(wearables.router, prefix="/api/wearables", tags=["Wearables"])
+app.include_router(notifications.router, prefix="/api/notifications", tags=["Notifications"])
+app.include_router(nutrition.router, prefix="/api/nutrition", tags=["Nutrition"])
+app.include_router(admin.router, prefix="/api/admin", tags=["Admin"])
 
 
 # ── Health check ──────────────────────────────────────────────────────────────
 @app.get("/api/health", tags=["Health"])
 async def health_check():
-    from app.core.database import engine
     import sqlalchemy
+
+    from app.core.database import engine
 
     status = {"status": "ok", "version": settings.APP_VERSION, "checks": {}}
 
@@ -134,7 +140,9 @@ async def health_check():
             conn.execute(sqlalchemy.text("SELECT 1"))
         status["checks"]["database"] = "ok"
     except Exception as e:
-        status["checks"]["database"] = f"error: {str(e)[:80]}"
+        status["checks"]["database"] = (
+            "error" if settings.ENVIRONMENT == "production" else f"error: {str(e)[:80]}"
+        )
         status["status"] = "degraded"
 
     return status

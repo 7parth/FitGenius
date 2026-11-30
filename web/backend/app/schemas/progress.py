@@ -1,5 +1,4 @@
 from pydantic import BaseModel
-from typing import Optional
 
 
 class ProgressSummaryResponse(BaseModel):
@@ -14,36 +13,36 @@ class ProgressSummaryResponse(BaseModel):
 
 
 class ProgressHistoryPoint(BaseModel):
-    date: str          # YYYY-MM-DD
+    date: str  # YYYY-MM-DD
     value: float
-    label: Optional[str] = None
+    label: str | None = None
 
 
 class ProgressHistoryResponse(BaseModel):
-    metric: str        # "volume" | "duration" | "calories" | "sessions"
-    period: str        # "7d" | "30d" | "90d" | "1y"
+    metric: str  # "volume" | "duration" | "calories" | "sessions"
+    period: str  # "7d" | "30d" | "90d" | "1y"
     data: list[ProgressHistoryPoint]
 
 
 class ExerciseProgressResponse(BaseModel):
     exercise_id: str
     exercise_name: str
-    personal_record_kg: Optional[float]
-    personal_record_reps: Optional[int]
+    personal_record_kg: float | None
+    personal_record_reps: int | None
     history: list[ProgressHistoryPoint]
 
 
 class PersonalRecord(BaseModel):
     exercise_id: str
     exercise_name: str
-    record_weight_kg: Optional[float]
-    record_reps: Optional[int]
+    record_weight_kg: float | None
+    record_reps: int | None
     achieved_at: str
 
 
 class ActivityCalendarDay(BaseModel):
-    date: str       # YYYY-MM-DD
-    count: int      # sessions on that day
+    date: str  # YYYY-MM-DD
+    count: int  # sessions on that day
     intensity: int  # 0–4 for heatmap shading
 
 

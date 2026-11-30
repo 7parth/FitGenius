@@ -58,12 +58,6 @@ function AdminRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>
 }
 
-function GuestRoute({ children }: { children: React.ReactNode }) {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
-  if (isAuthenticated) return <Navigate to="/dashboard" replace />
-  return <>{children}</>
-}
-
 const PageLoader = () => (
   <div className="flex h-screen items-center justify-center bg-surface-900" role="status" aria-label="Loading page">
     <LoadingSpinner size="lg" />
@@ -81,8 +75,8 @@ export default function App() {
 
             {/* Auth routes */}
             <Route element={<AuthLayout />}>
-              <Route path="/login" element={<GuestRoute><LoginPage /></GuestRoute>} />
-              <Route path="/register" element={<GuestRoute><RegisterPage /></GuestRoute>} />
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
             </Route>
 
             {/* Onboarding (protected but no sidebar) */}

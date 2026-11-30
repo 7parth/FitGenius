@@ -1,7 +1,7 @@
-import pytest
+from sqlalchemy import select
+
 from app.models.notification import Notification, NotificationType
 from app.models.user import User
-from sqlalchemy import select
 
 
 def test_get_notifications_empty(client, auth_headers):
@@ -67,3 +67,7 @@ def test_export_user_data(client, auth_headers, registered_user, db):
     assert "profile" in data
     assert "accessibility_settings" in data
     assert "workout_history" in data
+    assert "nutrition_goal" in data
+    assert "nutrition_logs" in data
+    assert "coach_conversations" in data
+    assert "notifications" in data

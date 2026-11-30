@@ -1,7 +1,7 @@
-from pydantic_settings import BaseSettings, SettingsConfigDict
 from functools import lru_cache
 from pathlib import Path
 
+from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _WEB_ROOT = Path(__file__).resolve().parents[3]
 
@@ -42,6 +42,7 @@ class Settings(BaseSettings):
     # Rate limiting
     RATE_LIMIT_REGISTER: str = "5/minute"
     RATE_LIMIT_LOGIN: str = "10/minute"
+    RATE_LIMIT_ACCOUNT_DELETE: str = "5/minute"
 
     # ML model path
     ML_MODEL_PATH: str = "models/recommendation_model.pkl"

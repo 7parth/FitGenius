@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useForm } from 'react-hook-form'
-import { Eye, Ear, Accessibility, Monitor, Type, Save } from 'lucide-react'
+import { Accessibility, Monitor, Type, Save } from 'lucide-react'
 import { api, getErrorMessage } from '@/lib/api'
 import { useAccessibilityStore } from '@/store/accessibilityStore'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'

@@ -1,4 +1,4 @@
-import { Mic, MicOff, Volume2, VolumeX, Loader2 } from 'lucide-react'
+import { Mic, MicOff, Volume2 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
 interface VoiceButtonProps {

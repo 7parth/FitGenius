@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, BarChart, Bar
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
 } from 'recharts'
 import { api } from '@/lib/api'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
@@ -21,9 +21,7 @@ export default function ProgressPage() {
   const [period, setPeriod] = useState<Period>('30d')
   const [metric, setMetric] = useState<Metric>('volume')
   const [alertDismissed, setAlertDismissed] = useState(false)
-  const currentYear = new Date().getFullYear()
-
-  const { data: summary, isLoading: summaryLoading } = useQuery({
+  const { data: summary } = useQuery({
     queryKey: ['progress-summary'],
     queryFn: () => api.get('/progress/summary').then(r => r.data),
   })
@@ -31,11 +29,6 @@ export default function ProgressPage() {
   const { data: history, isLoading: historyLoading } = useQuery({
     queryKey: ['progress-history', metric, period],
     queryFn: () => api.get('/progress/history', { params: { metric, period } }).then(r => r.data),
-  })
-
-  const { data: records = [] } = useQuery({
-    queryKey: ['personal-records'],
-    queryFn: () => api.get('/progress/records').then(r => r.data),
   })
 
   const chartData = (history?.data?.length ? history.data : [

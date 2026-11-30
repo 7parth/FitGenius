@@ -1,8 +1,15 @@
-from sqlalchemy import String, Integer, Float, Boolean, Enum, Text, ForeignKey
+import enum
+from typing import TYPE_CHECKING
+
+from sqlalchemy import Boolean, Enum, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from .base import Base, UUIDMixin, TimestampMixin
-import enum
+
+from .base import Base, TimestampMixin, UUIDMixin
+
+if TYPE_CHECKING:
+    from .exercise import Exercise
+    from .user import User
 
 
 class SessionStatus(str, enum.Enum):
@@ -33,9 +40,7 @@ class WorkoutTemplate(Base, UUIDMixin, TimestampMixin):
         order_by="WorkoutTemplateExercise.order_index",
         cascade="all, delete-orphan",
     )
-    sessions: Mapped[list["WorkoutSession"]] = relationship(
-        "WorkoutSession", back_populates="template"
-    )
+    sessions: Mapped[list["WorkoutSession"]] = relationship("WorkoutSession", back_populates="template")
 
 
 class WorkoutTemplateExercise(Base, UUIDMixin):

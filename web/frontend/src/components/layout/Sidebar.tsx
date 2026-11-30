@@ -1,4 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom'
+import { useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '@/store/authStore'
 import api from '@/lib/api'
 import { toast } from '@/components/ui/Toast'
@@ -29,12 +30,20 @@ const adminItems: NavItem[] = [
 ]
 
 export function Sidebar({ onClose }: { onClose?: () => void }) {
-  const { user, logout } = useAuthStore()
+  const { user, refreshToken, logout } = useAuthStore()
   const navigate = useNavigate()
+  const health = useQuery({
+    queryKey: ['api-health'],
+    queryFn: () => api.get('/health').then(response => response.data),
+    staleTime: 30_000,
+    retry: false,
+  })
 
   const handleLogout = async () => {
     try {
-      await api.post('/auth/logout')
+      if (refreshToken) {
+        await api.post('/auth/logout', { refresh_token: refreshToken })
+      }
     } catch {
       // ignore
     }
@@ -80,6 +89,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
                       className={`material-symbols-outlined text-xl transition-colors ${
                         isActive ? 'text-on-primary-container' : 'group-hover:text-primary'
                       }`}
+                      aria-hidden="true"
                     >
                       {item.icon}
                     </span>
@@ -107,7 +117,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
                       }`
                     }
                   >
-                    <span className="material-symbols-outlined text-xl group-hover:text-primary">
+                    <span className="material-symbols-outlined text-xl group-hover:text-primary" aria-hidden="true">
                       {item.icon}
                     </span>
                     <span className="font-label-md text-label-md">{item.label}</span>
@@ -119,18 +129,19 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
         </div>
       </div>
 
-      {/* Bottom Neural Engine & Settings/Logout */}
+      {/* Supabase status & Settings/Logout */}
       <div className="px-4 flex flex-col gap-3">
-        {/* Neural Engine Status Badge */}
         <div className="bg-surface-container p-4 rounded-xl flex flex-col gap-2 shadow-[0_4px_20px_-2px_rgba(0,0,0,0.5)]">
           <div className="flex items-center justify-between">
-            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">Neural Engine</span>
-            <span className="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_rgba(78,222,163,0.8)]"></span>
+            <span className="font-label-sm text-label-sm text-on-surface-variant uppercase">Supabase database</span>
+            <span className={`w-2 h-2 rounded-full ${health.data?.checks?.database === 'ok' ? 'bg-secondary shadow-[0_0_8px_rgba(78,222,163,0.8)]' : 'bg-error'}`}></span>
           </div>
-          <span className="font-code-stat text-code-stat text-primary">v4.2.0-ULTRA • 60 FPS</span>
+          <span className="font-code-stat text-code-stat text-primary">
+            {health.isLoading ? 'Checking connection…' : health.data?.checks?.database === 'ok' ? 'Connected' : 'Unavailable'}
+          </span>
         </div>
 
-        <nav className="flex flex-col gap-1">
+        <nav className="flex flex-col gap-1" aria-label="Account navigation">
           <NavLink
             to="/settings/accessibility"
             onClick={onClose}
@@ -142,7 +153,7 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
               }`
             }
           >
-            <span className="material-symbols-outlined text-xl">tune</span>
+            <span className="material-symbols-outlined text-xl" aria-hidden="true">tune</span>
             <span className="font-label-md text-label-md">Accessibility</span>
           </NavLink>
 
@@ -157,15 +168,16 @@ export function Sidebar({ onClose }: { onClose?: () => void }) {
               }`
             }
           >
-            <span className="material-symbols-outlined text-xl">settings</span>
+            <span className="material-symbols-outlined text-xl" aria-hidden="true">settings</span>
             <span className="font-label-md text-label-md">Settings</span>
           </NavLink>
 
           <button
+            type="button"
             onClick={handleLogout}
             className="flex items-center gap-3 px-4 py-2.5 rounded-xl text-on-surface-variant hover:text-error hover:bg-error-container/20 transition-all text-left"
           >
-            <span className="material-symbols-outlined text-xl">logout</span>
+            <span className="material-symbols-outlined text-xl" aria-hidden="true">logout</span>
             <span className="font-label-md text-label-md">Log Out</span>
           </button>
         </nav>

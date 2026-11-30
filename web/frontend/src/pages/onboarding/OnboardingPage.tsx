@@ -28,12 +28,6 @@ const step2Schema = z.object({
   preferred_duration_minutes: z.coerce.number().min(10).max(180),
 })
 
-const step3Schema = z.object({
-  training_location: z.enum(['home', 'gym', 'outdoor', 'any']),
-  available_equipment: z.array(z.string()),
-  preferred_exercise_types: z.array(z.string()),
-})
-
 const step4Schema = z.object({
   has_visual_impairment: z.boolean(),
   has_hearing_impairment: z.boolean(),
@@ -46,7 +40,11 @@ const step4Schema = z.object({
 
 type Step1 = z.infer<typeof step1Schema>
 type Step2 = z.infer<typeof step2Schema>
-type Step3 = z.infer<typeof step3Schema>
+type Step3 = {
+  training_location: 'home' | 'gym' | 'outdoor' | 'any'
+  available_equipment: string[]
+  preferred_exercise_types: string[]
+}
 type Step4 = z.infer<typeof step4Schema>
 
 const EQUIPMENT_OPTIONS = [

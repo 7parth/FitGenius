@@ -1,8 +1,14 @@
-from sqlalchemy import String, Integer, Float, Boolean, Enum, Text, ForeignKey
+import enum
+from typing import TYPE_CHECKING
+
+from sqlalchemy import Boolean, Enum, Float, ForeignKey, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+
 from .base import Base, TimestampMixin
-import enum
+
+if TYPE_CHECKING:
+    from .user import User
 
 
 class FitnessLevel(str, enum.Enum):
@@ -42,7 +48,9 @@ class FontSizePreference(str, enum.Enum):
 class UserProfile(Base, TimestampMixin):
     __tablename__ = "user_profiles"
 
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
     age: Mapped[int | None] = mapped_column(Integer, nullable=True)
     gender: Mapped[str | None] = mapped_column(String(50), nullable=True)
     height_cm: Mapped[float | None] = mapped_column(Float, nullable=True)
@@ -70,7 +78,9 @@ class UserProfile(Base, TimestampMixin):
 class AccessibilityProfile(Base, TimestampMixin):
     __tablename__ = "accessibility_profiles"
 
-    user_id: Mapped[str] = mapped_column(String(36), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True)
+    user_id: Mapped[str] = mapped_column(
+        String(36), ForeignKey("users.id", ondelete="CASCADE"), primary_key=True
+    )
     has_visual_impairment: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     has_hearing_impairment: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     has_mobility_limitation: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)

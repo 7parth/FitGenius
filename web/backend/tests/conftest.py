@@ -4,6 +4,7 @@ Pytest configuration and shared fixtures.
 Uses an in-memory SQLite database so tests run without a live Postgres instance.
 The `DATABASE_URL` env var is overridden before any app module is imported.
 """
+
 import os
 
 # Override env vars BEFORE any app code is imported
@@ -11,6 +12,7 @@ os.environ.setdefault("DATABASE_URL", "sqlite:///:memory:")
 os.environ.setdefault("SECRET_KEY", "test-secret-key-not-for-production")
 os.environ.setdefault("RATE_LIMIT_REGISTER", "1000/minute")
 os.environ.setdefault("RATE_LIMIT_LOGIN", "1000/minute")
+os.environ.setdefault("RATE_LIMIT_ACCOUNT_DELETE", "1000/minute")
 os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("DEBUG", "true")
 os.environ.setdefault("OPENAI_API_KEY", "")
@@ -19,10 +21,9 @@ os.environ.setdefault("GROQ_API_KEY", "")
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, event
+from sqlalchemy.dialects.postgresql import JSONB as _JSONB
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy.pool import StaticPool
-from sqlalchemy.dialects.postgresql import JSONB as _JSONB
-from sqlalchemy import JSON as _JSON
 
 # Map PostgreSQL JSONB → JSON for SQLite test database
 _JSONB.__class_getitem__ = classmethod(lambda cls, item: cls)  # type: ignore
@@ -33,12 +34,14 @@ try:
         return self.visit_JSON(type_, **kw)
 
     SQLiteTypeCompiler.visit_JSONB = _visit_JSONB  # type: ignore[attr-defined]
-except Exception:
-    pass
+except ImportError as exc:
+    import logging
 
-from app.models.base import Base
+    logging.getLogger(__name__).debug("SQLiteTypeCompiler unavailable: %s", exc)
+
 from app.core.database import get_db
 from app.main import app
+from app.models.base import Base
 
 # ── SQLite test engine ────────────────────────────────────────────────────────
 # StaticPool keeps the same in-memory DB across connections for the test run.
@@ -49,6 +52,7 @@ engine = create_engine(
     connect_args={"check_same_thread": False},
     poolclass=StaticPool,
 )
+
 
 # Enable FK enforcement in SQLite (off by default)
 @event.listens_for(engine, "connect")
@@ -66,6 +70,7 @@ def create_tables():
     """Create all tables once for the entire test session."""
     # Import all models to ensure metadata is populated
     import app.models  # noqa: F401
+
     Base.metadata.drop_all(bind=engine)
     Base.metadata.create_all(bind=engine)
     yield
@@ -89,6 +94,7 @@ def db():
 @pytest.fixture()
 def client(db):
     """FastAPI test client with the DB dependency overridden."""
+
     def override_get_db():
         try:
             yield db
@@ -105,12 +111,16 @@ def client(db):
 def registered_user(client):
     """Register a user and return the response JSON. Uses unique email to avoid collisions."""
     import uuid as _uuid
+
     unique_email = f"test-{_uuid.uuid4().hex[:8]}@fitgenius.com"
-    resp = client.post("/api/auth/register", json={
-        "email": unique_email,
-        "password": "TestPass1",
-        "display_name": "Test User",
-    })
+    resp = client.post(
+        "/api/auth/register",
+        json={
+            "email": unique_email,
+            "password": "TestPass1",
+            "display_name": "Test User",
+        },
+    )
     assert resp.status_code == 201, resp.text
     data = resp.json()
     data["_email"] = unique_email  # stash for login tests

@@ -1,8 +1,14 @@
-from sqlalchemy import String, Integer, Float, Boolean, Enum, Text, ForeignKey, UniqueConstraint
+import enum
+from typing import TYPE_CHECKING
+
+from sqlalchemy import Boolean, Enum, Float, ForeignKey, Integer, String, Text, UniqueConstraint
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from .base import Base, UUIDMixin, TimestampMixin
-import enum
+
+from .base import Base, TimestampMixin, UUIDMixin
+
+if TYPE_CHECKING:
+    from .user import User
 
 
 class BadgeTier(str, enum.Enum):
@@ -91,9 +97,7 @@ class Challenge(Base, UUIDMixin, TimestampMixin):
 
     title: Mapped[str] = mapped_column(String(200), nullable=False)
     description: Mapped[str] = mapped_column(Text, nullable=False)
-    challenge_type: Mapped[str] = mapped_column(
-        Enum(ChallengeType, name="challenge_type"), nullable=False
-    )
+    challenge_type: Mapped[str] = mapped_column(Enum(ChallengeType, name="challenge_type"), nullable=False)
     points_reward: Mapped[int] = mapped_column(Integer, nullable=False)
     badge_id: Mapped[str | None] = mapped_column(
         String(36), ForeignKey("achievements.id", ondelete="SET NULL"), nullable=True

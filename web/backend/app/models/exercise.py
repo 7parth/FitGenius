@@ -1,8 +1,14 @@
-from sqlalchemy import String, Integer, Float, Boolean, Enum, Text
+import enum
+from typing import TYPE_CHECKING
+
+from sqlalchemy import Boolean, Enum, Float, Integer, String, Text
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from .base import Base, UUIDMixin, TimestampMixin
-import enum
+
+from .base import Base, TimestampMixin, UUIDMixin
+
+if TYPE_CHECKING:
+    from .workout import WorkoutSessionExercise, WorkoutTemplateExercise
 
 
 class ExerciseCategory(str, enum.Enum):
@@ -41,8 +47,12 @@ class Exercise(Base, UUIDMixin, TimestampMixin):
     name: Mapped[str] = mapped_column(String(200), nullable=False, index=True)
     slug: Mapped[str] = mapped_column(String(200), unique=True, nullable=False, index=True)
     description: Mapped[str | None] = mapped_column(Text, nullable=True)
-    category: Mapped[str] = mapped_column(Enum(ExerciseCategory, name="exercise_category"), nullable=False, index=True)
-    difficulty: Mapped[str] = mapped_column(Enum(DifficultyLevel, name="difficulty_level"), nullable=False, index=True)
+    category: Mapped[str] = mapped_column(
+        Enum(ExerciseCategory, name="exercise_category"), nullable=False, index=True
+    )
+    difficulty: Mapped[str] = mapped_column(
+        Enum(DifficultyLevel, name="difficulty_level"), nullable=False, index=True
+    )
     primary_muscles: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)
     secondary_muscles: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)
     equipment_required: Mapped[list] = mapped_column(JSONB, default=list, nullable=False)

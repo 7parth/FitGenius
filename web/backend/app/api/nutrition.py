@@ -1,23 +1,22 @@
-from fastapi import APIRouter, Depends, HTTPException, Query, status
-from sqlalchemy.orm import Session
-from sqlalchemy import select, func, delete
 from datetime import date
-from typing import Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query, status
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import get_current_active_user
-from app.core.config import settings
+from app.models.nutrition import DietaryPreference, MealType, NutritionLog, UserNutritionGoal
 from app.models.user import User
-from app.models.nutrition import NutritionLog, UserNutritionGoal, DietaryPreference, MealType
 from app.schemas.nutrition import (
+    DailyNutritionSummary,
+    MealIdea,
+    MealRecommendationRequest,
+    MealRecommendationResponse,
     NutritionGoalCreateUpdate,
     NutritionGoalResponse,
     NutritionLogCreate,
     NutritionLogResponse,
-    DailyNutritionSummary,
-    MealRecommendationRequest,
-    MealRecommendationResponse,
-    MealIdea,
 )
 
 router = APIRouter()
@@ -42,30 +41,27 @@ def _get_or_create_goal(user: User, db: Session) -> UserNutritionGoal:
 
 @router.get("/today", response_model=DailyNutritionSummary)
 def get_today_nutrition(
-    target_date: Optional[date] = Query(None, description="Defaults to today"),
+    target_date: date | None = Query(None, description="Defaults to today"),
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
     """Retrieve macro intake summary and logged meals for the given date."""
-    query_date = target_date or date.today()
+    query_date = target_date or date.today()  # noqa: DTZ011 — daily logs follow the server's calendar day
     goal = _get_or_create_goal(current_user, db)
 
-    logs = (
-        db.scalars(
-            select(NutritionLog)
-            .where(
-                NutritionLog.user_id == current_user.id,
-                NutritionLog.log_date == query_date,
-            )
-            .order_by(NutritionLog.created_at.asc())
+    logs = db.scalars(
+        select(NutritionLog)
+        .where(
+            NutritionLog.user_id == current_user.id,
+            NutritionLog.log_date == query_date,
         )
-        .all()
-    )
+        .order_by(NutritionLog.created_at.asc())
+    ).all()
 
-    total_cal = sum(l.calories for l in logs)
-    total_p = sum(l.protein_g for l in logs)
-    total_c = sum(l.carbs_g for l in logs)
-    total_f = sum(l.fat_g for l in logs)
+    total_cal = sum(row.calories for row in logs)
+    total_p = sum(row.protein_g for row in logs)
+    total_c = sum(row.carbs_g for row in logs)
+    total_f = sum(row.fat_g for row in logs)
 
     return DailyNutritionSummary(
         log_date=query_date,
@@ -74,7 +70,7 @@ def get_today_nutrition(
         total_carbs_g=round(total_c, 1),
         total_fat_g=round(total_f, 1),
         goal=NutritionGoalResponse.model_validate(goal),
-        logs=[NutritionLogResponse.model_validate(l) for l in logs],
+        logs=[NutritionLogResponse.model_validate(row) for row in logs],
     )
 
 
@@ -87,7 +83,7 @@ def log_meal(
     """Log a meal entry."""
     entry = NutritionLog(
         user_id=current_user.id,
-        log_date=body.log_date or date.today(),
+        log_date=body.log_date or date.today(),  # noqa: DTZ011 — server calendar day
         meal_type=body.meal_type,
         name=body.name,
         calories=body.calories,
@@ -119,7 +115,7 @@ def delete_logged_meal(
 
     db.delete(entry)
     db.commit()
-    return None
+    return
 
 
 @router.get("/goals", response_model=NutritionGoalResponse)
@@ -162,50 +158,86 @@ def get_ai_meal_recommendations(
     ideas = [
         MealIdea(
             title="Grilled Chicken & Quinoa Energy Bowl",
-            description="Lean chicken breast served over fluffy quinoa, avocado slices, roasted sweet potato, and steamed broccoli.",
+            description=(
+                "Lean chicken breast served over fluffy quinoa, avocado slices, roasted sweet "
+                "potato, and steamed broccoli."
+            ),
             meal_type=body.target_meal or MealType.lunch,
             calories=520,
             protein_g=45.0,
             carbs_g=52.0,
             fat_g=14.0,
             prep_time_minutes=20,
-            ingredients=["Chicken breast (200g)", "Quinoa (1/2 cup)", "Avocado (1/2)", "Broccoli", "Olive oil"],
+            ingredients=[
+                "Chicken breast (200g)",
+                "Quinoa (1/2 cup)",
+                "Avocado (1/2)",
+                "Broccoli",
+                "Olive oil",
+            ],
             dietary_tags=["high_protein", "gluten_free", "clean_eating"],
         ),
         MealIdea(
             title="Greek Yogurt & Wild Berry Protein Parfait",
-            description="0% Fat Greek Yogurt layered with chia seeds, fresh blueberries, walnuts, and a drizzle of raw honey.",
+            description=(
+                "0% Fat Greek Yogurt layered with chia seeds, fresh blueberries, walnuts, "
+                "and a drizzle of raw honey."
+            ),
             meal_type=body.target_meal or MealType.breakfast,
             calories=340,
             protein_g=28.0,
             carbs_g=38.0,
             fat_g=8.0,
             prep_time_minutes=5,
-            ingredients=["Greek yogurt (250g)", "Chia seeds (1 tbsp)", "Blueberries (100g)", "Walnuts (15g)", "Honey"],
+            ingredients=[
+                "Greek yogurt (250g)",
+                "Chia seeds (1 tbsp)",
+                "Blueberries (100g)",
+                "Walnuts (15g)",
+                "Honey",
+            ],
             dietary_tags=["vegetarian", "high_protein", "quick_prep"],
         ),
         MealIdea(
             title="Tofu & Edamame Sesame Crunch Salad",
-            description="Crispy baked tofu cubes over mixed baby greens, edamame beans, shredded carrots, and a light sesame-ginger dressing.",
+            description=(
+                "Crispy baked tofu cubes over mixed baby greens, edamame beans, shredded "
+                "carrots, and a light sesame-ginger dressing."
+            ),
             meal_type=body.target_meal or MealType.lunch,
             calories=410,
             protein_g=32.0,
             carbs_g=30.0,
             fat_g=18.0,
             prep_time_minutes=15,
-            ingredients=["Extra-firm tofu (200g)", "Edamame (100g)", "Baby spinach", "Carrots", "Sesame dressing"],
+            ingredients=[
+                "Extra-firm tofu (200g)",
+                "Edamame (100g)",
+                "Baby spinach",
+                "Carrots",
+                "Sesame dressing",
+            ],
             dietary_tags=["vegan", "vegetarian", "high_fiber"],
         ),
         MealIdea(
             title="Wild Salmon with Garlic Asparagus",
-            description="Pan-seared Atlantic salmon fillet served alongside lemon-garlic roasted asparagus and brown rice.",
+            description=(
+                "Pan-seared Atlantic salmon fillet served alongside lemon-garlic roasted "
+                "asparagus and brown rice."
+            ),
             meal_type=body.target_meal or MealType.dinner,
             calories=580,
             protein_g=42.0,
             carbs_g=35.0,
             fat_g=26.0,
             prep_time_minutes=25,
-            ingredients=["Salmon fillet (180g)", "Asparagus (150g)", "Brown rice (1/2 cup)", "Garlic", "Lemon"],
+            ingredients=[
+                "Salmon fillet (180g)",
+                "Asparagus (150g)",
+                "Brown rice (1/2 cup)",
+                "Garlic",
+                "Lemon",
+            ],
             dietary_tags=["high_protein", "omega3_rich", "keto_friendly"],
         ),
     ]
@@ -216,5 +248,8 @@ def get_ai_meal_recommendations(
 
     return MealRecommendationResponse(
         recommendations=ideas,
-        rationale=f"Recommended for your target goal ({goal.target_protein_g}g protein/day) and dietary preference '{pref}'.",
+        rationale=(
+            f"Recommended for your target goal ({goal.target_protein_g}g protein/day) "
+            f"and dietary preference '{pref}'."
+        ),
     )

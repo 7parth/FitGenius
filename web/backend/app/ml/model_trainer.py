@@ -29,13 +29,9 @@ def train_and_save(db_session) -> bool:
     Build user × exercise interaction matrix from session history and train
     a TruncatedSVD model. Returns True if model was saved successfully.
     """
-    from app.models.workout import WorkoutSession, WorkoutSessionExercise, SessionStatus
+    from app.models.workout import SessionStatus, WorkoutSession
 
-    sessions = (
-        db_session.query(WorkoutSession)
-        .filter(WorkoutSession.status == SessionStatus.completed)
-        .all()
-    )
+    sessions = db_session.query(WorkoutSession).filter(WorkoutSession.status == SessionStatus.completed).all()
 
     # Build interaction counts: {user_id: {exercise_id: count}}
     interactions: dict[str, dict[str, int]] = defaultdict(lambda: defaultdict(int))
@@ -43,11 +39,7 @@ def train_and_save(db_session) -> bool:
         for se in session.exercises:
             interactions[session.user_id][se.exercise_id] += 1
 
-    n_interactions = sum(
-        count
-        for user_counts in interactions.values()
-        for count in user_counts.values()
-    )
+    n_interactions = sum(count for user_counts in interactions.values() for count in user_counts.values())
 
     if n_interactions < _MIN_INTERACTIONS:
         logger.info(
@@ -59,11 +51,7 @@ def train_and_save(db_session) -> bool:
 
     # Build ordered indices
     user_ids = sorted(interactions.keys())
-    exercise_ids = sorted({
-        ex_id
-        for user_counts in interactions.values()
-        for ex_id in user_counts.keys()
-    })
+    exercise_ids = sorted({ex_id for user_counts in interactions.values() for ex_id in user_counts})
     user_index = {uid: i for i, uid in enumerate(user_ids)}
     exercise_index = {eid: i for i, eid in enumerate(exercise_ids)}
 
@@ -89,8 +77,8 @@ def train_and_save(db_session) -> bool:
         from sklearn.decomposition import TruncatedSVD
 
         svd = TruncatedSVD(n_components=n_components, random_state=42)
-        user_factors = svd.fit_transform(matrix)   # (n_users, k)
-        item_factors = svd.components_.T            # (n_items, k)
+        user_factors = svd.fit_transform(matrix)  # (n_users, k)
+        item_factors = svd.components_.T  # (n_items, k)
 
         model_data = {
             "user_index": user_index,
@@ -106,11 +94,15 @@ def train_and_save(db_session) -> bool:
 
         logger.info(
             "ML model saved to %s (users=%d, exercises=%d, k=%d)",
-            _MODEL_PATH, n_users, n_items, n_components,
+            _MODEL_PATH,
+            n_users,
+            n_items,
+            n_components,
         )
 
         # Invalidate singleton so next prediction uses new model
         from app.ml.ml_recommender import MLRecommender
+
         MLRecommender.reload()
         return True
 
@@ -121,9 +113,11 @@ def train_and_save(db_session) -> bool:
 
 if __name__ == "__main__":
     import sys
+
     logging.basicConfig(level=logging.INFO)
 
     from app.core.database import SessionLocal
+
     db = SessionLocal()
     try:
         success = train_and_save(db)

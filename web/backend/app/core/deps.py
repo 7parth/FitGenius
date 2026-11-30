@@ -2,6 +2,7 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from jose import JWTError
 from sqlalchemy.orm import Session
+
 from .database import get_db
 from .security import decode_token
 
@@ -26,7 +27,7 @@ def get_current_user(
         if user_id is None or token_type != "access":
             raise credentials_exc
     except JWTError:
-        raise credentials_exc
+        raise credentials_exc from None
 
     user = db.query(User).filter(User.id == user_id).first()
     if user is None:
