@@ -346,3 +346,36 @@ test('profile page saves basic info, exports data, and guards account deletion',
   await page.getByLabel('Current password').fill('SurfacesPass1')
   await expect(deleteButton).toBeEnabled()
 })
+
+test('pose tracker displays camera angle, CANT CHECK before start, and zero-rep guard', async ({ page }) => {
+  await signIn(page)
+  await mockEmptyBackend(page)
+
+  await page.route('**/api/exercises**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        items: [
+          { id: 'ex-1', name: 'Bodyweight Squat', pose_model_key: 'squat', equipment_required: ['bodyweight'] },
+          { id: 'ex-2', name: 'Push-Up', pose_model_key: 'push_up', equipment_required: ['bodyweight'] },
+        ],
+      }),
+    }),
+  )
+  await page.route('**/api/pose/sessions/history', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: '[]' }),
+  )
+
+  await page.goto('/workout/pose')
+  await expect(page.getByRole('heading', { name: 'Pose Tracker' })).toBeVisible()
+  await expect(page.getByText('Camera setup before starting')).toBeVisible()
+  await expect(page.getByText('Side or 45° angle — head to ankles visible').first()).toBeVisible()
+  await expect(page.getByText("CAN'T CHECK")).toBeVisible()
+
+  await page.getByLabel('Select exercise').selectOption('push_up')
+  await expect(page.getByText('Side view — head, hips, knees, and wrists visible').first()).toBeVisible()
+
+  await page.getByRole('button', { name: 'Save Set 1' }).click()
+  await expect(page.getByText(/No reps were counted in this set/i)).toBeVisible()
+})

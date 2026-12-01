@@ -1,100 +1,41 @@
 /**
- * Technique feedback: range-of-motion and posture checks, cue priority.
- *
- * Pure functions of (frame, config) producing `TechniqueCue`
- * ({ id, text, priority }): depth attainment for all five exercises, squat
- * torso lean, push-up hip sag/pike, bicep-curl elbow drift, shoulder-press
- * back lean, lunge torso upright. Priority convention: LOWER numbers mean
- * HIGHER importance (visibility = 1, depth = 2, posture = 3); ties are
- * broken by array order (earliest wins).
- *
- * The `Phase` type lives here (not in engine.ts) so engine.ts can import
- * it without a circular dependency — engine.ts imports `Phase` from this
- * module.
- *
- * Satisfies Requirements 5.1–5.2.
+ * Technique feedback: range-of-motion checks, posture checks with visibility
+ * validation, cue prioritization, and tri-state form status evaluation.
  */
 
 import type { ExerciseConfig, PostureCheckKey } from './config';
-import { MediaPipeLandmarkIndex, type Landmark } from './landmarks';
+import {
+  MediaPipeLandmarkIndex,
+  describeMissingLandmarks,
+  landmarkVisibility,
+  type Landmark,
+} from './landmarks';
 import { jointAngle, verticalDeviation } from './geometry';
 
-// ---------------------------------------------------------------------------
-// Types
-// ---------------------------------------------------------------------------
-
-/**
- * Rep-phase state machine values, driven by the smoothed primary joint
- * angle in engine.ts. Exported here (rather than from engine.ts) so that
- * feedback.ts does not create an import cycle: engine.ts imports Phase
- * from this module.
- */
 export type Phase = 'rest' | 'target' | 'closing';
 
-/** A single, prioritized technique instruction shown to the user. */
+export type FormStatus = 'GOOD' | 'FIX' | 'CANT_CHECK';
+
 export interface TechniqueCue {
   id: string;
   text: string;
   priority: number;
 }
 
-// ---------------------------------------------------------------------------
-// Priority convention (documented, shared by all cue constructors)
-// ---------------------------------------------------------------------------
-// Lower number = higher importance:
-//   1 — visibility / tracking (owned by engine.ts)
-//   2 — depth / range of motion
-//   3 — posture
-// Ties in `prioritizeCues` are broken by array order (first wins).
+export interface PostureEvaluation {
+  cue: TechniqueCue | null;
+  cantCheckReason: string | null;
+}
+
+export interface DepthEvaluation {
+  cue: TechniqueCue | null;
+  cantCheckReason: string | null;
+}
 
 const PRIORITY_DEPTH = 2;
 const PRIORITY_POSTURE = 3;
 
-/** Depth tolerance (deg): being within this of target counts as full depth. */
-const DEPTH_TOLERANCE_DEG = 10;
-
-// ---------------------------------------------------------------------------
-// Depth check
-// ---------------------------------------------------------------------------
-
-/**
- * Emit a range-of-motion cue when the reached (smoothed) angle is more
- * than `DEPTH_TOLERANCE_DEG` short of the configured `targetDepthDeg`
- * while the rep is in its target phase — i.e. the user did not get deep
- * enough. `targetDepthDeg` defaults to `downAngle` when omitted.
- *
- * The engine is expected to call this with the extreme angle reached
- * during the target phase (or the current smoothed angle while in the
- * target phase); a rep that never enters the target phase produces no
- * depth cue here (partial-rep handling belongs to the engine's form
- * score).
- *
- * Validates: Requirements 5.1.
- */
-export function checkDepth(
-  smoothedAngle: number,
-  config: ExerciseConfig,
-  phase: Phase,
-): TechniqueCue | null {
-  if (phase !== 'target') {
-    return null;
-  }
-
-  const target = config.targetDepthDeg ?? config.downAngle;
-  if (smoothedAngle <= target - DEPTH_TOLERANCE_DEG) {
-    return null;
-  }
-
-  const text = DEPTH_CUE_TEXT[config.key];
-  return {
-    id: `depth_${config.key}`,
-    text,
-    priority: PRIORITY_DEPTH,
-  };
-}
-
-/** Per-exercise depth cue text (AC 5.1's "e.g." phrasing). */
-const DEPTH_CUE_TEXT: Record<ExerciseConfig['key'], string> = {
+export const DEPTH_CUE_TEXT: Record<ExerciseConfig['key'], string> = {
   squat: 'Squat deeper — aim for thighs parallel',
   push_up: 'Go lower — chest toward the floor',
   bicep_curl: 'Curl higher — full range of motion',
@@ -102,16 +43,118 @@ const DEPTH_CUE_TEXT: Record<ExerciseConfig['key'], string> = {
   lunge: 'Lunge deeper — front knee to 90°',
 };
 
-// ---------------------------------------------------------------------------
-// Posture checks
-// ---------------------------------------------------------------------------
+/**
+ * Evaluate live depth against the strict good-form target during `target` phase.
+ * For shoulder press, checks overhead lockout (`targetUpDeg`); for flexion
+ * exercises, checks bottom depth (`targetDepthDeg`).
+ */
+export function checkDepth(
+  smoothedAngle: number,
+  config: ExerciseConfig,
+  phase: Phase,
+  goodDownOverride?: number,
+  goodUpOverride?: number,
+): TechniqueCue | null {
+  if (phase !== 'target' && !(config.key === 'shoulder_press' && phase === 'closing')) {
+    return null;
+  }
+
+  if (config.key === 'shoulder_press') {
+    const targetUp = goodUpOverride ?? config.targetUpDeg ?? config.upAngle;
+    if (smoothedAngle >= targetUp) {
+      return null;
+    }
+    return {
+      id: 'depth_shoulder_press',
+      text: DEPTH_CUE_TEXT.shoulder_press,
+      priority: PRIORITY_DEPTH,
+    };
+  }
+
+  const target = goodDownOverride ?? config.targetDepthDeg ?? config.downAngle;
+  if (smoothedAngle <= target) {
+    return null;
+  }
+
+  return {
+    id: `depth_${config.key}`,
+    text: DEPTH_CUE_TEXT[config.key],
+    priority: PRIORITY_DEPTH,
+  };
+}
 
 /**
- * Run every posture check listed in `config.posture` for the given frame
- * and resolved `side`, returning the highest-priority active violation
- * (or null when form is clean).
- *
- * Validates: Requirements 5.2.
+ * Grade a completed rep's achieved min/max angles against the strict good-form
+ * targets. Separate from the lenient rep-counting thresholds.
+ */
+export function gradeRepRange(
+  repMinAngle: number,
+  repMaxAngle: number,
+  config: ExerciseConfig,
+  goodDownOverride?: number,
+  goodUpOverride?: number,
+): TechniqueCue | null {
+  const strictDown = goodDownOverride ?? config.targetDepthDeg ?? config.downAngle;
+  if (config.key === 'shoulder_press') {
+    const strictUp = goodUpOverride ?? config.targetUpDeg ?? config.upAngle;
+    if (repMaxAngle < strictUp) {
+      return {
+        id: 'depth_shoulder_press',
+        text: DEPTH_CUE_TEXT.shoulder_press,
+        priority: PRIORITY_DEPTH,
+      };
+    }
+    if (repMinAngle > strictDown) {
+      return {
+        id: 'depth_shoulder_press_bottom',
+        text: 'Lower arms to shoulder height between reps',
+        priority: PRIORITY_DEPTH,
+      };
+    }
+    return null;
+  }
+
+  if (repMinAngle > strictDown) {
+    return {
+      id: `depth_${config.key}`,
+      text: DEPTH_CUE_TEXT[config.key],
+      priority: PRIORITY_DEPTH,
+    };
+  }
+  return null;
+}
+
+/**
+ * Run every posture check listed in `config.posture`, returning both any
+ * active violation cue AND any `cantCheckReason` if required landmarks had
+ * visibility below `config.visibilityMin`.
+ */
+export function checkPostureWithStatus(
+  landmarks: Landmark[],
+  config: ExerciseConfig,
+  side: 'left' | 'right',
+  aspect: number,
+): PostureEvaluation {
+  const cues: (TechniqueCue | null)[] = [];
+  let cantCheckReason: string | null = null;
+
+  for (const check of config.posture) {
+    const res = POSTURE_CHECKS[check](landmarks, side, aspect, config.visibilityMin);
+    if (res.cantCheckReason && !cantCheckReason) {
+      cantCheckReason = res.cantCheckReason;
+    }
+    cues.push(res.cue);
+  }
+
+  const cue = prioritizeCues(cues);
+  return {
+    cue,
+    cantCheckReason: cue ? null : cantCheckReason,
+  };
+}
+
+/**
+ * Convenience wrapper returning only the highest-priority posture cue (or null).
  */
 export function checkPosture(
   landmarks: Landmark[],
@@ -119,172 +162,252 @@ export function checkPosture(
   side: 'left' | 'right',
   aspect: number,
 ): TechniqueCue | null {
-  const cues: (TechniqueCue | null)[] = [];
-  for (const check of config.posture) {
-    cues.push(POSTURE_CHECKS[check](landmarks, side, aspect));
-  }
-  return prioritizeCues(cues);
+  return checkPostureWithStatus(landmarks, config, side, aspect).cue;
 }
 
-/** Signature of an individual posture check. */
 type PostureCheck = (
   landmarks: Landmark[],
   side: 'left' | 'right',
   aspect: number,
-) => TechniqueCue | null;
+  visibilityMin: number,
+) => PostureEvaluation;
 
-/** Same-side landmark lookup with an existence guard. */
-function lm(landmarks: Landmark[], index: number): Landmark | null {
+function visibleLandmark(
+  landmarks: Landmark[],
+  index: number,
+  visibilityMin: number,
+): Landmark | null {
   const l = landmarks[index];
-  return l && typeof l.x === 'number' ? l : null;
+  if (!l || typeof l.x !== 'number' || typeof l.y !== 'number') return null;
+  return landmarkVisibility(l) >= visibilityMin ? l : null;
 }
 
-/** Index pair for a left/right landmark name suffix, e.g. (SHOULDER) -> [11, 12]. */
 function sideIndex(left: number, right: number, side: 'left' | 'right'): number {
   return side === 'left' ? left : right;
 }
 
-/**
- * Squat torso lean: the torso (shoulder→hip) should tilt only slightly
- * more than the femur (hip→knee) during a squat. When the torso's
- * vertical deviation exceeds the femur's by more than 25°, the chest is
- * dropping and the hips are rising too early — "Chest up".
- */
 function checkSquatTorsoLean(
   landmarks: Landmark[],
   side: 'left' | 'right',
   aspect: number,
-): TechniqueCue | null {
-  const shoulder = lm(landmarks, sideIndex(MediaPipeLandmarkIndex.LEFT_SHOULDER, MediaPipeLandmarkIndex.RIGHT_SHOULDER, side));
-  const hip = lm(landmarks, sideIndex(MediaPipeLandmarkIndex.LEFT_HIP, MediaPipeLandmarkIndex.RIGHT_HIP, side));
-  const knee = lm(landmarks, sideIndex(MediaPipeLandmarkIndex.LEFT_KNEE, MediaPipeLandmarkIndex.RIGHT_KNEE, side));
+  visibilityMin: number,
+): PostureEvaluation {
+  const shoulderIdx = sideIndex(
+    MediaPipeLandmarkIndex.LEFT_SHOULDER,
+    MediaPipeLandmarkIndex.RIGHT_SHOULDER,
+    side,
+  );
+  const hipIdx = sideIndex(
+    MediaPipeLandmarkIndex.LEFT_HIP,
+    MediaPipeLandmarkIndex.RIGHT_HIP,
+    side,
+  );
+  const kneeIdx = sideIndex(
+    MediaPipeLandmarkIndex.LEFT_KNEE,
+    MediaPipeLandmarkIndex.RIGHT_KNEE,
+    side,
+  );
+  const shoulder = visibleLandmark(landmarks, shoulderIdx, visibilityMin);
+  const hip = visibleLandmark(landmarks, hipIdx, visibilityMin);
+  const knee = visibleLandmark(landmarks, kneeIdx, visibilityMin);
+
   if (!shoulder || !hip || !knee) {
-    return null;
+    return {
+      cue: null,
+      cantCheckReason:
+        describeMissingLandmarks(landmarks, [shoulderIdx, hipIdx, kneeIdx], visibilityMin) ??
+        'torso landmarks not visible',
+    };
   }
 
   const torsoDeviation = verticalDeviation(shoulder, hip, aspect);
   const femurDeviation = verticalDeviation(hip, knee, aspect);
   if (torsoDeviation - femurDeviation > 25) {
     return {
-      id: 'squat_torso_lean',
-      text: 'Chest up — reduce forward lean',
-      priority: PRIORITY_POSTURE,
+      cue: {
+        id: 'squat_torso_lean',
+        text: 'Chest up — reduce forward lean',
+        priority: PRIORITY_POSTURE,
+      },
+      cantCheckReason: null,
     };
   }
-  return null;
+  return { cue: null, cantCheckReason: null };
 }
 
-/**
- * Push-up hip sag or pike: the shoulder–hip–knee line should stay
- * straight (160–180°). Outside that band the hips are sagging or piking.
- */
 function checkPushupHip(
   landmarks: Landmark[],
   side: 'left' | 'right',
   aspect: number,
-): TechniqueCue | null {
-  const shoulder = lm(landmarks, sideIndex(MediaPipeLandmarkIndex.LEFT_SHOULDER, MediaPipeLandmarkIndex.RIGHT_SHOULDER, side));
-  const hip = lm(landmarks, sideIndex(MediaPipeLandmarkIndex.LEFT_HIP, MediaPipeLandmarkIndex.RIGHT_HIP, side));
-  const knee = lm(landmarks, sideIndex(MediaPipeLandmarkIndex.LEFT_KNEE, MediaPipeLandmarkIndex.RIGHT_KNEE, side));
+  visibilityMin: number,
+): PostureEvaluation {
+  const shoulderIdx = sideIndex(
+    MediaPipeLandmarkIndex.LEFT_SHOULDER,
+    MediaPipeLandmarkIndex.RIGHT_SHOULDER,
+    side,
+  );
+  const hipIdx = sideIndex(
+    MediaPipeLandmarkIndex.LEFT_HIP,
+    MediaPipeLandmarkIndex.RIGHT_HIP,
+    side,
+  );
+  const kneeIdx = sideIndex(
+    MediaPipeLandmarkIndex.LEFT_KNEE,
+    MediaPipeLandmarkIndex.RIGHT_KNEE,
+    side,
+  );
+  const shoulder = visibleLandmark(landmarks, shoulderIdx, visibilityMin);
+  const hip = visibleLandmark(landmarks, hipIdx, visibilityMin);
+  const knee = visibleLandmark(landmarks, kneeIdx, visibilityMin);
+
   if (!shoulder || !hip || !knee) {
-    return null;
+    return {
+      cue: null,
+      cantCheckReason:
+        describeMissingLandmarks(landmarks, [shoulderIdx, hipIdx, kneeIdx], visibilityMin) ??
+        'hips or knees not visible',
+    };
   }
 
   const angle = jointAngle(shoulder, hip, knee, aspect);
   if (angle < 160 || angle > 180) {
     return {
-      id: 'pushup_hip',
-      text: 'Squeeze glutes — keep hips in line',
-      priority: PRIORITY_POSTURE,
+      cue: {
+        id: 'pushup_hip',
+        text: 'Squeeze glutes — keep hips in line',
+        priority: PRIORITY_POSTURE,
+      },
+      cantCheckReason: null,
     };
   }
-  return null;
+  return { cue: null, cantCheckReason: null };
 }
 
-/**
- * Bicep curl elbow drift.
- *
- * SIMPLIFICATION (documented per spec): the design tracks the elbow's
- * displacement from its rep-start anchor, but `checkPosture` is
- * stateless per frame. As an approximation we compare the elbow's
- * normalized x to the same side's shoulder x (a reasonable stationary
- * anchor for a strict curl) and flag drift when the deviation exceeds
- * 0.07 normalized units. The per-rep baseline refinement can be layered
- * on by a stateful caller later without changing this signature.
- */
 function checkCurlElbowDrift(
   landmarks: Landmark[],
   side: 'left' | 'right',
-  _aspect: number,
-): TechniqueCue | null {
-  const shoulder = lm(landmarks, sideIndex(MediaPipeLandmarkIndex.LEFT_SHOULDER, MediaPipeLandmarkIndex.RIGHT_SHOULDER, side));
-  const elbow = lm(landmarks, sideIndex(MediaPipeLandmarkIndex.LEFT_ELBOW, MediaPipeLandmarkIndex.RIGHT_ELBOW, side));
-  if (!shoulder || !elbow) {
-    return null;
-  }
+  aspect: number,
+  visibilityMin: number,
+): PostureEvaluation {
+  const shoulderIdx = sideIndex(
+    MediaPipeLandmarkIndex.LEFT_SHOULDER,
+    MediaPipeLandmarkIndex.RIGHT_SHOULDER,
+    side,
+  );
+  const elbowIdx = sideIndex(
+    MediaPipeLandmarkIndex.LEFT_ELBOW,
+    MediaPipeLandmarkIndex.RIGHT_ELBOW,
+    side,
+  );
+  const shoulder = visibleLandmark(landmarks, shoulderIdx, visibilityMin);
+  const elbow = visibleLandmark(landmarks, elbowIdx, visibilityMin);
 
-  const drift = Math.abs(elbow.x - shoulder.x);
-  if (drift > 0.07) {
+  if (!shoulder || !elbow) {
     return {
-      id: 'curl_elbow_drift',
-      text: 'Pin elbows to your sides',
-      priority: PRIORITY_POSTURE,
+      cue: null,
+      cantCheckReason:
+        describeMissingLandmarks(landmarks, [shoulderIdx, elbowIdx], visibilityMin) ??
+        'shoulder or elbow not visible',
     };
   }
-  return null;
+
+  // Upper-arm vertical deviation (> 20° = elbow drifting forward/away from torso).
+  // Scale-invariant across camera distance and aspect ratios.
+  if (verticalDeviation(shoulder, elbow, aspect) > 20) {
+    return {
+      cue: {
+        id: 'curl_elbow_drift',
+        text: 'Pin elbows to your sides',
+        priority: PRIORITY_POSTURE,
+      },
+      cantCheckReason: null,
+    };
+  }
+  return { cue: null, cantCheckReason: null };
 }
 
-/**
- * Shoulder press back lean: the torso (shoulder→hip) should stay within
- * 12° of vertical while pressing overhead.
- */
 function checkPressBackLean(
   landmarks: Landmark[],
   side: 'left' | 'right',
   aspect: number,
-): TechniqueCue | null {
-  const shoulder = lm(landmarks, sideIndex(MediaPipeLandmarkIndex.LEFT_SHOULDER, MediaPipeLandmarkIndex.RIGHT_SHOULDER, side));
-  const hip = lm(landmarks, sideIndex(MediaPipeLandmarkIndex.LEFT_HIP, MediaPipeLandmarkIndex.RIGHT_HIP, side));
+  visibilityMin: number,
+): PostureEvaluation {
+  const shoulderIdx = sideIndex(
+    MediaPipeLandmarkIndex.LEFT_SHOULDER,
+    MediaPipeLandmarkIndex.RIGHT_SHOULDER,
+    side,
+  );
+  const hipIdx = sideIndex(
+    MediaPipeLandmarkIndex.LEFT_HIP,
+    MediaPipeLandmarkIndex.RIGHT_HIP,
+    side,
+  );
+  const shoulder = visibleLandmark(landmarks, shoulderIdx, visibilityMin);
+  const hip = visibleLandmark(landmarks, hipIdx, visibilityMin);
+
   if (!shoulder || !hip) {
-    return null;
+    return {
+      cue: null,
+      cantCheckReason:
+        describeMissingLandmarks(landmarks, [shoulderIdx, hipIdx], visibilityMin) ??
+        'hips or shoulders not visible',
+    };
   }
 
   if (verticalDeviation(shoulder, hip, aspect) > 12) {
     return {
-      id: 'press_back_lean',
-      text: 'Brace your core — stop leaning back',
-      priority: PRIORITY_POSTURE,
+      cue: {
+        id: 'press_back_lean',
+        text: 'Brace your core — stop leaning back',
+        priority: PRIORITY_POSTURE,
+      },
+      cantCheckReason: null,
     };
   }
-  return null;
+  return { cue: null, cantCheckReason: null };
 }
 
-/**
- * Lunge torso upright: the torso (shoulder→hip) should stay within 15°
- * of vertical.
- */
 function checkLungeTorsoUpright(
   landmarks: Landmark[],
   side: 'left' | 'right',
   aspect: number,
-): TechniqueCue | null {
-  const shoulder = lm(landmarks, sideIndex(MediaPipeLandmarkIndex.LEFT_SHOULDER, MediaPipeLandmarkIndex.RIGHT_SHOULDER, side));
-  const hip = lm(landmarks, sideIndex(MediaPipeLandmarkIndex.LEFT_HIP, MediaPipeLandmarkIndex.RIGHT_HIP, side));
+  visibilityMin: number,
+): PostureEvaluation {
+  const shoulderIdx = sideIndex(
+    MediaPipeLandmarkIndex.LEFT_SHOULDER,
+    MediaPipeLandmarkIndex.RIGHT_SHOULDER,
+    side,
+  );
+  const hipIdx = sideIndex(
+    MediaPipeLandmarkIndex.LEFT_HIP,
+    MediaPipeLandmarkIndex.RIGHT_HIP,
+    side,
+  );
+  const shoulder = visibleLandmark(landmarks, shoulderIdx, visibilityMin);
+  const hip = visibleLandmark(landmarks, hipIdx, visibilityMin);
+
   if (!shoulder || !hip) {
-    return null;
+    return {
+      cue: null,
+      cantCheckReason:
+        describeMissingLandmarks(landmarks, [shoulderIdx, hipIdx], visibilityMin) ??
+        'shoulders or hips not visible',
+    };
   }
 
   if (verticalDeviation(shoulder, hip, aspect) > 15) {
     return {
-      id: 'lunge_torso_upright',
-      text: 'Stay upright — don\u2019t lean forward',
-      priority: PRIORITY_POSTURE,
+      cue: {
+        id: 'lunge_torso_upright',
+        text: 'Stay upright — don\u2019t lean forward',
+        priority: PRIORITY_POSTURE,
+      },
+      cantCheckReason: null,
     };
   }
-  return null;
+  return { cue: null, cantCheckReason: null };
 }
 
-/** Registry of per-exercise posture checks, keyed by `PostureCheckKey`. */
 const POSTURE_CHECKS: Record<PostureCheckKey, PostureCheck> = {
   squat_torso_lean: checkSquatTorsoLean,
   pushup_hip: checkPushupHip,
@@ -293,18 +416,6 @@ const POSTURE_CHECKS: Record<PostureCheckKey, PostureCheck> = {
   lunge_torso_upright: checkLungeTorsoUpright,
 };
 
-// ---------------------------------------------------------------------------
-// Cue priority
-// ---------------------------------------------------------------------------
-
-/**
- * Select the single highest-priority non-null cue.
- *
- * Convention: the LOWEST `priority` number is the MOST important
- * (visibility = 1, depth = 2, posture = 3). Ties are broken by array
- * order — the earliest cue in the input wins. Returns null when every
- * entry is null (or the input is empty).
- */
 export function prioritizeCues(
   cues: (TechniqueCue | null)[],
 ): TechniqueCue | null {

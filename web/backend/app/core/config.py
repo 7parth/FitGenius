@@ -34,6 +34,7 @@ class Settings(BaseSettings):
     # Groq / LangChain — server-side ONLY, never expose to frontend
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "llama-3.3-70b-versatile"
+    GROQ_VISION_MODEL: str = "qwen/qwen3.8-27b"
 
     # OpenAI fallback — server-side ONLY, never expose to frontend
     OPENAI_API_KEY: str = ""
@@ -43,6 +44,7 @@ class Settings(BaseSettings):
     RATE_LIMIT_REGISTER: str = "5/minute"
     RATE_LIMIT_LOGIN: str = "10/minute"
     RATE_LIMIT_ACCOUNT_DELETE: str = "5/minute"
+    POSE_REVIEW_RATE_LIMIT: str = "10/minute"
 
     # ML model path
     ML_MODEL_PATH: str = "models/recommendation_model.pkl"

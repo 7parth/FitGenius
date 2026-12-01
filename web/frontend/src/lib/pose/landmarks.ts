@@ -1,19 +1,12 @@
 /**
- * MediaPipe Pose landmark index constants, shared landmark types, and
- * side-resolution helpers.
- *
- * Defines the 33-keypoint indices (per @mediapipe/pose POSE_LANDMARKS), the
- * `Landmark` type ({x, y, z, visibility}), and utilities to resolve the
- * tracked side ('left' | 'right') from per-side average visibility.
- *
- * Satisfies Requirements 4.5–4.6.
+ * MediaPipe Pose landmark index constants, shared landmark types,
+ * visibility descriptors, and side-resolution helpers.
  */
 
 import type { ExerciseConfig, JointTriple, PrimaryJoints } from './config';
 
 export type { JointTriple } from './config';
 
-/** MediaPipe Pose landmark indices, keyed by readable name (33 total). */
 export const MediaPipeLandmarkIndex = {
   NOSE: 0,
   LEFT_EYE_INNER: 1,
@@ -52,43 +45,25 @@ export const MediaPipeLandmarkIndex = {
 
 export type MediaPipeLandmarkName = keyof typeof MediaPipeLandmarkIndex;
 
-/**
- * Mirrored (contralateral) landmark index for every keypoint. The nose is
- * its own mirror; every other keypoint pairs left/right.
- */
 const MIRROR: readonly number[] = [
-  0, // 0 nose (center)
-  4, 5, 6, // 1-3 left eye -> right eye
-  1, 2, 3, // 4-6 right eye -> left eye
-  8, // 7 left ear
-  7, // 8 right ear
-  10, // 9 mouth left
-  9, // 10 mouth right
-  12, // 11 left shoulder
-  11, // 12 right shoulder
-  14, // 13 left elbow
-  13, // 14 right elbow
-  16, // 15 left wrist
-  15, // 16 right wrist
-  18, // 17 left pinky
-  17, // 18 right pinky
-  20, // 19 left index
-  19, // 20 right index
-  22, // 21 left thumb
-  21, // 22 right thumb
-  24, // 23 left hip
-  23, // 24 right hip
-  26, // 25 left knee
-  25, // 26 right knee
-  28, // 27 left ankle
-  27, // 28 right ankle
-  30, // 29 left heel
-  29, // 30 right heel
-  32, // 31 left foot index
-  31, // 32 right foot index
+  0,
+  4, 5, 6,
+  1, 2, 3,
+  8, 7,
+  10, 9,
+  12, 11,
+  14, 13,
+  16, 15,
+  18, 17,
+  20, 19,
+  22, 21,
+  24, 23,
+  26, 25,
+  28, 27,
+  30, 29,
+  32, 31,
 ];
 
-/** A single pose keypoint in normalized coordinates. */
 export interface Landmark {
   x: number;
   y: number;
@@ -96,7 +71,68 @@ export interface Landmark {
   visibility?: number;
 }
 
-/** Mirror a joint triple onto the contralateral side. */
+const BODY_PART_NAMES: Record<number, string> = {
+  11: 'shoulders',
+  12: 'shoulders',
+  13: 'elbows',
+  14: 'elbows',
+  15: 'wrists',
+  16: 'wrists',
+  23: 'hips',
+  24: 'hips',
+  25: 'knees',
+  26: 'knees',
+  27: 'ankles',
+  28: 'ankles',
+};
+
+export const LANDMARK_SHORT_LABELS: Record<number, string> = {
+  11: 'L shoulder',
+  12: 'R shoulder',
+  13: 'L elbow',
+  14: 'R elbow',
+  15: 'L wrist',
+  16: 'R wrist',
+  23: 'L hip',
+  24: 'R hip',
+  25: 'L knee',
+  26: 'R knee',
+  27: 'L ankle',
+  28: 'R ankle',
+};
+
+export function landmarkVisibility(lm: Landmark | undefined): number {
+  return lm && typeof lm.visibility === 'number' ? lm.visibility : 0;
+}
+
+/**
+ * Format a concise human reason listing which landmarks are below `visibilityMin`,
+ * e.g. "ankles not visible" or "hips and knees not visible".
+ */
+export function describeMissingLandmarks(
+  landmarks: Landmark[],
+  indices: readonly number[],
+  visibilityMin: number,
+): string | null {
+  const missingParts: string[] = [];
+  const seen = new Set<string>();
+  for (const idx of indices) {
+    const lm = landmarks[idx];
+    const vis = lm && typeof lm.x === 'number' ? landmarkVisibility(lm) : 0;
+    if (vis < visibilityMin) {
+      const part = BODY_PART_NAMES[idx] ?? `landmark ${idx}`;
+      if (!seen.has(part)) {
+        seen.add(part);
+        missingParts.push(part);
+      }
+    }
+  }
+  if (missingParts.length === 0) return null;
+  if (missingParts.length === 1) return `${missingParts[0]} not visible`;
+  if (missingParts.length === 2) return `${missingParts[0]} and ${missingParts[1]} not visible`;
+  return `${missingParts.slice(0, -1).join(', ')}, and ${missingParts[missingParts.length - 1]} not visible`;
+}
+
 export function mirrorTriple(triple: JointTriple): JointTriple {
   return [
     MIRROR[triple[0]] ?? triple[0],
@@ -112,7 +148,6 @@ function isPerSide(joints: PrimaryJoints): joints is {
   return !Array.isArray(joints);
 }
 
-/** Mean visibility of the given landmark indices; 0 when data is missing. */
 function meanVisibility(landmarks: Landmark[], indices: readonly number[]): number {
   let sum = 0;
   let seen = 0;
@@ -126,17 +161,6 @@ function meanVisibility(landmarks: Landmark[], indices: readonly number[]): numb
   return seen === 0 ? 0 : sum / seen;
 }
 
-/**
- * Resolve the side to track.
- *
- * - `sideMode: 'strict'` always returns 'left'.
- * - `sideMode: 'either'` compares the mean visibility of the left and
- *   right primary-joint triples and returns the higher; ties and missing
- *   data default to 'left'.
- *
- * For single-triple configs the tracked triple is mirrored across the
- * body's midline to obtain the opposite-side set.
- */
 export function resolveSide(
   config: ExerciseConfig,
   landmarks: Landmark[],
@@ -155,11 +179,6 @@ export function resolveSide(
   return rightVis > leftVis ? 'right' : 'left';
 }
 
-/**
- * Per-side joint triples for a `primaryJoints` value. Single triples are
- * treated as authored on the left side; the right triple is the mirrored
- * counterpart.
- */
 export function perSideJoints(joints: PrimaryJoints): {
   left: JointTriple;
   right: JointTriple;
@@ -170,11 +189,6 @@ export function perSideJoints(joints: PrimaryJoints): {
   return { left: joints, right: mirrorTriple(joints) };
 }
 
-/**
- * The primary joint triple for the resolved side. Handles both the
- * single-triple shape (returned as-is for 'left', mirrored for 'right')
- * and the per-side-triple shape (returns that side's triple).
- */
 export function getJoints(
   config: ExerciseConfig,
   side: 'left' | 'right',

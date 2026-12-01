@@ -1,14 +1,19 @@
+import base64
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.deps import get_current_active_user
+from app.core.limiter import limiter
 from app.models.exercise import Exercise
 from app.models.user import User
 from app.models.workout import ExercisePerformance, SessionStatus, WorkoutSession, WorkoutSessionExercise
+from app.schemas.pose_review import SetReviewRequest, SetReviewResponse
+from app.services.pose_review_service import get_set_review
 
 router = APIRouter()
 
@@ -164,3 +169,32 @@ async def get_pose_history(
         )
         for p in perfs
     ]
+
+
+@router.post("/review/set", response_model=SetReviewResponse)
+@limiter.limit(settings.POSE_REVIEW_RATE_LIMIT)
+async def review_set(
+    request: Request,
+    body: SetReviewRequest,
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """Return an AI coaching review for a completed set."""
+    # Validate image consent
+    if body.image_frames and not body.image_consent:
+        raise HTTPException(
+            status_code=400,
+            detail="image_consent must be true when image_frames are provided",
+        )
+    # Validate per-frame size (each decoded frame must be ≤ 500 KB)
+    for i, frame in enumerate(body.image_frames):
+        try:
+            decoded = base64.b64decode(frame, validate=True)
+        except Exception as exc:
+            raise HTTPException(status_code=422, detail=f"Frame {i} is not valid base64") from exc
+        if len(decoded) > 500 * 1024:
+            raise HTTPException(
+                status_code=413,
+                detail=f"Frame {i} exceeds 500 KB limit",
+            )
+    return await get_set_review(body, current_user)

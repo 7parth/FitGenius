@@ -1,402 +1,986 @@
 /**
- * `RepEngine` — the pure rep-counting state machine.
- *
- * Consumes `RepFrameInput { landmarks, aspect }` per frame and emits
- * `RepFrameOutput { repCount, angle, formScore, cue, side, tracking }`.
- * Reps are counted via a rest -> target -> closing -> rest phase machine
- * driven by the smoothed primary joint angle and distinct entry/exit
- * thresholds (hysteresis), with visibility gating that pauses counting
- * while required landmarks are hidden. `reset()` clears count, phase,
- * smoothing, and side state.
- *
- * formScore model (0–100, computed when a rep closes):
- *   score = 100 − depthPenalty − posturePenalty
- *   - depthPenalty: up to 40 points, proportional to how far above the
- *     configured `targetDepthDeg` the deepest angle of the rep (minAngle)
- *     ended up, scaled over the gap between target depth and upAngle.
- *   - posturePenalty: 10 points per distinct posture violation observed
- *     at any frame during the rep's target phase.
- * The live formScore shown between reps is the most recent closed rep's
- * score, or 100 (perfect so far) before the first rep. `reset()` seeds
- * `lastOutput` with formScore 100 for the same reason.
- *
- * Satisfies Requirements 4.1, 4.3–4.6, 4.8–4.9, 5.4. No React, DOM, or
- * camera dependencies; never throws on malformed input.
+ * `RepEngine` — dual-side rep-counting, calibration, fault-persistence, and
+ * tri-state form-status state machine.
  */
 
-import type { ExerciseConfig, PostureCheckKey } from './config';
+import type { ExerciseConfig, PoseModelKey } from './config';
 import {
+  LANDMARK_SHORT_LABELS,
   MediaPipeLandmarkIndex,
+  describeMissingLandmarks,
   getJoints,
-  resolveSide,
+  landmarkVisibility,
   perSideJoints,
+  resolveSide,
   type Landmark,
 } from './landmarks';
-import { jointAngle, ema } from './geometry';
+import { adaptiveEma, jointAngle } from './geometry';
 import {
-  checkDepth,
-  checkPosture,
+  checkPostureWithStatus,
+  gradeRepRange,
   prioritizeCues,
+  DEPTH_CUE_TEXT,
+  type FormStatus,
   type Phase,
   type TechniqueCue,
 } from './feedback';
 
-export type { Phase } from './feedback';
+export type { FormStatus, Phase } from './feedback';
 
-// ---------------------------------------------------------------------------
-// Public frame types
-// ---------------------------------------------------------------------------
+export interface RepResult {
+  repNumber: number;
+  side: 'left' | 'right';
+  status: FormStatus;
+  cue: TechniqueCue | null;
+  faults: string[];
+  cantCheckReason: string | null;
+  minAngle: number;
+  maxAngle: number;
+  score: number;
+}
 
-/** Per-frame engine input: normalized landmarks + video aspect ratio. */
+export interface SetSummary {
+  totalReps: number;
+  goodReps: number;
+  faultyReps: number;
+  cantCheckReps: number;
+  mostCommonFault: { id: string; text: string; count: number } | null;
+  faultCounts: Record<string, number>;
+}
+
+export interface CalibratedThresholds {
+  countDownAngle: number;
+  goodDownAngle: number;
+  upAngle: number;
+  goodUpAngle?: number;
+}
+
+export interface PoseDebugInfo {
+  rawAngle: number | null;
+  smoothedAngle: number | null;
+  minAngle: number | null;
+  maxAngle: number | null;
+  sessionMinAngle: number | null;
+  sessionMaxAngle: number | null;
+  phase: Phase;
+  landmarkVisibility: Record<string, number>;
+  visibilityCutoff: number;
+  rejectionReason: string | null;
+  calibratedThresholds: CalibratedThresholds;
+  trackingLostMs: number;
+}
+
 export interface RepFrameInput {
   landmarks: Landmark[];
   aspect: number;
+  /** Optional frame timestamp (ms). Defaults to a 30 ms monotonic step. */
+  timestampMs?: number;
 }
 
-/** Per-frame engine output consumed by the pose page. */
 export interface RepFrameOutput {
   repCount: number;
   angle: number | null;
   formScore: number;
+  formStatus: FormStatus;
+  cantCheckReason: string | null;
   cue: TechniqueCue | null;
   side: 'left' | 'right' | null;
   tracking: boolean;
+  lastRepResult: RepResult | null;
+  repHistory: RepResult[];
+  setSummary: SetSummary;
+  debug: PoseDebugInfo;
 }
 
-// ---------------------------------------------------------------------------
-// Tuning constants
-// ---------------------------------------------------------------------------
-
-/** Frames of continuous visibility advantage before switching sides. */
 const SIDE_SWITCH_FRAMES = 5;
-
-/** Maximum depth penalty (points) subtracted from a rep's form score. */
+const FAULT_PERSIST_FRAMES = 4;
+const BRIEF_LOSS_MS = 500;
+const DEFAULT_FRAME_STEP_MS = 30;
 const MAX_DEPTH_PENALTY = 40;
-
-/** Penalty (points) per distinct posture violation during a rep. */
 const POSTURE_PENALTY_PER_VIOLATION = 10;
 
-/**
- * Posture-check landmark indices (both sides) that must be visible for
- * each posture key, so the engine can gate visibility before resolving
- * a side.
- */
-const POSTURE_LANDMARKS: Record<PostureCheckKey, number[]> = {
-  squat_torso_lean: [
-    MediaPipeLandmarkIndex.LEFT_SHOULDER,
-    MediaPipeLandmarkIndex.RIGHT_SHOULDER,
-    MediaPipeLandmarkIndex.LEFT_HIP,
-    MediaPipeLandmarkIndex.RIGHT_HIP,
-    MediaPipeLandmarkIndex.LEFT_KNEE,
-    MediaPipeLandmarkIndex.RIGHT_KNEE,
-  ],
-  pushup_hip: [
-    MediaPipeLandmarkIndex.LEFT_SHOULDER,
-    MediaPipeLandmarkIndex.RIGHT_SHOULDER,
-    MediaPipeLandmarkIndex.LEFT_HIP,
-    MediaPipeLandmarkIndex.RIGHT_HIP,
-    MediaPipeLandmarkIndex.LEFT_KNEE,
-    MediaPipeLandmarkIndex.RIGHT_KNEE,
-  ],
-  curl_elbow_drift: [
-    MediaPipeLandmarkIndex.LEFT_SHOULDER,
-    MediaPipeLandmarkIndex.RIGHT_SHOULDER,
-    MediaPipeLandmarkIndex.LEFT_ELBOW,
-    MediaPipeLandmarkIndex.RIGHT_ELBOW,
-  ],
-  press_back_lean: [
-    MediaPipeLandmarkIndex.LEFT_SHOULDER,
-    MediaPipeLandmarkIndex.RIGHT_SHOULDER,
-    MediaPipeLandmarkIndex.LEFT_HIP,
-    MediaPipeLandmarkIndex.RIGHT_HIP,
-  ],
-  lunge_torso_upright: [
-    MediaPipeLandmarkIndex.LEFT_SHOULDER,
-    MediaPipeLandmarkIndex.RIGHT_SHOULDER,
-    MediaPipeLandmarkIndex.LEFT_HIP,
-    MediaPipeLandmarkIndex.RIGHT_HIP,
-  ],
-};
-
-/** Landmark visibility cue shown while tracking is lost (Req 4.9). */
 const VISIBILITY_CUE: TechniqueCue = {
   id: 'visibility_lost',
   text: 'Step back until your full body is visible',
   priority: 1,
 };
 
-/**
- * Which body side a landmark index belongs to (MediaPipe Pose: odd-ish
- * indices 1–31 on the left, their even counterparts on the right, nose
- * center). Used to gate posture-check landmarks per side.
- */
-function landmarkSide(index: number): 'left' | 'right' | 'center' {
-  const LEFT = new Set([1, 2, 3, 7, 9, 11, 13, 15, 17, 19, 21, 23, 25, 27, 29, 31]);
-  if (LEFT.has(index)) {
-    return 'left';
-  }
-  return index === 0 ? 'center' : 'right';
+const FAULT_LABELS: Record<string, string> = {
+  squat_torso_lean: 'Chest up — reduce forward lean',
+  pushup_hip: 'Squeeze glutes — keep hips in line',
+  curl_elbow_drift: 'Pin elbows to your sides',
+  press_back_lean: 'Brace your core — stop leaning back',
+  lunge_torso_upright: 'Stay upright — don\u2019t lean forward',
+  depth_squat: DEPTH_CUE_TEXT.squat,
+  depth_push_up: DEPTH_CUE_TEXT.push_up,
+  depth_bicep_curl: DEPTH_CUE_TEXT.bicep_curl,
+  depth_shoulder_press: DEPTH_CUE_TEXT.shoulder_press,
+  depth_shoulder_press_bottom: 'Lower arms to shoulder height between reps',
+  depth_lunge: DEPTH_CUE_TEXT.lunge,
+};
+
+const POSTURE_INDICES_FOR_KEY: Record<PoseModelKey, number[]> = {
+  squat: [11, 12, 23, 24, 25, 26],
+  push_up: [11, 12, 23, 24, 25, 26],
+  bicep_curl: [11, 12, 13, 14],
+  shoulder_press: [11, 12, 23, 24],
+  lunge: [11, 12, 23, 24],
+};
+
+interface SideTracker {
+  side: 'left' | 'right';
+  emaState: number | null;
+  rawAngle: number | null;
+  phase: Phase;
+  minAngle: number;
+  maxAngle: number;
+  lastRepMin: number | null;
+  lastRepMax: number | null;
+  enteredFrame: number;
+  closingPeak: number;
+  closingStableCount: number;
+  prevAngle: number | null;
+  pairedConsumed: boolean;
+  faultStreaks: Map<string, number>;
+  confirmedFaults: Set<string>;
+  confirmedFaultCues: Map<string, TechniqueCue>;
+  sawCantCheck: boolean;
+  cantCheckReason: string | null;
+  inShallowAttempt: boolean;
+  shallowAttemptMin: number;
 }
 
-// ---------------------------------------------------------------------------
-// RepEngine
-// ---------------------------------------------------------------------------
+function createSideTracker(side: 'left' | 'right'): SideTracker {
+  return {
+    side,
+    emaState: null,
+    rawAngle: null,
+    phase: 'rest',
+    minAngle: Infinity,
+    maxAngle: -Infinity,
+    lastRepMin: null,
+    lastRepMax: null,
+    enteredFrame: -1,
+    closingPeak: -Infinity,
+    closingStableCount: 0,
+    prevAngle: null,
+    pairedConsumed: false,
+    faultStreaks: new Map(),
+    confirmedFaults: new Set(),
+    confirmedFaultCues: new Map(),
+    sawCantCheck: false,
+    cantCheckReason: null,
+    inShallowAttempt: false,
+    shallowAttemptMin: Infinity,
+  };
+}
+
+function clamp(v: number, min: number, max: number): number {
+  return Math.min(max, Math.max(min, v));
+}
+
+function emptySummary(): SetSummary {
+  return {
+    totalReps: 0,
+    goodReps: 0,
+    faultyReps: 0,
+    cantCheckReps: 0,
+    mostCommonFault: null,
+    faultCounts: {},
+  };
+}
 
 export class RepEngine {
   private readonly config: ExerciseConfig;
+  private thresholds: CalibratedThresholds;
 
-  // State machine
   private repCount = 0;
-  private phase: Phase = 'rest';
-  private emaState: number | null = null;
-  private minAngle = Infinity;
-
-  // Per-rep bookkeeping
   private lastRepScore = 100;
-  private postureViolations: Set<string> = new Set();
+  private repHistory: RepResult[] = [];
+  private lastRepResult: RepResult | null = null;
+  private faultCounts: Record<string, number> = {};
 
-  // Side tracking
-  private side: 'left' | 'right' = 'left';
+  private leftTracker: SideTracker = createSideTracker('left');
+  private rightTracker: SideTracker = createSideTracker('right');
+
+  private activeSide: 'left' | 'right' = 'left';
   private switchStreak = 0;
 
-  private lastOutput: RepFrameOutput = {
-    repCount: 0,
-    angle: null,
-    formScore: 100,
-    cue: null,
-    side: null,
-    tracking: false,
-  };
+  private frameIndex = 0;
+  private syntheticTimeMs = 0;
+  private lostAtMs: number | null = null;
+  private trackingLostMs = 0;
+  private rejectionReason: string | null = null;
+
+  private sessionMinAngle: number | null = null;
+  private sessionMaxAngle: number | null = null;
+
+  private lastOutput!: RepFrameOutput;
 
   constructor(config: ExerciseConfig) {
     this.config = config;
+    this.thresholds = this.defaultThresholds();
     this.reset();
   }
 
-  /** Clear rep count, phase, smoothing, side, and per-rep state. */
+  private defaultThresholds(): CalibratedThresholds {
+    return {
+      countDownAngle: this.config.downAngle,
+      goodDownAngle: this.config.targetDepthDeg ?? this.config.downAngle,
+      upAngle: this.config.upAngle,
+      goodUpAngle: this.config.targetUpDeg,
+    };
+  }
+
   reset(): void {
     this.repCount = 0;
-    this.phase = 'rest';
-    this.emaState = null;
-    this.minAngle = Infinity;
-    this.postureViolations = new Set();
+    this.lastRepScore = 100;
+    this.repHistory = [];
+    this.lastRepResult = null;
+    this.faultCounts = {};
+    this.thresholds = this.defaultThresholds();
+    this.leftTracker = createSideTracker('left');
+    this.rightTracker = createSideTracker('right');
+    this.activeSide = 'left';
     this.switchStreak = 0;
-    this.side = 'left';
-    // Neutral default: formScore 100 = "perfect so far" before any rep.
+    this.frameIndex = 0;
+    this.syntheticTimeMs = 0;
+    this.lostAtMs = null;
+    this.trackingLostMs = 0;
+    this.rejectionReason = null;
+    this.sessionMinAngle = null;
+    this.sessionMaxAngle = null;
+
     this.lastOutput = {
       repCount: 0,
       angle: null,
       formScore: 100,
+      formStatus: 'CANT_CHECK',
+      cantCheckReason: 'Waiting for pose',
       cue: null,
       side: null,
       tracking: false,
+      lastRepResult: null,
+      repHistory: [],
+      setSummary: emptySummary(),
+      debug: this.buildDebugInfo(null, {}),
     };
   }
 
-  /** The most recent output; safe before any `process` call. */
   snapshot(): RepFrameOutput {
     return this.lastOutput;
   }
 
   /**
-   * Process one frame. Never throws: missing/short landmark arrays are
-   * treated as a tracking loss with frozen state.
+   * Calibrate lenient/strict ROM thresholds from recorded session min/max
+   * values, clamped inside `config.calibrationBounds`.
    */
-  process(input: RepFrameInput): RepFrameOutput {
-    const { landmarks, aspect } = input ?? {
-      landmarks: undefined,
-      aspect: 1,
+  calibrate(options?: { adaptBottom?: boolean }): CalibratedThresholds {
+    const bounds = this.config.calibrationBounds;
+    if (!bounds) {
+      return { ...this.thresholds };
+    }
+    if (this.sessionMinAngle === null || this.sessionMaxAngle === null) {
+      return { ...this.thresholds };
+    }
+    const rom = this.sessionMaxAngle - this.sessionMinAngle;
+    if (rom < 25) {
+      return { ...this.thresholds };
+    }
+
+    const adaptedUp = clamp(
+      Math.round(this.sessionMaxAngle - 10),
+      bounds.minTopDeg,
+      bounds.maxTopDeg,
+    );
+
+    const baseGoodDown = this.config.targetDepthDeg ?? this.config.downAngle;
+    let adaptedGoodDown = this.thresholds.goodDownAngle;
+    if (options?.adaptBottom) {
+      adaptedGoodDown = clamp(
+        Math.round(this.sessionMinAngle + 6),
+        bounds.minBottomDeg,
+        bounds.maxBottomDeg,
+      );
+    } else if (this.sessionMinAngle < baseGoodDown) {
+      // Never loosen good-form depth beyond the configured standard automatically.
+      adaptedGoodDown = clamp(
+        Math.round(Math.min(baseGoodDown, this.sessionMinAngle + 10)),
+        bounds.minBottomDeg,
+        baseGoodDown,
+      );
+    }
+
+    const adaptedCountDown = clamp(
+      Math.max(this.config.downAngle, adaptedGoodDown + 12),
+      bounds.minBottomDeg,
+      bounds.maxBottomDeg,
+    );
+
+    this.thresholds = {
+      countDownAngle: adaptedCountDown,
+      goodDownAngle: adaptedGoodDown,
+      upAngle: adaptedUp,
+      goodUpAngle: this.config.targetUpDeg
+        ? clamp(
+            Math.max(this.config.targetUpDeg, Math.round(this.sessionMaxAngle - 5)),
+            bounds.minTopDeg,
+            bounds.maxTopDeg,
+          )
+        : undefined,
     };
+
+    return { ...this.thresholds };
+  }
+
+  process(input: RepFrameInput): RepFrameOutput {
+    this.frameIndex += 1;
+    const nowMs =
+      typeof input?.timestampMs === 'number'
+        ? input.timestampMs
+        : (this.syntheticTimeMs += DEFAULT_FRAME_STEP_MS);
+
+    const landmarks = input?.landmarks;
+    const aspect = typeof input?.aspect === 'number' && input.aspect > 0 ? input.aspect : 1;
 
     if (!Array.isArray(landmarks) || landmarks.length < 33) {
-      return this.notTracking();
+      return this.notTracking(nowMs, landmarks ?? [], 'body not visible');
     }
 
-    // (a) Visibility gate, per side: a side is trackable when its own
-    // primary joint triple AND the same-side posture-check landmarks all
-    // clear `visibilityMin`. This is what makes single-side tracking
-    // (Requirement 4.6) possible — the previous both-sides gate paused
-    // the engine exactly when one arm/leg was occluded, i.e. the
-    // scenario side selection exists for.
-    const leftOk = this.sideVisible(landmarks, 'left');
+    const visMap = this.collectVisibilityMap(landmarks);
+
+    const leftOk = this.primaryVisible(landmarks, 'left');
     const rightOk =
-      this.config.sideMode === 'either' && this.sideVisible(landmarks, 'right');
+      this.config.sideMode !== 'strict' && this.primaryVisible(landmarks, 'right');
+
     if (!leftOk && !rightOk) {
-      return this.notTracking();
+      const { left, right } = perSideJoints(this.config.primaryJoints);
+      const checkIndices =
+        this.config.sideMode === 'strict'
+          ? left
+          : this.activeSide === 'right'
+            ? right
+            : left;
+      const reason =
+        describeMissingLandmarks(landmarks, checkIndices, this.config.visibilityMin) ??
+        'body not visible';
+      return this.notTracking(nowMs, landmarks, reason, visMap);
     }
 
-    // (b) Resolve side (with debounce for 'either' mode). When the
-    // currently tracked side has become invisible, switch immediately;
-    // otherwise require SIDE_SWITCH_FRAMES of sustained advantage.
-    this.updateSide(landmarks, leftOk, rightOk);
-    const triple = getJoints(this.config, this.side);
-    const [pi, vi, di] = triple;
-    const a = landmarks[pi];
-    const b = landmarks[vi];
-    const c = landmarks[di];
-    if (!a || !b || !c) {
-      return this.notTracking();
+    // Tracking is alive — clear tracking loss timer.
+    this.lostAtMs = null;
+    this.trackingLostMs = 0;
+
+    const isAlternating =
+      this.config.sideMode === 'alternating' || this.config.sideMode === 'either';
+
+    if (!isAlternating) {
+      // Bilateral / strict single-side tracking (pick best visible side).
+      this.updateBestSide(landmarks, leftOk, rightOk);
+      const tracker =
+        this.activeSide === 'right' ? this.rightTracker : this.leftTracker;
+      const step = this.stepSideTracker(tracker, landmarks, aspect);
+      const output = this.assembleOutput(tracker, step.cue, step.cantCheckReason, visMap);
+      this.lastOutput = output;
+      return output;
     }
 
-    // (c) Raw angle + EMA smoothing.
-    const raw = jointAngle(a, b, c, aspect);
-    const smoothed = ema(raw, this.emaState, this.config.smoothingAlpha);
-    this.emaState = smoothed;
+    // Alternating / independent left + right tracking.
+    let leftStep: { cue: TechniqueCue | null; cantCheckReason: string | null; closedRep: boolean } | null = null;
+    let rightStep: { cue: TechniqueCue | null; cantCheckReason: string | null; closedRep: boolean } | null = null;
 
-    // (d) Posture observation while in target phase.
-    if (this.phase === 'target') {
-      const postureCue = checkPosture(landmarks, this.config, this.side, aspect);
-      if (postureCue) {
-        this.postureViolations.add(postureCue.id);
-      }
+    if (leftOk) {
+      leftStep = this.stepSideTracker(this.leftTracker, landmarks, aspect, false);
+    }
+    if (rightOk) {
+      rightStep = this.stepSideTracker(this.rightTracker, landmarks, aspect, false);
     }
 
-    this.driveState(smoothed);
+    // Detect simultaneous bilateral motion so 1 two-arm/two-leg rep isn't double-counted.
+    this.pairSimultaneousReps();
 
-    // (e) Cues: depth (target phase) + posture, resolved by priority.
-    const depthCue = checkDepth(smoothed, this.config, this.phase);
-    const postureCue =
-      this.phase === 'rest'
-        ? null
-        : checkPosture(landmarks, this.config, this.side, aspect);
-    const cue = prioritizeCues([depthCue, postureCue]);
+    // Commit any closed reps after bilateral pairing check.
+    if (leftStep?.closedRep) {
+      this.commitClosedRep(this.leftTracker);
+    }
+    if (rightStep?.closedRep) {
+      this.commitClosedRep(this.rightTracker);
+    }
 
-    const output: RepFrameOutput = {
-      repCount: this.repCount,
-      angle: Math.round(smoothed * 10) / 10,
-      formScore: this.lastRepScore,
-      cue,
-      side: this.side,
-      tracking: true,
-    };
+    // Choose which side to highlight on screen.
+    this.pickDisplaySide(landmarks, leftOk, rightOk);
+    const displayTracker =
+      this.activeSide === 'right' ? this.rightTracker : this.leftTracker;
+    const displayStep = this.activeSide === 'right' ? rightStep : leftStep;
+
+    const output = this.assembleOutput(
+      displayTracker,
+      displayStep?.cue ?? null,
+      displayStep?.cantCheckReason ?? null,
+      visMap,
+    );
     this.lastOutput = output;
     return output;
   }
 
-  // -- internals -----------------------------------------------------------
+  // -- Per-side state machine -----------------------------------------------
 
-  /**
-   * Advance the rest → target → closing → rest state machine on the
-   * smoothed angle, counting the rep on close.
-   */
-  private driveState(smoothed: number): void {
-    const { downAngle, upAngle, hysteresisDeg } = this.config;
+  private stepSideTracker(
+    tracker: SideTracker,
+    landmarks: Landmark[],
+    aspect: number,
+    commitImmediately: boolean = true,
+  ): { cue: TechniqueCue | null; cantCheckReason: string | null; closedRep: boolean } {
+    const triple = getJoints(this.config, tracker.side);
+    const a = landmarks[triple[0]];
+    const b = landmarks[triple[1]];
+    const c = landmarks[triple[2]];
+    const raw = jointAngle(a, b, c, aspect);
+    const minAlpha = this.config.smoothingAlphaMin ?? this.config.smoothingAlpha;
+    const maxAlpha = this.config.smoothingAlphaMax ?? Math.max(minAlpha, 0.85);
+    const smoothed = adaptiveEma(raw, tracker.emaState, minAlpha, maxAlpha, 12);
+    tracker.rawAngle = raw;
+    tracker.emaState = smoothed;
 
-    switch (this.phase) {
-      case 'rest':
-        if (smoothed <= downAngle + hysteresisDeg) {
-          this.phase = 'target';
-          this.minAngle = smoothed;
-          this.postureViolations = new Set();
+    this.sessionMinAngle =
+      this.sessionMinAngle === null ? smoothed : Math.min(this.sessionMinAngle, smoothed);
+    this.sessionMaxAngle =
+      this.sessionMaxAngle === null ? smoothed : Math.max(this.sessionMaxAngle, smoothed);
+
+    // Evaluate posture with visibility checks & fault persistence.
+    const postureEval = checkPostureWithStatus(landmarks, this.config, tracker.side, aspect);
+    const activePostureCue = this.updateFaultPersistence(tracker, postureEval);
+
+    // Drive phase machine.
+    const closedRep = this.driveSideState(tracker, smoothed);
+
+    if (closedRep && commitImmediately) {
+      this.commitClosedRep(tracker);
+    }
+
+    // Live depth cue (only if user actually turned around shallow or is peaking shallow in target/closing).
+    const liveDepthCue = this.liveDepthWarning(tracker, smoothed);
+
+    const cue = prioritizeCues([liveDepthCue, activePostureCue]);
+    const cantCheckReason = postureEval.cantCheckReason;
+
+    return { cue, cantCheckReason, closedRep };
+  }
+
+  private updateFaultPersistence(
+    tracker: SideTracker,
+    postureEval: { cue: TechniqueCue | null; cantCheckReason: string | null },
+  ): TechniqueCue | null {
+    if (postureEval.cantCheckReason) {
+      if (tracker.phase !== 'rest') {
+        tracker.sawCantCheck = true;
+        tracker.cantCheckReason = postureEval.cantCheckReason;
+      }
+      tracker.faultStreaks.clear();
+      return null;
+    }
+
+    const activeId = postureEval.cue?.id ?? null;
+    for (const key of Array.from(tracker.faultStreaks.keys())) {
+      if (key !== activeId) {
+        tracker.faultStreaks.delete(key);
+      }
+    }
+
+    if (!postureEval.cue) {
+      return null;
+    }
+
+    const streak = (tracker.faultStreaks.get(postureEval.cue.id) ?? 0) + 1;
+    tracker.faultStreaks.set(postureEval.cue.id, streak);
+
+    if (streak >= FAULT_PERSIST_FRAMES) {
+      if (tracker.phase !== 'rest') {
+        tracker.confirmedFaults.add(postureEval.cue.id);
+        tracker.confirmedFaultCues.set(postureEval.cue.id, postureEval.cue);
+      }
+      return postureEval.cue;
+    }
+
+    return null;
+  }
+
+  private driveSideState(tracker: SideTracker, smoothed: number): boolean {
+    const { countDownAngle, upAngle } = this.thresholds;
+    const hyst = this.config.hysteresisDeg;
+    const enterThreshold = countDownAngle + hyst;
+    const exitThreshold = upAngle - hyst;
+    let closedRep = false;
+
+    switch (tracker.phase) {
+      case 'rest': {
+        // Track shallow attempts that dip below standing/rest without reaching countDownAngle.
+        if (smoothed < exitThreshold - 5) {
+          tracker.inShallowAttempt = true;
+          tracker.shallowAttemptMin = Math.min(tracker.shallowAttemptMin, smoothed);
+        } else if (tracker.inShallowAttempt && smoothed >= exitThreshold) {
+          this.rejectionReason = `Too shallow (min ${Math.round(tracker.shallowAttemptMin)}°, need ≤ ${Math.round(enterThreshold)}°)`;
+          tracker.inShallowAttempt = false;
+          tracker.shallowAttemptMin = Infinity;
+        }
+
+        if (smoothed <= enterThreshold) {
+          tracker.phase = 'target';
+          tracker.minAngle = smoothed;
+          tracker.maxAngle = smoothed;
+          tracker.enteredFrame = this.frameIndex;
+          tracker.closingPeak = -Infinity;
+          tracker.closingStableCount = 0;
+          tracker.pairedConsumed = false;
+          tracker.confirmedFaults.clear();
+          tracker.confirmedFaultCues.clear();
+          tracker.sawCantCheck = false;
+          tracker.cantCheckReason = null;
+          tracker.inShallowAttempt = false;
+          tracker.shallowAttemptMin = Infinity;
+          this.rejectionReason = null;
         }
         break;
+      }
 
-      case 'target':
-        this.minAngle = Math.min(this.minAngle, smoothed);
-        if (smoothed >= upAngle - hysteresisDeg) {
-          this.phase = 'closing';
+      case 'target': {
+        tracker.minAngle = Math.min(tracker.minAngle, smoothed);
+        tracker.maxAngle = Math.max(tracker.maxAngle, smoothed);
+
+        if (smoothed >= exitThreshold) {
+          if (this.config.key === 'shoulder_press') {
+            // Shoulder press peaks at overhead lockout — wait in closing to capture full lockout peak.
+            tracker.phase = 'closing';
+            tracker.closingPeak = smoothed;
+            tracker.closingStableCount = 0;
+            const strictUp = this.thresholds.goodUpAngle ?? this.config.targetUpDeg ?? upAngle;
+            if (smoothed >= strictUp) {
+              closedRep = true;
+              tracker.phase = 'rest';
+            }
+          } else {
+            closedRep = true;
+            tracker.phase = 'rest';
+          }
         }
         break;
+      }
 
-      case 'closing':
-        // One full rest → target → closing cycle: count and score the
-        // rep, then settle back to rest (angles here are still high).
-        this.repCount += 1;
-        this.lastRepScore = this.scoreRep();
-        this.phase = 'rest';
+      case 'closing': {
+        tracker.minAngle = Math.min(tracker.minAngle, smoothed);
+        tracker.maxAngle = Math.max(tracker.maxAngle, smoothed);
+        tracker.closingPeak = Math.max(tracker.closingPeak, smoothed);
+
+        const strictUp = this.thresholds.goodUpAngle ?? this.config.targetUpDeg ?? upAngle;
+        const delta =
+          tracker.prevAngle === null ? 99 : Math.abs(smoothed - tracker.prevAngle);
+        tracker.closingStableCount = delta < 1.5 ? tracker.closingStableCount + 1 : 0;
+
+        if (
+          smoothed >= strictUp ||
+          smoothed < tracker.closingPeak - 6 ||
+          tracker.closingStableCount >= 3 ||
+          smoothed <= enterThreshold
+        ) {
+          closedRep = true;
+          tracker.phase = smoothed <= enterThreshold ? 'target' : 'rest';
+          if (tracker.phase === 'target') {
+            tracker.minAngle = smoothed;
+            tracker.maxAngle = smoothed;
+            tracker.enteredFrame = this.frameIndex;
+          }
+        }
         break;
+      }
+    }
+
+    tracker.prevAngle = smoothed;
+    return closedRep;
+  }
+
+  private pairSimultaneousReps(): void {
+    const l = this.leftTracker;
+    const r = this.rightTracker;
+    if (
+      l.phase !== 'rest' &&
+      r.phase !== 'rest' &&
+      !l.pairedConsumed &&
+      !r.pairedConsumed &&
+      Math.abs(l.enteredFrame - r.enteredFrame) <= 6
+    ) {
+      // Mark the secondary (right) side as paired with the simultaneous left rep
+      // so a synchronized two-limb movement counts as 1 rep, not 2.
+      r.pairedConsumed = true;
     }
   }
 
-  /** Compute the closed rep's form score (0–100). */
-  private scoreRep(): number {
-    const target = this.config.targetDepthDeg ?? this.config.downAngle;
-    const range = this.config.upAngle - target;
+  private commitClosedRep(tracker: SideTracker): void {
+    tracker.lastRepMin = Math.round(tracker.minAngle * 10) / 10;
+    tracker.lastRepMax = Math.round(tracker.maxAngle * 10) / 10;
 
+    if (tracker.pairedConsumed) {
+      tracker.pairedConsumed = false;
+      return;
+    }
+
+    this.repCount += 1;
+
+    const depthCue = gradeRepRange(
+      tracker.minAngle,
+      tracker.maxAngle,
+      this.config,
+      this.thresholds.goodDownAngle,
+      this.thresholds.goodUpAngle,
+    );
+
+    const allFaultCues: TechniqueCue[] = [...tracker.confirmedFaultCues.values()];
+    if (depthCue) {
+      allFaultCues.push(depthCue);
+    }
+
+    const bestCue = prioritizeCues(allFaultCues);
+    const faults = Array.from(
+      new Set([
+        ...tracker.confirmedFaults,
+        ...(depthCue ? [depthCue.id] : []),
+      ]),
+    );
+
+    let status: FormStatus;
+    if (bestCue) {
+      status = 'FIX';
+    } else if (tracker.sawCantCheck) {
+      status = 'CANT_CHECK';
+    } else {
+      status = 'GOOD';
+    }
+
+    const score = this.scoreRep(tracker.minAngle, tracker.maxAngle, faults);
+    this.lastRepScore = score;
+
+    const result: RepResult = {
+      repNumber: this.repCount,
+      side: tracker.side,
+      status,
+      cue: bestCue,
+      faults,
+      cantCheckReason: status === 'CANT_CHECK' ? tracker.cantCheckReason : null,
+      minAngle: tracker.lastRepMin,
+      maxAngle: tracker.lastRepMax,
+      score,
+    };
+
+    this.lastRepResult = result;
+    this.repHistory = [...this.repHistory, result];
+
+    for (const f of faults) {
+      this.faultCounts[f] = (this.faultCounts[f] ?? 0) + 1;
+    }
+
+    if (this.repHistory.length >= 2) {
+      this.calibrate();
+    }
+  }
+
+  private liveDepthWarning(tracker: SideTracker, smoothed: number): TechniqueCue | null {
+    if (tracker.phase === 'rest') return null;
+
+    if (this.config.key === 'shoulder_press') {
+      if (tracker.phase === 'closing') {
+        const strictUp = this.thresholds.goodUpAngle ?? this.config.targetUpDeg ?? this.thresholds.upAngle;
+        if (smoothed < tracker.closingPeak - 3 && tracker.closingPeak < strictUp) {
+          return {
+            id: 'depth_shoulder_press',
+            text: DEPTH_CUE_TEXT.shoulder_press,
+            priority: 2,
+          };
+        }
+      }
+      return null;
+    }
+
+    // Only warn about depth once the user has clearly started rising from a shallow bottom.
+    if (
+      tracker.phase === 'target' &&
+      smoothed > tracker.minAngle + 6 &&
+      tracker.minAngle > this.thresholds.goodDownAngle
+    ) {
+      return {
+        id: `depth_${this.config.key}`,
+        text: DEPTH_CUE_TEXT[this.config.key],
+        priority: 2,
+      };
+    }
+
+    return null;
+  }
+
+  private scoreRep(minAngle: number, maxAngle: number, faults: string[]): number {
     let depthPenalty = 0;
-    if (range > 0 && this.minAngle > target) {
-      const shortfall = Math.min(this.minAngle - target, range);
-      depthPenalty = (shortfall / range) * MAX_DEPTH_PENALTY;
+
+    if (this.config.key === 'shoulder_press') {
+      const strictUp = this.thresholds.goodUpAngle ?? this.config.targetUpDeg ?? this.thresholds.upAngle;
+      const range = strictUp - this.thresholds.countDownAngle;
+      if (range > 0 && maxAngle < strictUp) {
+        const shortfall = Math.min(strictUp - maxAngle, range);
+        depthPenalty = (shortfall / range) * MAX_DEPTH_PENALTY;
+      }
+    } else {
+      const target = this.thresholds.goodDownAngle;
+      const range = this.thresholds.upAngle - target;
+      if (range > 0 && minAngle > target) {
+        const shortfall = Math.min(minAngle - target, range);
+        depthPenalty = (shortfall / range) * MAX_DEPTH_PENALTY;
+      }
     }
 
-    const posturePenalty =
-      this.postureViolations.size * POSTURE_PENALTY_PER_VIOLATION;
+    const postureFaultsCount = faults.filter((f) => !f.startsWith('depth_')).length;
+    const posturePenalty = postureFaultsCount * POSTURE_PENALTY_PER_VIOLATION;
 
-    return Math.max(0, Math.min(100, Math.round(100 - depthPenalty - posturePenalty)));
+    return clamp(Math.round(100 - depthPenalty - posturePenalty), 0, 100);
   }
 
-  /**
-   * Track the better-visible side. In 'strict' mode always left. In
-   * 'either' mode, switch sides only after `SIDE_SWITCH_FRAMES`
-   * consecutive frames where the opposite side is more visible — unless
-   * the currently tracked side has dropped below the visibility gate, in
-   * which case the switch is immediate (single-side tracking, Req 4.6).
-   */
-  private updateSide(
+  // -- Side resolution ------------------------------------------------------
+
+  private updateBestSide(
     landmarks: Landmark[],
     leftOk: boolean,
     rightOk: boolean,
   ): void {
     if (this.config.sideMode === 'strict') {
-      this.side = 'left';
+      this.activeSide = 'left';
       return;
     }
+
     const best = resolveSide(this.config, landmarks);
-    if (best === this.side) {
+    if (best === this.activeSide) {
       this.switchStreak = 0;
       return;
     }
-    const currentOk = this.side === 'left' ? leftOk : rightOk;
+
+    const currentOk = this.activeSide === 'left' ? leftOk : rightOk;
     if (!currentOk) {
-      // Current side occluded: follow the visible side right away.
-      this.side = best;
+      this.activeSide = best;
       this.switchStreak = 0;
       return;
     }
+
     this.switchStreak += 1;
     if (this.switchStreak >= SIDE_SWITCH_FRAMES) {
-      this.side = best;
+      this.activeSide = best;
       this.switchStreak = 0;
     }
   }
 
-  /**
-   * Whether the given side is trackable: every landmark of that side's
-   * primary joint triple plus the same-side posture-check landmarks is
-   * at or above `visibilityMin`.
-   */
-  private sideVisible(landmarks: Landmark[], side: 'left' | 'right'): boolean {
+  private pickDisplaySide(
+    landmarks: Landmark[],
+    leftOk: boolean,
+    rightOk: boolean,
+  ): void {
+    if (leftOk && !rightOk) {
+      this.activeSide = 'left';
+      return;
+    }
+    if (rightOk && !leftOk) {
+      this.activeSide = 'right';
+      return;
+    }
+
+    const lActive = this.leftTracker.phase !== 'rest';
+    const rActive = this.rightTracker.phase !== 'rest';
+    if (lActive && !rActive) {
+      this.activeSide = 'left';
+      return;
+    }
+    if (rActive && !lActive) {
+      this.activeSide = 'right';
+      return;
+    }
+
+    this.activeSide = resolveSide(this.config, landmarks);
+  }
+
+  private primaryVisible(landmarks: Landmark[], side: 'left' | 'right'): boolean {
     const { left, right } = perSideJoints(this.config.primaryJoints);
     const triple = side === 'right' ? right : left;
-    const need = new Set<number>(triple);
-    for (const key of this.config.posture) {
-      for (const i of POSTURE_LANDMARKS[key] ?? []) {
-        if (landmarkSide(i) === side) {
-          need.add(i);
-        }
-      }
-    }
-    for (const i of need) {
-      const lm = landmarks[i];
-      const v = lm && typeof lm.visibility === 'number' ? lm.visibility : 0;
-      if (v < this.config.visibilityMin) {
+    for (const idx of triple) {
+      if (landmarkVisibility(landmarks[idx]) < this.config.visibilityMin) {
         return false;
       }
     }
     return true;
   }
 
-  /** Emit a tracking-lost output with frozen state. */
-  private notTracking(): RepFrameOutput {
+  // -- Output & debug builders ----------------------------------------------
+
+  private assembleOutput(
+    tracker: SideTracker,
+    cue: TechniqueCue | null,
+    cantCheckReason: string | null,
+    visMap: Record<string, number>,
+  ): RepFrameOutput {
+    let formStatus: FormStatus;
+    let resolvedCantCheck: string | null = null;
+
+    if (cue) {
+      formStatus = 'FIX';
+    } else if (cantCheckReason) {
+      formStatus = 'CANT_CHECK';
+      resolvedCantCheck = cantCheckReason;
+    } else {
+      formStatus = 'GOOD';
+    }
+
+    const angle =
+      tracker.emaState === null ? null : Math.round(tracker.emaState * 10) / 10;
+
+    return {
+      repCount: this.repCount,
+      angle,
+      formScore: this.lastRepScore,
+      formStatus,
+      cantCheckReason: resolvedCantCheck,
+      cue,
+      side: tracker.side,
+      tracking: true,
+      lastRepResult: this.lastRepResult,
+      repHistory: this.repHistory,
+      setSummary: this.buildSetSummary(),
+      debug: this.buildDebugInfo(tracker, visMap),
+    };
+  }
+
+  private notTracking(
+    nowMs: number,
+    landmarks: Landmark[],
+    reason: string,
+    visMap: Record<string, number> = {},
+  ): RepFrameOutput {
+    if (this.lostAtMs === null) {
+      this.lostAtMs = nowMs;
+    }
+    this.trackingLostMs = Math.max(0, nowMs - this.lostAtMs);
+
+    if (this.trackingLostMs >= BRIEF_LOSS_MS) {
+      const hadActiveRep =
+        this.leftTracker.phase !== 'rest' || this.rightTracker.phase !== 'rest';
+      if (hadActiveRep) {
+        this.rejectionReason = 'Tracking lost (>0.5s) — rep reset';
+      }
+      this.leftTracker.phase = 'rest';
+      this.leftTracker.emaState = null;
+      this.leftTracker.faultStreaks.clear();
+      this.rightTracker.phase = 'rest';
+      this.rightTracker.emaState = null;
+      this.rightTracker.faultStreaks.clear();
+    }
+
+    const tracker =
+      this.activeSide === 'right' ? this.rightTracker : this.leftTracker;
+    const map =
+      Object.keys(visMap).length > 0 || !Array.isArray(landmarks) || landmarks.length < 33
+        ? visMap
+        : this.collectVisibilityMap(landmarks);
+
     const output: RepFrameOutput = {
       repCount: this.repCount,
-      angle: this.emaState === null ? null : this.emaState,
+      angle: tracker.emaState === null ? null : Math.round(tracker.emaState * 10) / 10,
       formScore: this.lastRepScore,
+      formStatus: 'CANT_CHECK',
+      cantCheckReason: reason,
       cue: VISIBILITY_CUE,
-      side: this.side,
+      side: this.activeSide,
       tracking: false,
+      lastRepResult: this.lastRepResult,
+      repHistory: this.repHistory,
+      setSummary: this.buildSetSummary(),
+      debug: this.buildDebugInfo(tracker, map),
     };
     this.lastOutput = output;
     return output;
   }
+
+  private buildSetSummary(): SetSummary {
+    let goodReps = 0;
+    let faultyReps = 0;
+    let cantCheckReps = 0;
+
+    for (const r of this.repHistory) {
+      if (r.status === 'GOOD') goodReps += 1;
+      else if (r.status === 'FIX') faultyReps += 1;
+      else cantCheckReps += 1;
+    }
+
+    let mostCommonFault: { id: string; text: string; count: number } | null = null;
+    for (const [id, count] of Object.entries(this.faultCounts)) {
+      if (!mostCommonFault || count > mostCommonFault.count) {
+        mostCommonFault = {
+          id,
+          text: FAULT_LABELS[id] ?? id.replace(/_/g, ' '),
+          count,
+        };
+      }
+    }
+
+    return {
+      totalReps: this.repHistory.length,
+      goodReps,
+      faultyReps,
+      cantCheckReps,
+      mostCommonFault,
+      faultCounts: { ...this.faultCounts },
+    };
+  }
+
+  private buildDebugInfo(
+    tracker: SideTracker | null,
+    visMap: Record<string, number>,
+  ): PoseDebugInfo {
+    const minVal =
+      tracker && tracker.phase !== 'rest' && Number.isFinite(tracker.minAngle)
+        ? Math.round(tracker.minAngle * 10) / 10
+        : tracker?.lastRepMin ?? null;
+    const maxVal =
+      tracker && tracker.phase !== 'rest' && Number.isFinite(tracker.maxAngle)
+        ? Math.round(tracker.maxAngle * 10) / 10
+        : tracker?.lastRepMax ?? null;
+
+    return {
+      rawAngle: tracker?.rawAngle !== null && tracker?.rawAngle !== undefined
+        ? Math.round(tracker.rawAngle * 10) / 10
+        : null,
+      smoothedAngle: tracker?.emaState !== null && tracker?.emaState !== undefined
+        ? Math.round(tracker.emaState * 10) / 10
+        : null,
+      minAngle: minVal,
+      maxAngle: maxVal,
+      sessionMinAngle:
+        this.sessionMinAngle !== null ? Math.round(this.sessionMinAngle * 10) / 10 : null,
+      sessionMaxAngle:
+        this.sessionMaxAngle !== null ? Math.round(this.sessionMaxAngle * 10) / 10 : null,
+      phase: tracker?.phase ?? 'rest',
+      landmarkVisibility: visMap,
+      visibilityCutoff: this.config.visibilityMin,
+      rejectionReason: this.rejectionReason,
+      calibratedThresholds: { ...this.thresholds },
+      trackingLostMs: Math.round(this.trackingLostMs),
+    };
+  }
+
+  private collectVisibilityMap(landmarks: Landmark[]): Record<string, number> {
+    const { left, right } = perSideJoints(this.config.primaryJoints);
+    const indices = new Set<number>([
+      ...left,
+      ...(this.config.sideMode === 'strict' ? [] : right),
+      ...(POSTURE_INDICES_FOR_KEY[this.config.key] ?? []),
+    ]);
+    const out: Record<string, number> = {};
+    for (const idx of Array.from(indices).sort((a, b) => a - b)) {
+      const label = LANDMARK_SHORT_LABELS[idx] ?? `#${idx}`;
+      out[label] = Math.round(landmarkVisibility(landmarks[idx]) * 100) / 100;
+    }
+    return out;
+  }
 }
+
+export { MediaPipeLandmarkIndex };

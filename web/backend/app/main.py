@@ -5,9 +5,8 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
-from slowapi import Limiter, _rate_limit_exceeded_handler
+from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
-from slowapi.util import get_remote_address
 
 from app.api import (
     admin,
@@ -25,12 +24,10 @@ from app.api import (
     workouts,
 )
 from app.core.config import settings
+from app.core.limiter import limiter
 from app.core.startup_checks import secret_key_is_placeholder, validate_database_url
 
 logger = logging.getLogger("fitgenius")
-
-# ── Rate limiter ──────────────────────────────────────────────────────────────
-limiter = Limiter(key_func=get_remote_address)
 
 
 # ── App ───────────────────────────────────────────────────────────────────────

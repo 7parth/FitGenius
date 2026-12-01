@@ -1,17 +1,17 @@
 /**
- * Unit tests for technique cue generation: depth check, per-exercise
- * posture checks, and cue prioritization.
- *
- * Validates: Requirements 5.1, 5.2.
+ * Unit tests for technique cue generation: depth/range grading,
+ * visibility-aware per-exercise posture checks, and cue prioritization.
  */
 import { describe, expect, it } from 'vitest';
 import {
   checkDepth,
   checkPosture,
+  checkPostureWithStatus,
+  gradeRepRange,
   prioritizeCues,
   type TechniqueCue,
 } from '../feedback';
-import { EXERCISE_CONFIG } from '../config';
+import { EXERCISE_CONFIG, type PoseModelKey } from '../config';
 import { MediaPipeLandmarkIndex, type Landmark } from '../landmarks';
 
 const LM = MediaPipeLandmarkIndex;
@@ -21,32 +21,28 @@ function mk(x: number, y: number, visibility = 0.9): Landmark {
   return { x, y, z: 0, visibility };
 }
 
-/** Build a full 33-landmark frame, placing only the landmarks we care about. */
-function frame(placed: Partial<Record<number, Landmark>>): Landmark[] {
+function frame(placed: Partial<Record<number, Landmark>>, defaultVis = 0.9): Landmark[] {
   const out: Landmark[] = [];
   for (let i = 0; i < 33; i++) {
-    out.push(placed[i] ?? mk(0.5, 0.5));
+    out.push(placed[i] ?? mk(0.5, 0.5, defaultVis));
   }
   return out;
 }
 
-// ---------------------------------------------------------------------------
-// checkDepth
-// ---------------------------------------------------------------------------
+describe('checkDepth & gradeRepRange', () => {
+  const squat = EXERCISE_CONFIG.squat; // targetDepthDeg 100
 
-describe('checkDepth', () => {
-  const squat = EXERCISE_CONFIG.squat; // targetDepthDeg 100, downAngle 100
-
-  it('emits a depth cue in the target phase when the angle is too shallow', () => {
-    const cue = checkDepth(105, squat, 'target');
+  it('emits a depth cue in the target phase when the angle is shallower than strict target', () => {
+    const cue = checkDepth(108, squat, 'target');
     expect(cue).not.toBeNull();
     expect(cue!.id).toBe('depth_squat');
     expect(cue!.text).toContain('Squat deeper');
     expect(cue!.priority).toBe(2);
   });
 
-  it('returns null when the angle is within 10° of the target depth', () => {
-    expect(checkDepth(85, squat, 'target')).toBeNull();
+  it('returns null when the angle meets or beats the strict target depth', () => {
+    expect(checkDepth(95, squat, 'target')).toBeNull();
+    expect(checkDepth(100, squat, 'target')).toBeNull();
   });
 
   it('returns null outside the target phase', () => {
@@ -54,25 +50,31 @@ describe('checkDepth', () => {
     expect(checkDepth(120, squat, 'closing')).toBeNull();
   });
 
-  it('falls back to downAngle as the target when targetDepthDeg is omitted', () => {
-    const { targetDepthDeg, ...withoutTarget } = squat;
-    void targetDepthDeg;
-    // curl's target (55) — reached angle 60 is > 45 → cue
-    const curl = EXERCISE_CONFIG.bicep_curl;
-    expect(checkDepth(60, { ...curl, ...withoutTarget }, 'target')).not.toBeNull();
+  it('checks overhead lockout for shoulder press', () => {
+    const press = EXERCISE_CONFIG.shoulder_press; // targetUpDeg 155
+    expect(checkDepth(142, press, 'closing')?.id).toBe('depth_shoulder_press');
+    expect(checkDepth(160, press, 'closing')).toBeNull();
   });
+
+  it.each(['squat', 'push_up', 'bicep_curl', 'lunge'] as PoseModelKey[])(
+    'grades lenient shallow rep as depth fault for %s',
+    (key) => {
+      const cfg = EXERCISE_CONFIG[key];
+      const strict = cfg.targetDepthDeg ?? cfg.downAngle;
+      const shallowCue = gradeRepRange(strict + 8, cfg.upAngle + 5, cfg);
+      expect(shallowCue).not.toBeNull();
+      expect(shallowCue!.id).toBe(`depth_${key}`);
+      expect(gradeRepRange(strict - 5, cfg.upAngle + 5, cfg)).toBeNull();
+    },
+  );
 });
 
-// ---------------------------------------------------------------------------
-// checkPosture
-// ---------------------------------------------------------------------------
-
-describe('checkPosture', () => {
+describe('checkPostureWithStatus & checkPosture', () => {
   it('squat: flags torso lean when the torso tilts far more than the femur', () => {
     const landmarks = frame({
-      [LM.LEFT_SHOULDER]: mk(0.3, 0.3), // torso tilted ~39°
+      [LM.LEFT_SHOULDER]: mk(0.3, 0.3),
       [LM.LEFT_HIP]: mk(0.5, 0.55),
-      [LM.LEFT_KNEE]: mk(0.5, 0.8), // femur vertical
+      [LM.LEFT_KNEE]: mk(0.5, 0.8),
     });
     const cue = checkPosture(landmarks, EXERCISE_CONFIG.squat, 'left', ASPECT);
     expect(cue).not.toBeNull();
@@ -82,17 +84,19 @@ describe('checkPosture', () => {
 
   it('squat: no cue when the torso tracks the femur angle', () => {
     const landmarks = frame({
-      [LM.LEFT_SHOULDER]: mk(0.5, 0.3), // torso vertical
+      [LM.LEFT_SHOULDER]: mk(0.5, 0.3),
       [LM.LEFT_HIP]: mk(0.5, 0.55),
-      [LM.LEFT_KNEE]: mk(0.65, 0.8), // femur ~31°
+      [LM.LEFT_KNEE]: mk(0.65, 0.8),
     });
-    expect(checkPosture(landmarks, EXERCISE_CONFIG.squat, 'left', ASPECT)).toBeNull();
+    const res = checkPostureWithStatus(landmarks, EXERCISE_CONFIG.squat, 'left', ASPECT);
+    expect(res.cue).toBeNull();
+    expect(res.cantCheckReason).toBeNull();
   });
 
   it('push-up: flags hip sag when shoulder–hip–knee leaves the 160–180° band', () => {
     const sagging = frame({
       [LM.LEFT_SHOULDER]: mk(0.3, 0.5),
-      [LM.LEFT_HIP]: mk(0.5, 0.72), // hips dropped
+      [LM.LEFT_HIP]: mk(0.5, 0.72),
       [LM.LEFT_KNEE]: mk(0.7, 0.6),
     });
     const cue = checkPosture(sagging, EXERCISE_CONFIG.push_up, 'left', ASPECT);
@@ -110,10 +114,10 @@ describe('checkPosture', () => {
     expect(checkPosture(plank, EXERCISE_CONFIG.push_up, 'left', ASPECT)).toBeNull();
   });
 
-  it('curl: flags elbow drift beyond 0.07 normalized from the shoulder anchor', () => {
+  it('curl: flags elbow drift when upper arm swings beyond 20° from vertical', () => {
     const drifting = frame({
       [LM.LEFT_SHOULDER]: mk(0.4, 0.3),
-      [LM.LEFT_ELBOW]: mk(0.55, 0.5), // 0.15 drift
+      [LM.LEFT_ELBOW]: mk(0.55, 0.5),
     });
     const cue = checkPosture(drifting, EXERCISE_CONFIG.bicep_curl, 'left', ASPECT);
     expect(cue).not.toBeNull();
@@ -124,7 +128,7 @@ describe('checkPosture', () => {
   it('curl: no cue when the elbow stays anchored', () => {
     const anchored = frame({
       [LM.LEFT_SHOULDER]: mk(0.4, 0.3),
-      [LM.LEFT_ELBOW]: mk(0.42, 0.5), // 0.02 drift
+      [LM.LEFT_ELBOW]: mk(0.42, 0.5),
     });
     expect(checkPosture(anchored, EXERCISE_CONFIG.bicep_curl, 'left', ASPECT)).toBeNull();
   });
@@ -142,7 +146,7 @@ describe('checkPosture', () => {
   it('shoulder press: flags back lean beyond 12° from vertical', () => {
     const leaning = frame({
       [LM.LEFT_SHOULDER]: mk(0.6, 0.3),
-      [LM.LEFT_HIP]: mk(0.5, 0.6), // ~18° lean
+      [LM.LEFT_HIP]: mk(0.5, 0.6),
     });
     const cue = checkPosture(leaning, EXERCISE_CONFIG.shoulder_press, 'left', ASPECT);
     expect(cue).not.toBeNull();
@@ -161,7 +165,7 @@ describe('checkPosture', () => {
   it('lunge: flags forward lean beyond 15° from vertical', () => {
     const leaning = frame({
       [LM.LEFT_SHOULDER]: mk(0.6, 0.3),
-      [LM.LEFT_HIP]: mk(0.5, 0.6), // ~18° lean
+      [LM.LEFT_HIP]: mk(0.5, 0.6),
     });
     const cue = checkPosture(leaning, EXERCISE_CONFIG.lunge, 'left', ASPECT);
     expect(cue).not.toBeNull();
@@ -169,15 +173,13 @@ describe('checkPosture', () => {
     expect(cue!.text).toBe('Stay upright — don\u2019t lean forward');
   });
 
-  it('returns null when required landmarks are missing', () => {
-    const empty = frame({});
-    expect(checkPosture(empty, EXERCISE_CONFIG.squat, 'left', ASPECT)).toBeNull();
+  it('reports cantCheckReason when required posture landmarks have low visibility (never silently GOOD)', () => {
+    const lowVis = frame({}, 0.1);
+    const res = checkPostureWithStatus(lowVis, EXERCISE_CONFIG.squat, 'left', ASPECT);
+    expect(res.cue).toBeNull();
+    expect(res.cantCheckReason).toContain('not visible');
   });
 });
-
-// ---------------------------------------------------------------------------
-// prioritizeCues
-// ---------------------------------------------------------------------------
 
 describe('prioritizeCues', () => {
   const a: TechniqueCue = { id: 'a', text: 'A', priority: 3 };

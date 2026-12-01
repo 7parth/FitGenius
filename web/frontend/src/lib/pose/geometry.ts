@@ -1,25 +1,10 @@
 /**
  * Aspect-corrected geometric primitives for pose analysis.
- *
- * Contains: `jointAngle(a, b, c, aspect)` computing the interior angle at
- * landmark `b` in degrees after scaling x-deltas by the video aspect ratio,
- * `ema(value, state, alpha)` exponential smoothing,
- * `verticalDeviation(top, bottom, aspect)` for posture (verticality) checks,
- * and `meanVisibility(landmarks, indices)` visibility gating helper.
- *
- * Satisfies Requirement 4.2.
  */
 import type { Landmark } from './landmarks';
 
 /**
  * Compute the interior joint angle at landmark `b`, in degrees (0–180).
- *
- * Aspect-correction rationale: MediaPipe reports landmarks in normalized
- * coordinates, where x spans the full video width and y the full height.
- * On non-square video (e.g. 16:9), a unit of x therefore represents a
- * different physical distance than a unit of y, which distorts angles
- * unless each x coordinate is first multiplied by the video aspect ratio
- * (videoWidth / videoHeight) to map both axes onto a common scale.
  */
 export function jointAngle(
   a: Landmark,
@@ -32,12 +17,9 @@ export function jointAngle(
   const cx = (c.x - b.x) * aspect;
   const cy = c.y - b.y;
 
-  // Angle of each arm measured from the positive x-axis.
   const angleA = Math.atan2(ay, ax);
   const angleC = Math.atan2(cy, cx);
 
-  // Interior angle at b is the absolute difference between the two arm
-  // directions; wrap into [0, 180].
   let diff = Math.abs(angleA - angleC);
   if (diff > Math.PI) {
     diff = 2 * Math.PI - diff;
@@ -48,8 +30,7 @@ export function jointAngle(
 }
 
 /**
- * Exponential moving average. On the first frame (`state === null`), the
- * value is returned unsmoothed to seed the state.
+ * Standard exponential moving average.
  */
 export function ema(
   value: number,
@@ -59,6 +40,27 @@ export function ema(
   if (state === null) {
     return value;
   }
+  return alpha * value + (1 - alpha) * state;
+}
+
+/**
+ * Velocity-responsive EMA: damps small jitter at rest (`minAlpha`) while
+ * raising `alpha` up to `maxAlpha` during rapid angular transitions so the
+ * peak/bottom of fast reps is not flattened.
+ */
+export function adaptiveEma(
+  value: number,
+  state: number | null,
+  minAlpha: number = 0.45,
+  maxAlpha: number = 0.88,
+  fastDeltaDeg: number = 12,
+): number {
+  if (state === null) {
+    return value;
+  }
+  const delta = Math.abs(value - state);
+  const t = Math.min(1, Math.max(0, (delta - 2) / Math.max(1, fastDeltaDeg - 2)));
+  const alpha = minAlpha + t * (maxAlpha - minAlpha);
   return alpha * value + (1 - alpha) * state;
 }
 
@@ -74,15 +76,13 @@ export function verticalDeviation(
   const dx = (bottom.x - top.x) * aspect;
   const dy = bottom.y - top.y;
 
-  // Angle from the vertical (y) axis: atan2 of horizontal over vertical extent.
   const rad = Math.atan2(Math.abs(dx), Math.abs(dy));
   const deg = (rad * 180) / Math.PI;
   return Math.min(90, Math.max(0, deg));
 }
 
 /**
- * Mean `visibility` of the given landmark indices. Missing landmarks or a
- * missing/undefined `visibility` field count as 0.
+ * Mean `visibility` of the given landmark indices.
  */
 export function meanVisibility(
   landmarks: Landmark[],
