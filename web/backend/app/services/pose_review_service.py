@@ -32,6 +32,7 @@ You are a fitness form coach. Use ONLY the structured data provided.
 Never invent observations or measurements not present in the input.
 Never provide medical diagnoses.
 Return valid JSON with exactly these keys: summary, what_went_well, top_fix, next_set_goal, confidence.
+All values must be plain strings — do NOT use arrays or lists for any field.
 Values for confidence must be one of: "high", "medium", "low".
 If total_reps < 3 or all reps are CANT_CHECK, set confidence to "low" and
 acknowledge data insufficiency in summary.
@@ -114,6 +115,20 @@ def _build_vision_messages(body: SetReviewRequest) -> list[dict]:
 
 _PAIN_SAFETY_SENTENCE = "If you're experiencing pain, stop immediately and consult a healthcare professional."
 _DEFAULT_TOP_FIX = "Focus on consistent depth and controlled movement."
+
+
+def _coerce_response_data(data: dict) -> dict:
+    """Coerce any list values in the five string fields to a single string.
+
+    Some model responses return bullet-point lists for fields like
+    ``what_went_well``.  We join them into a paragraph so Pydantic
+    validation does not reject an otherwise correct response.
+    """
+    for key in ("summary", "what_went_well", "top_fix", "next_set_goal"):
+        val = data.get(key)
+        if isinstance(val, list):
+            data[key] = " ".join(str(item).strip(" -•") for item in val if item)
+    return data
 
 
 def _offline_review(body: SetReviewRequest) -> SetReviewResponse:
@@ -207,7 +222,7 @@ async def get_set_review(body: SetReviewRequest, user: User) -> SetReviewRespons
             )
             raw = completion.choices[0].message.content
             try:
-                data = json.loads(raw)
+                data = _coerce_response_data(json.loads(raw))
                 return SetReviewResponse(**data, engine="groq-vision")
             except (json.JSONDecodeError, pydantic.ValidationError):
                 _logger.warning("Groq vision: bad JSON/schema — raw=%s", raw)
@@ -230,7 +245,7 @@ async def get_set_review(body: SetReviewRequest, user: User) -> SetReviewRespons
             )
             raw = completion.choices[0].message.content
             try:
-                data = json.loads(raw)
+                data = _coerce_response_data(json.loads(raw))
                 return SetReviewResponse(**data, engine="groq-text")
             except (json.JSONDecodeError, pydantic.ValidationError):
                 _logger.warning("Groq text: bad JSON/schema — raw=%s", raw)
@@ -253,7 +268,7 @@ async def get_set_review(body: SetReviewRequest, user: User) -> SetReviewRespons
             )
             raw = completion.choices[0].message.content
             try:
-                data = json.loads(raw)
+                data = _coerce_response_data(json.loads(raw))
                 return SetReviewResponse(**data, engine="openai")
             except (json.JSONDecodeError, pydantic.ValidationError):
                 _logger.warning("OpenAI: bad JSON/schema — raw=%s", raw)
