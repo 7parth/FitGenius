@@ -113,7 +113,7 @@ export const EXERCISE_CONFIG: Record<PoseModelKey, ExerciseConfig> = {
       maxTopDeg: 170,
     },
     posture: ['squat_torso_lean'],
-    cameraAngle: 'Side or 45° angle — head to ankles visible',
+    cameraAngle: 'Front or 45° — full body visible',
     sideMode: 'best',
   },
 
@@ -135,7 +135,7 @@ export const EXERCISE_CONFIG: Record<PoseModelKey, ExerciseConfig> = {
       maxTopDeg: 172,
     },
     posture: ['pushup_hip'],
-    cameraAngle: 'Side view — head, hips, knees, and wrists visible',
+    cameraAngle: 'Side view — shoulder to wrist aligned',
     sideMode: 'best',
   },
 
@@ -157,7 +157,7 @@ export const EXERCISE_CONFIG: Record<PoseModelKey, ExerciseConfig> = {
       maxTopDeg: 170,
     },
     posture: ['curl_elbow_drift'],
-    cameraAngle: 'Front or 45° angle — shoulders, elbows, and wrists visible',
+    cameraAngle: 'Side or 45° — elbow anchor visible',
     sideMode: 'alternating',
   },
 
@@ -180,7 +180,7 @@ export const EXERCISE_CONFIG: Record<PoseModelKey, ExerciseConfig> = {
       maxTopDeg: 172,
     },
     posture: ['press_back_lean'],
-    cameraAngle: 'Front or 45° angle — hips to wrists visible overhead',
+    cameraAngle: 'Side or front — full arm visible',
     sideMode: 'alternating',
   },
 
@@ -202,7 +202,7 @@ export const EXERCISE_CONFIG: Record<PoseModelKey, ExerciseConfig> = {
       maxTopDeg: 170,
     },
     posture: ['lunge_torso_upright'],
-    cameraAngle: 'Side or 45° angle — full body from head to ankles visible',
+    cameraAngle: 'Front — full legs visible',
     sideMode: 'alternating',
   },
 };
