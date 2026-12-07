@@ -282,6 +282,21 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
           </NavLink>
 
           <NavLink
+            to="/settings/integrations"
+            onClick={handleLinkClick}
+            className={({ isActive }) =>
+              `flex items-center gap-3 px-4 py-1.5 rounded-full text-[13px] transition-all ${
+                isActive
+                  ? 'bg-[#93D5FF]/15 text-[#93D5FF] font-semibold'
+                  : 'text-[#9BA5B8] hover:bg-white/[0.04] hover:text-white'
+              }`
+            }
+          >
+            <span className="material-symbols-outlined text-[17px]" aria-hidden="true">cable</span>
+            <span>Integrations</span>
+          </NavLink>
+
+          <NavLink
             to="/settings/profile"
             onClick={handleLinkClick}
             className={({ isActive }) =>

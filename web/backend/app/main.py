@@ -14,6 +14,7 @@ from app.api import (
     coach,
     exercises,
     gamification,
+    integrations,
     notifications,
     nutrition,
     pose,
@@ -120,6 +121,7 @@ app.include_router(wearables.router, prefix="/api/wearables", tags=["Wearables"]
 app.include_router(notifications.router, prefix="/api/notifications", tags=["Notifications"])
 app.include_router(nutrition.router, prefix="/api/nutrition", tags=["Nutrition"])
 app.include_router(admin.router, prefix="/api/admin", tags=["Admin"])
+app.include_router(integrations.router, prefix="/api/integrations", tags=["Integrations"])
 
 
 # ── Health check ──────────────────────────────────────────────────────────────

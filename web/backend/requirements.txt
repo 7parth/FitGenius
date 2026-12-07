@@ -16,6 +16,7 @@ psycopg2-binary==2.9.9
 # Auth & security
 bcrypt==5.0.0
 python-jose[cryptography]==3.3.0
+cryptography>=42.0.0
 
 # Rate limiting
 slowapi==0.1.9

@@ -17,6 +17,9 @@ os.environ.setdefault("ENVIRONMENT", "test")
 os.environ.setdefault("DEBUG", "true")
 os.environ.setdefault("OPENAI_API_KEY", "")
 os.environ.setdefault("GROQ_API_KEY", "")
+os.environ.setdefault("HEVY_CLIENT_ID", "test-client-id")
+os.environ.setdefault("HEVY_CLIENT_SECRET", "test-client-secret")
+os.environ.setdefault("HEVY_REDIRECT_URI", "http://localhost:8000/api/integrations/hevy/callback")
 
 import pytest
 from fastapi.testclient import TestClient

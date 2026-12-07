@@ -14,8 +14,16 @@ from .gamification import (  # noqa: F401
     UserAchievement,
     UserGamification,
 )
+from .hevy import HevyConnection  # noqa: F401
 from .notification import Notification, NotificationType  # noqa: F401
-from .nutrition import DietaryPreference, MealType, NutritionLog, UserNutritionGoal  # noqa: F401
+from .nutrition import (  # noqa: F401
+    DietaryPreference,
+    MealType,
+    NutritionGoalType,
+    NutritionLog,
+    UserNutritionGoal,
+    WaterLog,
+)
 from .profile import (  # noqa: F401
     AccessibilityProfile,
     FitnessGoal,

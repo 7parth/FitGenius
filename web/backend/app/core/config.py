@@ -40,6 +40,16 @@ class Settings(BaseSettings):
     OPENAI_API_KEY: str = ""
     OPENAI_MODEL: str = "gpt-4o-mini"
 
+    # Hevy OAuth — server-side ONLY, never expose to frontend
+    HEVY_CLIENT_ID: str = ""
+    HEVY_CLIENT_SECRET: str = ""
+    HEVY_REDIRECT_URI: str = "http://localhost:8000/api/integrations/hevy/callback"
+    HEVY_ENCRYPTION_KEY: str = ""  # URL-safe base64 Fernet key (generate: Fernet.generate_key().decode())
+    HEVY_STATE_TTL_SECONDS: int = 300
+    HEVY_API_BASE: str = "https://api.hevyapp.com"
+    HEVY_AUTHORIZE_URL: str = "https://hevy.com/oauth/authorize"
+    HEVY_TOKEN_URL: str = "https://hevy.com/api/token"
+
     # Rate limiting
     RATE_LIMIT_REGISTER: str = "5/minute"
     RATE_LIMIT_LOGIN: str = "10/minute"
