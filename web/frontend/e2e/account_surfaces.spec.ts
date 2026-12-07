@@ -213,6 +213,12 @@ test('coach studio sends a message, renders the reply, and lists the conversatio
   await mockEmptyBackend(page)
 
   let conversations: Record<string, unknown>[] = []
+  const sent: { content: string; conversation_id: string | null }[] = []
+  await page.route('**/api/progress/records', route => route.fulfill({ json: [] }))
+  await page.route('**/api/nutrition/logs/recent', route => route.fulfill({ json: [] }))
+  await page.route('**/api/nutrition/today**', route => route.fulfill({
+    json: { total_calories: 900, total_water_ml: 700, goal: { target_calories: 1800, target_water_ml: 2000 } },
+  }))
 
   await page.route('**/api/profile/me', (route) =>
     route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(profile) }),
@@ -252,6 +258,7 @@ test('coach studio sends a message, renders the reply, and lists the conversatio
     }),
   )
   await page.route('**/api/coach/message', (route) => {
+    sent.push(route.request().postDataJSON())
     conversations = [
       {
         id: 'conv-1',
@@ -266,7 +273,7 @@ test('coach studio sends a message, renders the reply, and lists the conversatio
       contentType: 'application/json',
       body: JSON.stringify({
         conversation_id: 'conv-1',
-        reply: '**Knee-friendly option**\n- 3 sets x 10 reps box squats with a controlled descent',
+        reply: '### Workout Overview\n- **Duration:** 30 min\n- **Frequency:** Twice weekly\n\n**Knee-friendly option**\n- 3 sets x 10 reps box squats with a controlled descent',
         conversation_title: 'Knee-friendly squat',
         engine: 'groq',
         model: 'openai/gpt-oss-120b',
@@ -285,20 +292,38 @@ test('coach studio sends a message, renders the reply, and lists the conversatio
   )
 
   await page.goto('/coach')
-  await expect(page.getByRole('heading', { name: 'Coach FitGenius' })).toBeVisible()
-  await expect(page.getByText('healthy', { exact: true })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Your AI Coach' })).toBeVisible()
+  await expect(page.getByLabel('50% of today’s calorie target logged')).toBeVisible()
+  await page.getByRole('button', { name: 'Session telemetry log' }).click()
+  await expect(page.getByRole('dialog').getByText(/groq · openai.*healthy/i)).toBeVisible()
+  await page.getByRole('button', { name: 'Close modal' }).click()
 
-  await page.getByLabel('Message Coach FitGenius').fill('Help me squat with knee pain')
-  await page.getByRole('button', { name: 'Send message' }).click()
-
+  const draft = page.getByRole('textbox', { name: 'Message Coach FitGenius' })
+  await draft.fill('Help me squat')
+  await draft.press('Shift+Enter')
+  await draft.pressSequentially('with knee discomfort')
+  await expect(draft).toHaveValue('Help me squat\nwith knee discomfort')
+  await draft.press('Enter')
   await expect(page.getByText('Knee-friendly option')).toBeVisible()
-  await expect(page.getByText('Routine from this coaching reply')).toBeVisible()
-  await expect(page.getByText('3 sets x 10 reps box squats with a controlled descent')).toHaveCount(2)
+  await expect(page.locator('.coach-metrics dd')).toHaveText(['30 min', 'Twice weekly'])
+  await expect(page.getByText('3 sets x 10 reps box squats with a controlled descent')).toHaveCount(1)
+  await expect(page.getByRole('link', { name: 'Open workout planner' })).toHaveAttribute('href', '/workout/recommend')
+  expect(sent[0]).toEqual({ content: 'Help me squat\nwith knee discomfort', conversation_id: null })
 
   await page.getByRole('button', { name: 'Conversation history' }).click()
   const dialog = page.getByRole('dialog', { name: 'Conversation history' })
-  await expect(dialog.getByText('Knee-friendly squat')).toBeVisible()
   await expect(dialog.getByText('2 messages')).toBeVisible()
+  await dialog.getByRole('button', { name: /Knee-friendly squat.*2 messages/ }).click()
+  await expect(page.getByText('Start with a box squat.')).toBeVisible()
+  await draft.fill('How many sets?')
+  await draft.press('Enter')
+  await expect(page.getByText('Knee-friendly option')).toBeVisible()
+  expect(sent[1].conversation_id).toBe('conv-1')
+  await page.getByRole('button', { name: 'New chat', exact: true }).click()
+  await expect(page.getByLabel('Coach reply', { exact: true })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Build a warm-up' }).click()
+  await expect(page.getByText('Knee-friendly option')).toBeVisible()
+  expect(sent[2].conversation_id).toBeNull()
 })
 
 test('profile page saves basic info, exports data, and guards account deletion', async ({ page }) => {

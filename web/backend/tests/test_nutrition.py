@@ -62,3 +62,16 @@ def test_update_goals_and_ai_recommend(client, auth_headers):
     rec_data = res_rec.json()
     assert len(rec_data["recommendations"]) > 0
     assert "rationale" in rec_data
+
+
+def test_recent_meals_include_previous_days_newest_entry_first(client, auth_headers):
+    for name, day in [("Breakfast oats", "2026-11-10"), ("Dinner bowl", "2026-11-11")]:
+        response = client.post(
+            "/api/nutrition/log",
+            headers=auth_headers,
+            json={"name": name, "calories": 400, "log_date": day},
+        )
+        assert response.status_code == 201
+    response = client.get("/api/nutrition/logs/recent?limit=1", headers=auth_headers)
+    assert response.status_code == 200
+    assert [row["name"] for row in response.json()] == ["Dinner bowl"]

@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { Suspense, lazy } from 'react'
+import { Suspense, lazy, useMemo } from 'react'
 import { useAuthStore } from '@/store/authStore'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { AppLayout } from '@/components/layout/AppLayout'
@@ -33,7 +33,7 @@ const ExercisesAdminPage = lazy(() => import('@/pages/admin/ExercisesAdminPage')
 const ChallengesAdminPage = lazy(() => import('@/pages/admin/ChallengesAdminPage'))
 const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'))
 
-const queryClient = new QueryClient({
+const createQueryClient = () => new QueryClient({
   defaultOptions: {
     queries: {
       retry: 1,
@@ -66,6 +66,9 @@ const PageLoader = () => (
 )
 
 export default function App() {
+  // The coach and app shell share personal data queries within one signed-in account.
+  const accountId = useAuthStore(state => state.user?.id)
+  const queryClient = useMemo(createQueryClient, [accountId])
   return (
     <QueryClientProvider client={queryClient}>
       <BrowserRouter>

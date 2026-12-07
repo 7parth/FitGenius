@@ -68,6 +68,8 @@ class TestNutritionOwnership:
         attacker_summary = client.get("/api/nutrition/today", headers=attacker_headers).json()
         assert attacker_summary["total_calories"] == 0
         assert attacker_summary["logs"] == []
+        assert client.get("/api/nutrition/logs/recent", headers=attacker_headers).json() == []
+        assert client.get("/api/nutrition/logs/recent", headers=owner_headers).json()[0]["id"] == meal_id
 
         assert client.delete(f"/api/nutrition/log/{meal_id}", headers=owner_headers).status_code == 204
 

@@ -74,6 +74,21 @@ def get_today_nutrition(
     )
 
 
+@router.get("/logs/recent", response_model=list[NutritionLogResponse])
+def get_recent_meals(
+    limit: int = Query(3, ge=1, le=50),
+    current_user: User = Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+):
+    """Recently logged meals across calendar days, newest entry first."""
+    return db.scalars(
+        select(NutritionLog)
+        .where(NutritionLog.user_id == current_user.id)
+        .order_by(NutritionLog.created_at.desc(), NutritionLog.id.desc())
+        .limit(limit)
+    ).all()
+
+
 @router.post("/log", response_model=NutritionLogResponse, status_code=status.HTTP_201_CREATED)
 def log_meal(
     body: NutritionLogCreate,

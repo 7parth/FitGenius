@@ -23,7 +23,7 @@ export function AppLayout() {
 
   const fatigueQuery = useQuery({
     queryKey: ['wearable-fatigue', 'header'],
-    queryFn: () => api.get('/wearables/fatigue').then((r) => r.data).catch(() => null),
+    queryFn: () => api.get('/wearables/fatigue').then((r) => r.data),
     staleTime: 60_000,
   })
 
