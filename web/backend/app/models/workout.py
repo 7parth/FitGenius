@@ -89,6 +89,7 @@ class WorkoutSession(Base, UUIDMixin, TimestampMixin):
     # Snapshot of user fatigue at session start
     fatigue_level: Mapped[str | None] = mapped_column(String(20), nullable=True)
     points_earned: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
+    hevy_workout_id: Mapped[str | None] = mapped_column(String(255), unique=True, nullable=True, index=True)
 
     user: Mapped["User"] = relationship("User", back_populates="workout_sessions")
     template: Mapped["WorkoutTemplate | None"] = relationship("WorkoutTemplate", back_populates="sessions")

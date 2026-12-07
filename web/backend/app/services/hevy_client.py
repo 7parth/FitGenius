@@ -8,6 +8,7 @@ All calls use Bearer token authentication.
 from __future__ import annotations
 
 import logging
+from collections.abc import AsyncGenerator
 from typing import Any
 
 import httpx
@@ -81,3 +82,19 @@ class HevyClient:
     async def get_profile(self) -> dict[str, Any]:
         """GET /v1/user/profile — returns the authenticated user's profile."""
         return await self._get("/v1/user/profile")
+
+    async def get_workouts_page(self, page: int = 1, page_size: int = 10) -> dict[str, Any]:
+        """GET /v1/workouts — returns {page, page_count, workouts: [...]}."""
+        return await self._get("/v1/workouts", params={"page": page, "pageSize": page_size})
+
+    async def iter_all_workouts(self, page_size: int = 10) -> AsyncGenerator[dict[str, Any], None]:
+        """Async generator yielding every workout dict, paginating automatically."""
+        page = 1
+        while True:
+            data = await self.get_workouts_page(page=page, page_size=page_size)
+            workouts = data.get("workouts", [])
+            for w in workouts:
+                yield w
+            if not workouts or page >= data.get("page_count", 1):
+                break
+            page += 1

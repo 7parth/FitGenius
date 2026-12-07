@@ -98,6 +98,17 @@ export default function IntegrationsPage() {
     },
   })
 
+  // ── Sync mutation ────────────────────────────────────────────────────────
+  const syncMutation = useMutation({
+    mutationFn: () => api.post('/integrations/hevy/sync').then((r) => r.data as { imported: number; skipped: number; errors: number; message: string }),
+    onSuccess: (data) => {
+      toast.success(data.message)
+      qc.invalidateQueries({ queryKey: ['hevy-status'] })
+      qc.invalidateQueries({ queryKey: ['workout-history'] })
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  })
+
   // ── Connect handler ───────────────────────────────────────────────────────
   const handleConnect = async () => {
     setConnecting(true)
@@ -193,6 +204,31 @@ export default function IntegrationsPage() {
             {disconnectError && (
               <p role="alert" className="text-xs text-red-400">
                 {disconnectError}
+              </p>
+            )}
+
+            {/* Sync button */}
+            <button
+              type="button"
+              onClick={() => syncMutation.mutate()}
+              disabled={syncMutation.isPending}
+              className="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-primary-container text-on-primary-container font-semibold hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              {syncMutation.isPending ? (
+                <>
+                  <LoadingSpinner size="sm" />
+                  Syncing…
+                </>
+              ) : (
+                <>
+                  <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                  Sync workouts
+                </>
+              )}
+            </button>
+            {syncMutation.data && (
+              <p className="text-xs text-on-surface-variant">
+                Last sync: {syncMutation.data.message}
               </p>
             )}
 

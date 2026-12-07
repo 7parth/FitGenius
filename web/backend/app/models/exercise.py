@@ -82,6 +82,7 @@ class Exercise(Base, UUIDMixin, TimestampMixin):
     # Pose analysis support (squat, push_up, bicep_curl, shoulder_press, lunge)
     supports_pose_analysis: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     pose_model_key: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    hevy_exercise_template_id: Mapped[str | None] = mapped_column(String(255), nullable=True, index=True)
 
     # Admin
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)

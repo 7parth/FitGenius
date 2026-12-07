@@ -222,3 +222,35 @@ async def hevy_disconnect(
     db.delete(conn)
     db.commit()
     return {"disconnected": True}
+
+
+from app.services.hevy_sync_service import sync_hevy_workouts  # noqa: E402
+
+
+class HevySyncResponse(BaseModel):
+    imported: int
+    skipped: int
+    errors: int
+    message: str
+
+
+@router.post("/hevy/sync", response_model=HevySyncResponse)
+async def hevy_sync(
+    current_user=Depends(get_current_active_user),
+    db: Session = Depends(get_db),
+    http_client: httpx.AsyncClient = Depends(get_http_client),
+):
+    """Import all Hevy workouts into FitGenius. Idempotent — already-imported workouts are skipped."""
+    conn = db.query(HevyConnection).filter(HevyConnection.user_id == current_user.id).first()
+    if not conn:
+        raise HTTPException(status_code=404, detail="Hevy account not connected")
+
+    result = await sync_hevy_workouts(
+        user_id=current_user.id,
+        db=db,
+        http_client=http_client,
+    )
+    msg = f"Sync complete: {result['imported']} imported, {result['skipped']} already synced"
+    if result["errors"]:
+        msg += f", {result['errors']} errors"
+    return HevySyncResponse(**result, message=msg)
