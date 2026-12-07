@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { api, getErrorMessage } from '@/lib/api'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
@@ -8,43 +8,78 @@ import { toast } from '@/components/ui/Toast'
 type TrainingGoal = 'weight_loss' | 'muscle_gain' | 'endurance' | 'flexibility'
 type FitnessLevel = 'beginner' | 'intermediate' | 'advanced'
 
+interface RecommendedExercise {
+  exercise_id: string
+  name: string
+  category: string
+  difficulty: string
+  sets: number
+  reps: number | null
+  duration_seconds: number | null
+  rest_seconds: number
+  supports_pose_analysis: boolean
+}
+
 const GOALS: { value: TrainingGoal; label: string; fit: string }[] = [
   { value: 'muscle_gain', label: 'Muscle Gain', fit: 'Strength' },
-  { value: 'weight_loss', label: 'Weight Loss', fit: 'Cardio / HIIT' },
+  { value: 'weight_loss', label: 'Weight Loss', fit: 'HIIT' },
   { value: 'endurance', label: 'Endurance', fit: 'Cardio' },
   { value: 'flexibility', label: 'Flexibility', fit: 'Mobility' },
 ]
 
-const MUSCLE_TARGETS: Record<string, string> = {
-  'Pectorals (Chest)': 'chest',
-  'Triceps Brachii': 'triceps',
-  'Anterior Deltoids': 'shoulders',
-  'Rectus Abdominis': 'core',
-  'Latissimus Dorsi': 'lats',
-}
+const MUSCLE_TARGETS: { label: string; key: string }[] = [
+  { label: 'Chest', key: 'chest' },
+  { label: 'Back / Lats', key: 'lats' },
+  { label: 'Shoulders', key: 'shoulders' },
+  { label: 'Quadriceps', key: 'quadriceps' },
+  { label: 'Hamstrings', key: 'hamstrings' },
+  { label: 'Triceps', key: 'triceps' },
+  { label: 'Biceps', key: 'biceps' },
+  { label: 'Core', key: 'core' },
+]
+
+const STAGES: { key: string; label: string }[] = [
+  { key: 'rule_based', label: 'Rule-Based' },
+  { key: 'content_based', label: 'Content-Based' },
+  { key: 'ml_hybrid', label: 'ML Hybrid' },
+]
 
 export default function RecommendationPage() {
   const navigate = useNavigate()
   const [goal, setGoal] = useState<TrainingGoal>('muscle_gain')
   const [duration, setDuration] = useState(45)
   const [fitnessLevel, setFitnessLevel] = useState<FitnessLevel>('intermediate')
-  const [equipment, setEquipment] = useState({ barbell: true, dumbbells: true, cables: true, bodyweight: false })
-  const [selectedMuscles, setSelectedMuscles] = useState(['Pectorals (Chest)', 'Triceps Brachii', 'Anterior Deltoids', 'Rectus Abdominis'])
+  const [equipment, setEquipment] = useState({
+    barbell: true,
+    dumbbells: true,
+    cables: true,
+    bodyweight: true,
+  })
+  const [selectedMuscles, setSelectedMuscles] = useState<string[]>([
+    'chest',
+    'shoulders',
+    'triceps',
+    'core',
+  ])
+  const [poseOnlyFilter, setPoseOnlyFilter] = useState(false)
   const [feedbackGiven, setFeedbackGiven] = useState<'liked' | 'disliked' | null>(null)
+
   const availableEquipment = Object.entries(equipment)
     .filter(([, available]) => available)
     .map(([name]) => name)
-  const targetMuscles = selectedMuscles.map(muscle => MUSCLE_TARGETS[muscle]).filter(Boolean)
 
   const { data: recommendation, isLoading, isError, error, refetch, isFetching } = useQuery({
-    queryKey: ['recommendation', goal, duration, fitnessLevel, availableEquipment, targetMuscles],
-    queryFn: () => api.post('/recommendations/generate', {
-      primary_goal: goal,
-      fitness_level: fitnessLevel,
-      available_equipment: availableEquipment,
-      target_duration_minutes: duration,
-      target_muscles: targetMuscles,
-    }).then(r => r.data),
+    queryKey: ['recommendation', goal, duration, fitnessLevel, availableEquipment, selectedMuscles],
+    queryFn: () =>
+      api
+        .post('/recommendations/generate', {
+          primary_goal: goal,
+          fitness_level: fitnessLevel,
+          available_equipment: availableEquipment,
+          target_duration_minutes: duration,
+          target_muscles: selectedMuscles,
+        })
+        .then((r) => r.data),
     staleTime: 0,
   })
 
@@ -58,445 +93,421 @@ export default function RecommendationPage() {
     onSuccess: (_, vars) => {
       setFeedbackGiven(vars.is_accepted ? 'liked' : 'disliked')
     },
-    onError: error => toast.error(getErrorMessage(error)),
+    onError: (err) => toast.error(getErrorMessage(err)),
   })
 
+  const allExercises: RecommendedExercise[] = recommendation?.payload?.exercises ?? []
+  const exercises = poseOnlyFilter
+    ? allExercises.filter((ex) => ex.supports_pose_analysis)
+    : allExercises
+
   const startMutation = useMutation({
-    mutationFn: () => api.post('/workouts/sessions/start', {
-      name: `${GOALS.find(item => item.value === goal)?.label ?? 'Personalized'} Workout`,
-      exercises: exercises.map((exercise: any) => ({
-        exercise_id: exercise.exercise_id,
-        sets: exercise.sets,
-        reps: exercise.reps ?? undefined,
-        duration_seconds: exercise.duration_seconds ?? undefined,
-        rest_seconds: exercise.rest_seconds,
-      })),
-    }).then(r => r.data),
+    mutationFn: () =>
+      api
+        .post('/workouts/sessions/start', {
+          name: `${GOALS.find((item) => item.value === goal)?.label ?? 'Personalized'} Workout`,
+          exercises: exercises.map((exercise) => ({
+            exercise_id: exercise.exercise_id,
+            sets: exercise.sets,
+            reps: exercise.reps ?? undefined,
+            duration_seconds: exercise.duration_seconds ?? undefined,
+            rest_seconds: exercise.rest_seconds,
+          })),
+        })
+        .then((r) => r.data),
     onSuccess: (session) => {
       feedbackMutation.mutate({ is_accepted: true, rating: 'just_right' })
       navigate(`/workout/session/${session.id}`)
     },
-    onError: error => toast.error(getErrorMessage(error)),
+    onError: (err) => toast.error(getErrorMessage(err)),
   })
 
-  const exercises: any[] = recommendation?.payload?.exercises ?? []
+  const toggleMuscle = (key: string) => {
+    setSelectedMuscles((prev) =>
+      prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key],
+    )
+  }
+
+  const activeStage = recommendation?.stage ?? 'rule_based'
+  const fatigueLevel = recommendation?.payload?.adjustments?.fatigue_level as string | undefined
+  const fatigueColor =
+    fatigueLevel === 'RECOVERY'
+      ? 'bg-error-container text-on-error-container'
+      : fatigueLevel === 'REDUCED'
+      ? 'bg-warning-container text-on-warning-container'
+      : 'bg-secondary-container text-on-secondary-container'
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 pb-16 text-on-surface">
-      {/* Left Configurator Panel */}
-      <section className="w-full lg:w-[400px] 2xl:w-[440px] bg-surface-container-low border border-outline-variant/30 rounded-2xl p-5 lg:p-6 shrink-0 flex flex-col gap-6 shadow-xl">
+    <div className="space-y-6 pb-12">
+      {/* Header */}
+      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center justify-between mb-1">
-            <span className="text-[11px] font-mono tracking-widest uppercase text-primary-container font-bold flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-ping"></span>
-              Autonomous Generator
+          <p className="text-label-sm uppercase tracking-wider text-primary font-semibold">
+            Workouts &amp; AI Planner
+          </p>
+          <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface mt-1">
+            Your Workout Plan
+          </h1>
+          <p className="text-body-md text-on-surface-variant mt-1">
+            Configure your training focus, equipment, and duration, or filter for pose-supported exercises.
+          </p>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setPoseOnlyFilter((v) => !v)}
+            aria-pressed={poseOnlyFilter}
+            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-label-lg font-medium transition-all ${
+              poseOnlyFilter
+                ? 'bg-primary-container text-on-primary-container border-primary/40'
+                : 'bg-surface-container-low text-on-surface-variant border-outline-variant/30 hover:text-on-surface'
+            }`}
+          >
+            <span className="material-symbols-outlined text-base" aria-hidden="true">
+              accessibility_new
             </span>
-            <span className="text-[11px] font-mono text-on-surface-variant">Built from your profile</span>
-          </div>
-          <h1 className="text-xl lg:text-2xl font-black text-on-surface tracking-tight">AI Workout Generator</h1>
-          <p className="text-xs text-on-surface-variant mt-1">Choose a goal, session length, equipment, and target muscles for your plan.</p>
-        </div>
+            <span>Pose-supported only</span>
+          </button>
 
-        {/* Goal Selection */}
-        <div className="space-y-2">
-          <label className="text-xs font-mono font-semibold text-on-surface flex items-center justify-between">
-            <span>Primary Training Goal</span>
-            <span className="text-[11px] text-primary-container">Used in this plan</span>
-          </label>
-          <div className="grid grid-cols-2 gap-2">
-            {GOALS.map(g => (
-              <button
-                key={g.value}
-                onClick={() => setGoal(g.value)}
-                className={`flex items-center justify-between px-3 py-2.5 rounded-xl border text-xs font-bold transition ${
-                  goal === g.value
-                    ? 'bg-primary-container/15 border-primary-container text-on-surface shadow-[0_0_12px_rgba(0,240,255,0.2)]'
-                    : 'bg-surface-container hover:bg-surface-container-high border-outline-variant/30 text-on-surface-variant'
-                }`}
-                type="button"
-              >
-                <span className="flex items-center gap-1.5">
-                  <span className={`w-2 h-2 rounded-full ${goal === g.value ? 'bg-primary-container' : 'bg-surface-container-highest'}`}></span>
-                  {g.label}
-                </span>
-                <span className="text-[10px] font-mono text-primary-container">{g.fit}</span>
-              </button>
-            ))}
-          </div>
+          <Link
+            to="/exercises"
+            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/30 text-on-surface text-label-lg font-medium"
+          >
+            <span className="material-symbols-outlined text-base" aria-hidden="true">menu_book</span>
+            <span>Browse All Exercises</span>
+          </Link>
         </div>
+      </header>
 
-        {/* Fitness Level & Strain Tolerance */}
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <label className="text-xs font-mono font-semibold text-on-surface">Fitness Level</label>
-            <div className="relative">
+      <div className="flex flex-col lg:flex-row gap-6 items-start">
+        {/* Left Preferences & Filter Card */}
+        <section
+          aria-label="Workout preferences"
+          className="w-full lg:w-[370px] shrink-0 rounded-2xl bg-surface-container-low border border-outline-variant/30 p-6 space-y-5 shadow-lg"
+        >
+          <div>
+            <h2 className="font-headline text-title-lg text-on-surface">Generate Personalized Plan</h2>
+            <p className="text-body-sm text-on-surface-variant mt-0.5">
+              Adjusted automatically from your recovery telemetry and accessibility settings.
+            </p>
+          </div>
+
+          {/* Primary Goal */}
+          <div className="space-y-2">
+            <span className="text-label-sm uppercase tracking-wider text-on-surface-variant font-medium block">
+              Primary Goal
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              {GOALS.map((g) => (
+                <button
+                  key={g.value}
+                  type="button"
+                  onClick={() => setGoal(g.value)}
+                  className={`flex flex-col items-start px-3 py-2.5 rounded-xl border text-left transition-all ${
+                    goal === g.value
+                      ? 'bg-primary-container text-on-primary-container border-primary/50'
+                      : 'bg-surface-container border-outline-variant/25 text-on-surface-variant hover:text-on-surface'
+                  }`}
+                >
+                  <span className="text-label-lg font-semibold">{g.label}</span>
+                  <span className="text-[11px] opacity-80">{g.fit}</span>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Difficulty & Duration */}
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <label htmlFor="rec-difficulty" className="text-label-sm uppercase tracking-wider text-on-surface-variant block mb-1.5">
+                Difficulty
+              </label>
               <select
+                id="rec-difficulty"
                 value={fitnessLevel}
-                onChange={e => setFitnessLevel(e.target.value as FitnessLevel)}
-                className="w-full bg-surface-container border border-outline-variant/40 text-xs text-on-surface rounded-xl px-3 py-2.5 appearance-none focus:outline-none focus:border-primary-container font-medium"
+                onChange={(e) => setFitnessLevel(e.target.value as FitnessLevel)}
+                className="w-full rounded-xl bg-surface-container border border-outline-variant/35 px-3 py-2 text-body-md text-on-surface focus:border-primary focus:outline-none"
               >
                 <option value="beginner">Beginner</option>
                 <option value="intermediate">Intermediate</option>
                 <option value="advanced">Advanced</option>
               </select>
-              <div className="absolute right-3 top-3 pointer-events-none text-on-surface-variant">
-                <span className="material-symbols-outlined text-sm">expand_more</span>
-              </div>
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <label className="text-xs font-mono font-semibold text-on-surface flex justify-between">
-              <span>Intensity</span>
-              <span className="text-secondary font-bold">Fatigue-aware</span>
-            </label>
-            <div className="h-10 bg-surface-container border border-outline-variant/40 rounded-xl px-3 flex items-center justify-between">
-              <span className="text-xs font-bold text-on-surface">Adjusted from recovery data</span>
-              <span className="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_rgba(78,222,163,0.8)]"></span>
-            </div>
-          </div>
-        </div>
-
-        {/* Target Muscle Focus (Neural Anatomy Wireframe) */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <label className="text-xs font-mono font-semibold text-on-surface">Target Muscle Focus</label>
-            <span className="text-[11px] font-mono text-primary-container">{selectedMuscles.length} Active</span>
-          </div>
-
-          <div className="p-3.5 rounded-2xl bg-surface-container border border-outline-variant/30 relative overflow-hidden">
-            <div className="flex items-center justify-between mb-2 text-xs">
-              <span className="text-on-surface-variant font-mono text-[11px]">Interactive Neural Body Map</span>
-              <div className="flex items-center gap-2 text-[10px] font-mono">
-                <span className="flex items-center gap-1 text-primary-container"><span className="w-2 h-2 rounded-full bg-primary-container inline-block"></span> Primary</span>
-                <span className="flex items-center gap-1 text-secondary"><span className="w-2 h-2 rounded-full bg-secondary inline-block"></span> Secondary</span>
-              </div>
             </div>
 
-            {/* SVG Anatomy Map Wireframe */}
-            <div className="flex items-center justify-center py-2 relative">
-              <svg className="w-48 h-36" viewBox="0 0 200 160" fill="none">
-                <circle cx="100" cy="22" r="12" stroke="#475569" strokeWidth="1.5" fill="#181c24" />
-                <path d="M100 34 L100 85" stroke="#475569" strokeWidth="1.8" strokeDasharray="2 2" />
-                <path d="M85 45 C85 40, 115 40, 115 45 L120 70 L80 70 Z" fill="rgba(0, 240, 255, 0.25)" stroke="#00f0ff" strokeWidth="1.5" />
-                <circle cx="75" cy="46" r="7" fill="rgba(78, 222, 163, 0.25)" stroke="#4edea3" strokeWidth="1.5" />
-                <circle cx="125" cy="46" r="7" fill="rgba(78, 222, 163, 0.25)" stroke="#4edea3" strokeWidth="1.5" />
-                <line x1="72" y1="52" x2="60" y2="78" stroke="#00f0ff" strokeWidth="3" strokeLinecap="round" />
-                <line x1="128" y1="52" x2="140" y2="78" stroke="#00f0ff" strokeWidth="3" strokeLinecap="round" />
-                <line x1="60" y1="78" x2="52" y2="105" stroke="#475569" strokeWidth="2" strokeLinecap="round" />
-                <line x1="140" y1="78" x2="148" y2="105" stroke="#475569" strokeWidth="2" strokeLinecap="round" />
-                <path d="M82 72 L118 72 L112 95 L88 95 Z" fill="rgba(225, 210, 255, 0.15)" stroke="#e1d2ff" strokeWidth="1.5" />
-                <line x1="88" y1="96" x2="84" y2="135" stroke="#4edea3" strokeWidth="3.5" strokeLinecap="round" />
-                <line x1="112" y1="96" x2="116" y2="135" stroke="#4edea3" strokeWidth="3.5" strokeLinecap="round" />
-                <line x1="84" y1="135" x2="82" y2="155" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" />
-                <line x1="116" y1="135" x2="118" y2="155" stroke="#475569" strokeWidth="2.5" strokeLinecap="round" />
-                <circle cx="100" cy="55" r="3" fill="#00f0ff" className="animate-ping" />
-                <circle cx="100" cy="55" r="2.5" fill="#00f0ff" />
-                <circle cx="75" cy="46" r="2.5" fill="#4edea3" />
-                <circle cx="125" cy="46" r="2.5" fill="#4edea3" />
-              </svg>
-            </div>
-
-            {/* Muscle Chips */}
-            <div className="flex flex-wrap gap-1.5 mt-2">
-              {selectedMuscles.map(m => (
-                <button
-                  key={m}
-                  type="button"
-                  aria-label={`Remove ${m} target`}
-                  onClick={() => setSelectedMuscles(selectedMuscles.filter(x => x !== m))}
-                  className="px-2.5 py-1 rounded-lg bg-primary-container/15 border border-primary-container/40 text-primary-container text-xs font-semibold flex items-center gap-1 cursor-pointer hover:bg-primary-container/25"
-                >
-                  {m} <span className="text-[10px]">✕</span>
-                </button>
-              ))}
-              <button
-                onClick={() => {
-                  if (!selectedMuscles.includes('Latissimus Dorsi')) {
-                    setSelectedMuscles([...selectedMuscles, 'Latissimus Dorsi'])
-                  }
-                }}
-                className="px-2.5 py-1 rounded-lg bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/30 text-on-surface-variant text-xs font-medium transition"
-                type="button"
-              >
-                + Add Muscle
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Available Equipment Matrix */}
-        <div className="space-y-2">
-          <label className="text-xs font-mono font-semibold text-on-surface">Available Equipment Matrix</label>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-            {[
-              { id: 'barbell', label: 'Barbell' },
-              { id: 'dumbbells', label: 'Dumbbells' },
-              { id: 'cables', label: 'Cables' },
-              { id: 'bodyweight', label: 'Bodyweight' },
-            ].map(eq => (
-              <label
-                key={eq.id}
-                className="flex items-center gap-2 p-2 rounded-xl bg-surface-container border border-outline-variant/30 text-xs text-on-surface font-medium cursor-pointer hover:border-primary-container/50 transition-colors"
-              >
-                <input
-                  type="checkbox"
-                  checked={(equipment as any)[eq.id]}
-                  onChange={e => setEquipment({ ...equipment, [eq.id]: e.target.checked })}
-                  className="accent-primary-container rounded"
-                />
-                <span>{eq.label}</span>
+            <div>
+              <label htmlFor="rec-duration" className="text-label-sm uppercase tracking-wider text-on-surface-variant block mb-1.5">
+                Duration: <strong className="text-primary">{duration}m</strong>
               </label>
-            ))}
+              <input
+                id="rec-duration"
+                type="range"
+                min={20}
+                max={90}
+                step={5}
+                value={duration}
+                onChange={(e) => setDuration(Number(e.target.value))}
+                className="w-full mt-2 accent-primary cursor-pointer"
+              />
+            </div>
           </div>
-        </div>
 
-        {/* Target Session Duration */}
-        <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs">
-            <span className="font-mono font-semibold text-on-surface">Target Session Duration</span>
-            <span className="font-mono text-primary-container font-bold px-2 py-0.5 rounded bg-primary-container/10 border border-primary-container/30">
-              {duration} Minutes
+          {/* Muscle Groups */}
+          <div className="space-y-2">
+            <span className="text-label-sm uppercase tracking-wider text-on-surface-variant font-medium block">
+              Target Muscle Groups ({selectedMuscles.length})
             </span>
+            <div className="flex flex-wrap gap-1.5">
+              {MUSCLE_TARGETS.map((m) => {
+                const active = selectedMuscles.includes(m.key)
+                return (
+                  <button
+                    key={m.key}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => toggleMuscle(m.key)}
+                    className={`px-2.5 py-1 rounded-full text-label-sm font-medium border transition-colors ${
+                      active
+                        ? 'bg-primary-container text-on-primary-container border-primary/40'
+                        : 'bg-surface-container text-on-surface-variant border-outline-variant/25 hover:text-on-surface'
+                    }`}
+                  >
+                    {m.label}
+                  </button>
+                )
+              })}
+            </div>
           </div>
-          <input
-            type="range"
-            min="20"
-            max="90"
-            step="5"
-            value={duration}
-            onChange={e => setDuration(Number(e.target.value))}
-            className="w-full h-1.5 bg-surface-container rounded-lg appearance-none cursor-pointer accent-primary-container"
-          />
-          <div className="flex justify-between text-[10px] font-mono text-on-surface-variant">
-            <span>20m (Express)</span>
-            <span>45m (Optimal Density)</span>
-            <span>90m (Volume Overload)</span>
-          </div>
-        </div>
 
-        {/* Regenerate Button */}
-        <div className="pt-1">
+          {/* Equipment */}
+          <div className="space-y-2">
+            <span className="text-label-sm uppercase tracking-wider text-on-surface-variant font-medium block">
+              Equipment Available
+            </span>
+            <div className="grid grid-cols-2 gap-2">
+              {[
+                { id: 'barbell', label: 'Barbell' },
+                { id: 'dumbbells', label: 'Dumbbells' },
+                { id: 'cables', label: 'Cables' },
+                { id: 'bodyweight', label: 'Bodyweight' },
+              ].map((eq) => (
+                <label
+                  key={eq.id}
+                  className="flex items-center gap-2 p-2.5 rounded-xl bg-surface-container border border-outline-variant/25 text-body-sm text-on-surface cursor-pointer hover:border-primary/40"
+                >
+                  <input
+                    type="checkbox"
+                    checked={(equipment as Record<string, boolean>)[eq.id]}
+                    onChange={(e) => setEquipment({ ...equipment, [eq.id]: e.target.checked })}
+                    className="accent-primary rounded"
+                  />
+                  <span>{eq.label}</span>
+                </label>
+              ))}
+            </div>
+          </div>
+
           <button
-            onClick={() => refetch()}
-            disabled={isFetching || !exercises.length}
-            className="w-full py-3.5 px-4 rounded-xl bg-gradient-to-r from-primary-container to-[#0284c7] text-[#0b0f17] font-extrabold text-sm tracking-wide flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(0,240,255,0.3)] hover:brightness-110 active:scale-[0.99] transition disabled:opacity-60"
             type="button"
+            onClick={() => refetch()}
+            disabled={isFetching}
+            className="w-full py-3 px-4 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-primary/35 text-primary font-semibold text-label-lg flex items-center justify-center gap-2 transition-all disabled:opacity-60"
           >
-            <span className={`material-symbols-outlined text-lg ${isFetching ? 'animate-spin' : ''}`}>sync</span>
-            {isFetching ? 'SYNTHESIZING PROTOCOL…' : 'REGENERATE AI PROTOCOL (SYNAPSE 4.8)'}
+            <span
+              className={`material-symbols-outlined text-lg ${isFetching ? 'animate-spin' : ''}`}
+              aria-hidden="true"
+            >
+              sync
+            </span>
+            <span>{isFetching ? 'Generating Plan…' : 'Regenerate Plan'}</span>
           </button>
-        </div>
-      </section>
+        </section>
 
-      {/* Right Main Telemetry Area */}
-      <section className="flex-1 flex flex-col gap-6">
-        {/* Top Recommended Protocol Banner */}
-        <article className="p-6 rounded-3xl bg-surface-container-low border border-outline-variant/30 relative overflow-hidden shadow-2xl">
-          <div className="absolute -top-24 -right-24 w-96 h-96 bg-primary-container/10 rounded-full blur-3xl pointer-events-none"></div>
-          <div className="absolute -bottom-24 -left-24 w-80 h-80 bg-secondary-container/15 rounded-full blur-3xl pointer-events-none"></div>
-
-          <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
-            <div className="space-y-2 max-w-2xl">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono font-bold bg-primary-container/15 text-primary-container border border-primary-container/30 flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
-                  AI Prescribed Protocol
-                </span>
-                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-mono text-tertiary-container bg-tertiary-container/10 border border-tertiary-container/30">
-                  {GOALS.find(item => item.value === goal)?.label} Focus
-                </span>
-                {recommendation?.id && <span className="text-xs font-mono text-on-surface-variant">Plan {recommendation.id.slice(0, 8)}</span>}
-              </div>
-
-              <h2 className="text-2xl sm:text-3xl font-extrabold text-on-surface tracking-tight">
-                Personalized workout plan
-              </h2>
-              <div className="flex items-center gap-3 text-sm font-mono text-on-surface-variant flex-wrap">
-                <span className="text-primary-container font-bold">{fitnessLevel}</span>
-                <span>•</span>
-                <span>{recommendation?.stage?.replaceAll('_', ' ') ?? 'Generating plan'}</span>
-              </div>
-            </div>
-
-            {/* Action Button: Start Autonomous Session */}
-            <div className="shrink-0 flex items-center gap-3">
-              <button
-                onClick={() => startMutation.mutate()}
-                disabled={startMutation.isPending || isFetching || !exercises.length}
-                className="px-6 py-4 rounded-2xl bg-primary-container hover:bg-[#38f4ff] text-on-primary-container font-extrabold text-sm tracking-wide transition shadow-[0_0_24px_rgba(0,240,255,0.4)] flex items-center justify-center gap-2.5 disabled:opacity-60"
-                type="button"
-              >
-                <span className="material-symbols-outlined text-xl">play_circle</span>
-                {startMutation.isPending ? 'STARTING WORKOUT…' : 'START WORKOUT'}
-              </button>
-            </div>
-          </div>
-
-          {/* Telemetry Badges & Stats Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mt-6 pt-6 border-t border-outline-variant/30">
-            <div className="p-3.5 rounded-2xl bg-surface-container border border-outline-variant/20">
-              <div className="text-[11px] font-mono text-on-surface-variant">Intensity Modifier</div>
-              <div className="text-2xl font-black text-on-surface mt-1 flex items-baseline gap-1">
-                {recommendation?.payload?.adjustments?.intensity_modifier ?? '—'}
-              </div>
-              <div className="w-full bg-surface-container-highest h-1 rounded-full mt-2 overflow-hidden">
-                <div className="bg-secondary h-full" style={{ width: `${Math.min(100, (recommendation?.payload?.adjustments?.intensity_modifier ?? 0) * 100)}%` }}></div>
-              </div>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-surface-container border border-outline-variant/20">
-              <div className="text-[11px] font-mono text-on-surface-variant">Confidence</div>
-              <div className="text-2xl font-black text-primary-container mt-1 flex items-baseline gap-1">
-                {recommendation?.confidence_score != null ? `${Math.round(recommendation.confidence_score * 100)}%` : '—'}
-              </div>
-              <p className="text-[10px] font-mono text-primary-container/80 mt-1.5">Recommendation estimate</p>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-surface-container border border-outline-variant/20">
-              <div className="text-[11px] font-mono text-on-surface-variant">Planned Duration</div>
-              <div className="text-2xl font-black text-tertiary-container mt-1 flex items-baseline gap-1">
-                {recommendation?.payload?.estimated_duration_minutes ?? duration} <span className="text-xs font-mono text-on-surface-variant font-normal">min</span>
-              </div>
-              <p className="text-[10px] font-mono text-tertiary-container/80 mt-1.5">{exercises.length} exercises</p>
-            </div>
-
-            <div className="p-3.5 rounded-2xl bg-surface-container border border-outline-variant/20">
-              <div className="text-[11px] font-mono text-on-surface-variant">Recovery Signal</div>
-              <div className="text-2xl font-black text-secondary mt-1 flex items-baseline gap-1">
-                {recommendation?.payload?.adjustments?.fatigue_level ?? '—'}
-              </div>
-              <p className="text-[10px] font-mono text-secondary/80 mt-1.5">From recent recovery data</p>
-            </div>
-          </div>
-
-          {/* Coach Genesis Reasoning Callout */}
-          <div className="mt-4 p-4 rounded-2xl bg-tertiary-container/10 border border-tertiary-container/30 flex items-start gap-3.5">
-            <div className="w-8 h-8 rounded-xl bg-tertiary-container/20 border border-tertiary-container/30 flex items-center justify-center shrink-0 text-tertiary-container mt-0.5">
-              <span className="material-symbols-outlined text-lg">psychology</span>
-            </div>
-            <div className="space-y-1 text-xs">
-              <div className="flex items-center gap-2">
-                <span className="font-bold text-tertiary-container font-mono">COACH GENESIS REASONING SYNTHESIS</span>
-                  <span className="text-[10px] text-on-surface-variant font-mono">• {recommendation?.stage?.replaceAll('_', ' ') ?? 'Personalized'}</span>
-              </div>
-              <p className="text-on-surface leading-relaxed">
-                {recommendation?.payload?.rationale || 'Your personalized plan rationale will appear here.'}
-              </p>
-            </div>
-          </div>
-        </article>
-
-        {/* Exercise Sequence Header & AI Feedback Tuning */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2">
-          <div>
-            <h3 className="text-lg font-bold text-on-surface flex items-center gap-2">
-              Recommended Exercises
-              <span className="px-2 py-0.5 rounded-full text-xs font-mono bg-surface-container-high text-on-surface-variant">
-                {exercises.length} Movements
-              </span>
-            </h3>
-            <p className="text-xs text-on-surface-variant font-mono">Exercises are selected from your goal, profile, equipment, and accessibility settings.</p>
-          </div>
-          
-          <div className="flex items-center gap-2">
-            <span className="text-xs text-on-surface-variant font-mono">AI Calibration:</span>
-            <button
-              onClick={() => feedbackMutation.mutate({ is_accepted: true, rating: 'just_right' })}
-              disabled={!recommendation?.id || feedbackMutation.isPending}
-              className={`p-2 rounded-xl border transition flex items-center gap-1 text-xs ${
-                feedbackGiven === 'liked' ? 'bg-secondary/20 text-secondary border-secondary/40' : 'bg-surface-container text-on-surface-variant border-outline-variant/30 hover:text-on-surface'
-              }`}
-              title="Calibrate: Great workout recommendation"
-            >
-              <span className="material-symbols-outlined text-sm">thumb_up</span>
-            </button>
-            <button
-              onClick={() => feedbackMutation.mutate({ is_accepted: false, rating: 'too_hard' })}
-              disabled={!recommendation?.id || feedbackMutation.isPending}
-              className={`p-2 rounded-xl border transition flex items-center gap-1 text-xs ${
-                feedbackGiven === 'disliked' ? 'bg-error-container/30 text-error border-error/40' : 'bg-surface-container text-on-surface-variant border-outline-variant/30 hover:text-on-surface'
-              }`}
-              title="Calibrate: Too heavy / adjust"
-            >
-              <span className="material-symbols-outlined text-sm">thumb_down</span>
-            </button>
-          </div>
-        </div>
-
-        {/* Exercise Cards Bento Grid */}
-        {isLoading ? (
-          <div className="p-12 flex justify-center" role="status"><LoadingSpinner size="lg" /></div>
-        ) : isError ? (
-          <div className="rounded-2xl border border-error/30 bg-error-container/10 p-6 text-sm text-error" role="alert">
-            <p>Unable to generate a workout plan: {getErrorMessage(error)}</p>
-            <button type="button" onClick={() => refetch()} className="mt-3 underline">Try again</button>
-          </div>
-        ) : exercises.length === 0 ? (
-          <div className="rounded-2xl border border-outline-variant/30 bg-surface-container-low p-6 text-sm text-on-surface-variant" role="status">
-            No eligible exercises are available for these preferences. Try changing your equipment or target muscles.
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {exercises.map((ex: any, idx: number) => (
-              <div
-                key={ex.exercise_id || idx}
-                className="p-5 rounded-2xl bg-surface-container-low border border-outline-variant/30 hover:border-primary-container/50 transition-all space-y-4 relative group shadow-lg"
-              >
-                <div className="flex items-start justify-between">
-                  <div className="flex items-center gap-3">
-                    <span className="w-8 h-8 rounded-xl bg-primary-container/15 text-primary-container border border-primary-container/30 flex items-center justify-center font-mono font-bold text-xs">
-                      {String(idx + 1).padStart(2, '0')}
+        {/* Right Plan Output */}
+        <section className="flex-1 w-full flex flex-col gap-5">
+          {/* Plan Summary Card */}
+          <article className="rounded-2xl bg-surface-container-low border border-outline-variant/30 p-6 space-y-5 shadow-lg">
+            <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+              <div className="space-y-2">
+                {/* Stage Pills */}
+                <div className="flex flex-wrap items-center gap-1.5">
+                  {STAGES.map((st) => (
+                    <span
+                      key={st.key}
+                      className={`px-2.5 py-0.5 rounded-full text-label-sm font-medium ${
+                        activeStage === st.key
+                          ? 'bg-primary-container text-on-primary-container border border-primary/35 font-semibold'
+                          : 'bg-surface-container text-on-surface-variant opacity-60'
+                      }`}
+                    >
+                      {st.label}
                     </span>
-                    <div>
-                      <h4 className="font-bold text-on-surface text-base group-hover:text-primary-container transition">
-                        {ex.name}
-                      </h4>
-                      <div className="flex items-center gap-2 text-xs text-on-surface-variant font-mono">
-                        <span>{ex.category}</span>
-                        <span>•</span>
-                        <span className="text-secondary">{ex.difficulty}</span>
-                      </div>
-                    </div>
-                  </div>
-                  {ex.supports_pose_analysis && (
-                    <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-primary-container/10 text-primary-container border border-primary-container/30">
-                      Form tracking
+                  ))}
+                  {fatigueLevel && (
+                    <span className={`px-2.5 py-0.5 rounded-full text-label-sm font-semibold ${fatigueColor}`}>
+                      Fatigue: {fatigueLevel}
                     </span>
                   )}
                 </div>
 
-                {/* Parameters Grid */}
-                <div className="grid grid-cols-3 gap-2 text-center font-mono text-xs">
-                  <div className="p-2 rounded-xl bg-surface-container border border-outline-variant/20">
-                    <span className="text-[10px] text-on-surface-variant block">SETS &amp; REPS</span>
-                    <span className="font-bold text-on-surface">
-                      {ex.sets} × {ex.reps ? ex.reps : `${ex.duration_seconds || 30}s`}
-                    </span>
-                  </div>
-                  <div className="p-2 rounded-xl bg-surface-container border border-outline-variant/20">
-                    <span className="text-[10px] text-on-surface-variant block">DIFFICULTY</span>
-                    <span className="font-bold text-primary-container capitalize">{ex.difficulty}</span>
-                  </div>
-                  <div className="p-2 rounded-xl bg-surface-container border border-outline-variant/20">
-                    <span className="text-[10px] text-on-surface-variant block">CATEGORY</span>
-                    <span className="font-bold text-tertiary-container capitalize">{ex.category}</span>
-                  </div>
-                </div>
-
-                {/* Rest & Telemetry Note */}
-                <div className="flex items-center justify-between text-xs font-mono text-on-surface-variant pt-1 border-t border-outline-variant/20">
-                  <span className="flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-sm text-primary-container">timer</span>
-                    Rest: {ex.rest_seconds ?? 60}s
-                  </span>
-                  <span className="text-secondary">{ex.supports_pose_analysis ? 'Form tracking supported' : 'Standard tracking'}</span>
-                </div>
+                <h2 className="font-headline text-headline-md text-on-surface">
+                  Personalized workout plan
+                </h2>
+                <p className="text-body-md text-on-surface-variant">
+                  {recommendation?.payload?.rationale || 'Your adaptive exercise plan tailored to your goals and profile.'}
+                </p>
               </div>
-            ))}
-          </div>
-        )}
-      </section>
+
+              <button
+                type="button"
+                onClick={() => startMutation.mutate()}
+                disabled={startMutation.isPending || isFetching || !exercises.length}
+                className="shrink-0 px-6 py-3.5 rounded-xl bg-primary text-on-primary font-bold text-label-lg hover:brightness-110 active:scale-95 transition-all shadow-[0_0_20px_rgba(0,240,255,0.28)] inline-flex items-center justify-center gap-2 disabled:opacity-50"
+              >
+                <span className="material-symbols-outlined text-xl" aria-hidden="true">play_circle</span>
+                <span>{startMutation.isPending ? 'Starting…' : 'Start Workout'}</span>
+              </button>
+            </div>
+
+            {/* Summary KPI Strip */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-outline-variant/25 tabular-nums">
+              <SummaryCell
+                label="Estimated Time"
+                value={`${recommendation?.payload?.estimated_duration_minutes ?? duration} min`}
+              />
+              <SummaryCell label="Exercises" value={`${exercises.length} movements`} />
+              <SummaryCell
+                label="Intensity Scale"
+                value={
+                  recommendation?.payload?.adjustments?.intensity_modifier != null
+                    ? `${Math.round(recommendation.payload.adjustments.intensity_modifier * 100)}%`
+                    : '100%'
+                }
+              />
+              <SummaryCell
+                label="Confidence"
+                value={
+                  recommendation?.confidence_score != null
+                    ? `${Math.round(recommendation.confidence_score * 100)}%`
+                    : '—'
+                }
+              />
+            </div>
+
+            {/* Feedback Bar */}
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <p className="text-body-sm text-on-surface-variant">
+                Difficulty Calibration Feedback
+              </p>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => feedbackMutation.mutate({ is_accepted: true, rating: 'just_right' })}
+                  disabled={!recommendation?.id || feedbackMutation.isPending}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-label-sm font-medium transition-colors ${
+                    feedbackGiven === 'liked'
+                      ? 'bg-secondary-container text-on-secondary-container border-secondary/40'
+                      : 'bg-surface-container text-on-surface-variant border-outline-variant/30 hover:text-on-surface'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-sm" aria-hidden="true">thumb_up</span>
+                  <span>Good fit</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => feedbackMutation.mutate({ is_accepted: false, rating: 'too_hard' })}
+                  disabled={!recommendation?.id || feedbackMutation.isPending}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border text-label-sm font-medium transition-colors ${
+                    feedbackGiven === 'disliked'
+                      ? 'bg-error-container text-on-error-container border-on-error/40'
+                      : 'bg-surface-container text-on-surface-variant border-outline-variant/30 hover:text-on-surface'
+                  }`}
+                >
+                  <span className="material-symbols-outlined text-sm" aria-hidden="true">thumb_down</span>
+                  <span>Too intense</span>
+                </button>
+              </div>
+            </div>
+          </article>
+
+          {/* Exercise List */}
+          {isLoading ? (
+            <div className="p-12 flex justify-center" role="status"><LoadingSpinner size="lg" /></div>
+          ) : isError ? (
+            <div className="rounded-2xl border border-on-error/30 bg-error-container/40 p-6 text-sm text-on-error-container" role="alert">
+              <p>Unable to generate a workout plan: {getErrorMessage(error)}</p>
+              <button type="button" onClick={() => refetch()} className="mt-3 underline font-semibold">
+                Try again
+              </button>
+            </div>
+          ) : exercises.length === 0 ? (
+            <div className="rounded-2xl border border-outline-variant/30 bg-surface-container-low p-6 text-body-md text-on-surface-variant" role="status">
+              No eligible exercises match your current preferences{poseOnlyFilter ? ' with Pose-supported filter enabled' : ''}. Try adjusting your equipment or filter toggle.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {exercises.map((ex, idx) => (
+                <article
+                  key={ex.exercise_id || idx}
+                  className="rounded-2xl bg-surface-container-low border border-outline-variant/30 hover:border-primary/40 p-5 flex flex-col justify-between gap-4 transition-all"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="flex items-center gap-3 min-w-0">
+                      <span className="w-8 h-8 rounded-xl bg-primary-container text-on-primary-container font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                        {String(idx + 1).padStart(2, '0')}
+                      </span>
+                      <div className="min-w-0">
+                        <h3 className="font-headline text-title-md text-on-surface truncate">
+                          {ex.name}
+                        </h3>
+                        <p className="text-label-sm text-on-surface-variant capitalize">
+                          {ex.category} · <span className="text-secondary">{ex.difficulty}</span>
+                        </p>
+                      </div>
+                    </div>
+
+                    {ex.supports_pose_analysis && (
+                      <Link
+                        to="/workout/pose"
+                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container text-label-sm font-medium hover:brightness-110"
+                      >
+                        <span className="material-symbols-outlined text-xs" aria-hidden="true">videocam</span>
+                        <span>Pose</span>
+                      </Link>
+                    )}
+                  </div>
+
+                  <div className="grid grid-cols-3 gap-2 text-center tabular-nums">
+                    <div className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/20">
+                      <span className="text-[10px] uppercase text-on-surface-variant block">Sets × Target</span>
+                      <span className="text-body-md font-semibold text-on-surface">
+                        {ex.sets} × {ex.reps ? `${ex.reps}` : `${ex.duration_seconds || 30}s`}
+                      </span>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/20">
+                      <span className="text-[10px] uppercase text-on-surface-variant block">Rest</span>
+                      <span className="text-body-md font-semibold text-primary">{ex.rest_seconds ?? 60}s</span>
+                    </div>
+                    <div className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/20">
+                      <span className="text-[10px] uppercase text-on-surface-variant block">Focus</span>
+                      <span className="text-body-md font-semibold text-tertiary capitalize">{ex.category}</span>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </section>
+      </div>
+    </div>
+  )
+}
+
+function SummaryCell({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl bg-surface-container border border-outline-variant/20 p-3">
+      <p className="text-label-sm text-on-surface-variant uppercase">{label}</p>
+      <p className="text-title-md text-on-surface mt-0.5">{value}</p>
     </div>
   )
 }

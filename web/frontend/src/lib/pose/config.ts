@@ -113,7 +113,7 @@ export const EXERCISE_CONFIG: Record<PoseModelKey, ExerciseConfig> = {
       maxTopDeg: 170,
     },
     posture: ['squat_torso_lean'],
-    cameraAngle: 'Front or 45° — full body visible',
+    cameraAngle: 'Side or 45° angle — head to ankles visible',
     sideMode: 'best',
   },
 
@@ -135,7 +135,7 @@ export const EXERCISE_CONFIG: Record<PoseModelKey, ExerciseConfig> = {
       maxTopDeg: 172,
     },
     posture: ['pushup_hip'],
-    cameraAngle: 'Side view — shoulder to wrist aligned',
+    cameraAngle: 'Side view — head, hips, knees, and wrists visible',
     sideMode: 'best',
   },
 

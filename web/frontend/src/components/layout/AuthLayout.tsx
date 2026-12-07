@@ -5,7 +5,7 @@ export function AuthLayout() {
   return (
     <div className="min-h-screen bg-surface text-on-surface flex relative overflow-hidden">
       {/* Background glow effects */}
-      <div className="fixed top-0 left-1/4 w-96 h-96 bg-primary-container/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
+      <div className="fixed top-0 left-1/4 w-96 h-96 bg-primary/10 rounded-full blur-3xl pointer-events-none -z-10"></div>
       <div className="fixed bottom-0 right-1/4 w-96 h-96 bg-secondary-container/15 rounded-full blur-3xl pointer-events-none -z-10"></div>
 
       {/* Left panel — branding */}
@@ -19,7 +19,7 @@ export function AuthLayout() {
             />
             <div className="text-left">
               <span className="text-3xl font-extrabold tracking-wider text-primary font-headline-lg">FitGenius</span>
-              <span className="block text-[10px] font-mono tracking-widest text-primary-container uppercase">PRECISION BIO-AI</span>
+              <span className="block text-[10px] font-mono tracking-widest text-primary uppercase">PRECISION BIO-AI</span>
             </div>
           </div>
 
@@ -38,7 +38,7 @@ export function AuthLayout() {
               { icon: 'emoji_events', title: 'Bio-Compete League', desc: 'Decentralized fitness leaderboards' },
             ].map((f) => (
               <div key={f.title} className="rounded-2xl bg-surface-container border border-outline-variant/30 p-4 shadow-md flex flex-col gap-1">
-                <span className="material-symbols-outlined text-primary-container text-2xl mb-1">{f.icon}</span>
+                <span className="material-symbols-outlined text-primary text-2xl mb-1">{f.icon}</span>
                 <div className="text-xs font-bold text-on-surface font-mono">{f.title}</div>
                 <div className="text-[11px] text-on-surface-variant">{f.desc}</div>
               </div>
@@ -58,7 +58,7 @@ export function AuthLayout() {
           />
           <div>
             <span className="text-2xl font-extrabold text-primary font-headline-lg">FitGenius</span>
-            <span className="block text-[9px] font-mono tracking-widest text-primary-container uppercase">PRECISION BIO-AI</span>
+            <span className="block text-[9px] font-mono tracking-widest text-primary uppercase">PRECISION BIO-AI</span>
           </div>
         </div>
 

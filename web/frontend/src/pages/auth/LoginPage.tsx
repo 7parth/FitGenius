@@ -51,7 +51,7 @@ export default function LoginPage() {
             type="email"
             autoComplete="email"
             className={`w-full px-4 py-2.5 rounded-xl bg-surface-container border text-sm text-on-surface transition-all focus:outline-none ${
-              errors.email ? 'border-error focus:border-error' : 'border-outline-variant/40 focus:border-primary-container focus:ring-1 focus:ring-primary-container'
+              errors.email ? 'border-on-error focus:border-on-error' : 'border-outline-variant/40 focus:border-primary focus:ring-1 focus:ring-primary'
             }`}
             placeholder="you@example.com"
             aria-describedby={errors.email ? 'email-error' : undefined}
@@ -59,7 +59,7 @@ export default function LoginPage() {
             {...register('email')}
           />
           {errors.email && (
-            <p id="email-error" className="text-xs text-error mt-1" role="alert">{errors.email.message}</p>
+            <p id="email-error" className="text-xs text-on-error mt-1" role="alert">{errors.email.message}</p>
           )}
         </div>
 
@@ -75,7 +75,7 @@ export default function LoginPage() {
               type={showPassword ? 'text' : 'password'}
               autoComplete="current-password"
               className={`w-full px-4 py-2.5 rounded-xl bg-surface-container border text-sm text-on-surface pr-10 transition-all focus:outline-none ${
-                errors.password ? 'border-error focus:border-error' : 'border-outline-variant/40 focus:border-primary-container focus:ring-1 focus:ring-primary-container'
+                errors.password ? 'border-on-error focus:border-on-error' : 'border-outline-variant/40 focus:border-primary focus:ring-1 focus:ring-primary'
               }`}
               placeholder="••••••••"
               aria-describedby={errors.password ? 'password-error' : undefined}
@@ -86,7 +86,8 @@ export default function LoginPage() {
               type="button"
               className="absolute right-3 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface transition-colors"
               onClick={() => setShowPassword((v) => !v)}
-              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              aria-label={showPassword ? 'Hide characters' : 'Show characters'}
+              aria-pressed={showPassword}
             >
               <span className="material-symbols-outlined text-lg">
                 {showPassword ? 'visibility_off' : 'visibility'}
@@ -94,14 +95,14 @@ export default function LoginPage() {
             </button>
           </div>
           {errors.password && (
-            <p id="password-error" className="text-xs text-error mt-1" role="alert">{errors.password.message}</p>
+            <p id="password-error" className="text-xs text-on-error mt-1" role="alert">{errors.password.message}</p>
           )}
         </div>
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-3 px-4 rounded-xl bg-primary-container hover:bg-[#38f4ff] text-on-primary-container font-extrabold text-sm tracking-wide transition shadow-[0_0_20px_rgba(0,240,255,0.35)] flex items-center justify-center gap-2 disabled:opacity-60"
+          className="w-full py-3 px-4 rounded-xl bg-primary hover:brightness-110 text-on-primary font-extrabold text-sm tracking-wide transition shadow-[0_0_20px_rgba(0,240,255,0.35)] flex items-center justify-center gap-2 disabled:opacity-60"
           aria-busy={isSubmitting}
         >
           {isSubmitting ? (

@@ -121,85 +121,93 @@ export const NotificationBell: React.FC = () => {
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        className="relative p-2 text-surface-400 hover:text-white rounded-lg hover:bg-surface-800/60 transition-colors focus:outline-none focus:ring-2 focus:ring-primary-500/50"
+        className="relative p-2 text-on-surface-variant hover:text-on-surface rounded-lg hover:bg-surface-container-high transition-colors focus:outline-none focus:ring-2 focus:ring-primary/50"
         aria-label={`Notifications ${unreadCount > 0 ? `(${unreadCount} unread)` : ''}`}
       >
         <Bell className="w-5 h-5" aria-hidden="true" />
         {unreadCount > 0 && (
-          <span className="absolute top-1.5 right-1.5 flex h-4 w-4 items-center justify-center rounded-full bg-primary-500 text-[10px] font-bold text-white shadow-sm shadow-primary-500/50 animate-pulse" aria-hidden="true">
+          <span
+            className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-full bg-[#93D5FF] text-[10px] font-bold text-[#0D131E] shadow-sm"
+            aria-hidden="true"
+          >
             {unreadCount > 9 ? '9+' : unreadCount}
           </span>
         )}
       </button>
 
       {isOpen && (
-        <div role="dialog" aria-label="Notifications" className="absolute right-0 mt-2 w-80 sm:w-96 rounded-xl bg-surface-900 border border-surface-800 shadow-2xl shadow-black/80 z-50 overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-surface-800/80 bg-surface-900/90 backdrop-blur-sm">
+        <div role="dialog" aria-label="Notifications" className="absolute right-0 mt-2 w-80 sm:w-96 rounded-2xl bg-surface-container-low border border-outline-variant/40 shadow-2xl shadow-black/80 z-50 overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-outline-variant/25 bg-surface-container/90 backdrop-blur-sm">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-sm text-white">Notifications</span>
+              <span className="font-semibold text-sm text-on-surface">Notifications</span>
               {unreadCount > 0 && (
-                <span className="px-2 py-0.5 text-xs bg-primary-500/20 text-primary-400 rounded-full font-medium">
+                <span className="px-2 py-0.5 text-xs bg-primary-container text-on-primary-container rounded-full font-medium">
                   {unreadCount} new
                 </span>
               )}
             </div>
             {notifications.some((n) => !n.is_read) && (
               <button
+                type="button"
                 onClick={handleMarkAllRead}
-                className="text-xs text-primary-400 hover:text-primary-300 flex items-center gap-1 transition-colors"
+                className="text-xs text-primary hover:underline flex items-center gap-1 transition-colors"
               >
-                <CheckCheck className="w-3.5 h-3.5" />
+                <CheckCheck className="w-3.5 h-3.5" aria-hidden="true" />
                 Mark all read
               </button>
             )}
           </div>
 
-          <div className="max-h-80 overflow-y-auto divide-y divide-surface-800/40">
+          <div className="max-h-80 overflow-y-auto divide-y divide-outline-variant/20">
             {loading ? (
-              <div className="p-6 text-center text-xs text-surface-400">Loading notifications...</div>
+              <div className="p-6 text-center text-xs text-on-surface-variant">Loading notifications...</div>
             ) : notifications.length === 0 ? (
-              <div className="p-8 text-center text-surface-400">
-                <Bell className="w-8 h-8 mx-auto mb-2 opacity-30 text-surface-400" />
-                <p className="text-sm font-medium text-surface-300">No notifications yet</p>
-                <p className="text-xs text-surface-500 mt-1">We'll alert you on milestone updates and AI recommendations.</p>
+              <div className="p-8 text-center text-on-surface-variant">
+                <Bell className="w-8 h-8 mx-auto mb-2 opacity-30 text-on-surface-variant" aria-hidden="true" />
+                <p className="text-sm font-medium text-on-surface">No notifications yet</p>
+                <p className="text-xs text-on-surface-variant mt-1">We'll alert you on milestone updates and AI recommendations.</p>
               </div>
             ) : (
               notifications.map((n) => (
                 <div
                   key={n.id}
                   className={`p-3.5 transition-colors flex items-start gap-3 group ${
-                    n.is_read ? 'bg-surface-900/40 opacity-75' : 'bg-surface-850/60'
-                  } hover:bg-surface-800/50`}
+                    n.is_read ? 'bg-surface-container/40 opacity-75' : 'bg-surface-container'
+                  } hover:bg-surface-container-high`}
                 >
-                  <div className="mt-0.5 p-1.5 rounded-lg bg-surface-800/80 shrink-0">
+                  <div className="mt-0.5 p-1.5 rounded-lg bg-surface-container-high shrink-0" aria-hidden="true">
                     {getIcon(n.notification_type)}
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-1">
-                      <h4 className={`text-xs font-semibold ${n.is_read ? 'text-surface-300' : 'text-white'}`}>
+                      <h4 className={`text-xs font-semibold ${n.is_read ? 'text-on-surface-variant' : 'text-on-surface'}`}>
                         {n.title}
                       </h4>
-                      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
                         {!n.is_read && (
                           <button
+                            type="button"
                             onClick={(e) => handleMarkAsRead(n.id, e)}
                             title="Mark as read"
-                            className="p-1 text-surface-400 hover:text-primary-400 transition-colors"
+                            aria-label="Mark as read"
+                            className="p-1 text-on-surface-variant hover:text-primary transition-colors"
                           >
-                            <CheckCheck className="w-3.5 h-3.5" />
+                            <CheckCheck className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
                         )}
                         <button
+                          type="button"
                           onClick={(e) => handleDelete(n.id, e)}
                           title="Delete"
-                          className="p-1 text-surface-400 hover:text-red-400 transition-colors"
+                          aria-label="Delete notification"
+                          className="p-1 text-on-surface-variant hover:text-on-error transition-colors"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
-                    <p className="text-xs text-surface-400 mt-0.5 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-on-surface-variant mt-0.5 line-clamp-2 leading-relaxed">
                       {n.body}
                     </p>
                   </div>

@@ -1,91 +1,185 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer
+  AreaChart,
+  Area,
+  BarChart,
+  Bar,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
 } from 'recharts'
 import { api } from '@/lib/api'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 
 const PERIODS = ['7d', '30d', '90d', '1y'] as const
 const METRICS = [
-  { key: 'volume', label: 'Volume (kg)', color: '#00f0ff' },
-  { key: 'duration', label: 'Duration (min)', color: '#4edea3' },
-  { key: 'calories', label: 'Calories', color: '#f59e0b' },
-  { key: 'sessions', label: 'Sessions', color: '#e1d2ff' },
+  { key: 'volume', label: 'Volume (kg)' },
+  { key: 'duration', label: 'Duration (min)' },
+  { key: 'calories', label: 'Calories (kcal)' },
+  { key: 'sessions', label: 'Sessions' },
 ] as const
 
-type Period = typeof PERIODS[number]
-type Metric = typeof METRICS[number]['key']
+type Period = (typeof PERIODS)[number]
+type Metric = (typeof METRICS)[number]['key']
+
+interface HistoryPoint {
+  date: string
+  value: number
+}
+
+interface PersonalRecordItem {
+  exercise_id: string
+  exercise_name: string
+  record_weight_kg: number | null
+  record_reps: number | null
+  achieved_at: string
+}
+
+interface CalendarDay {
+  date: string
+  count: number
+  intensity: number
+}
+
+interface WearableEntry {
+  id: string
+  recorded_at: string
+  sleep_hours?: number | null
+  hrv_ms?: number | null
+  resting_heart_rate?: number | null
+  recovery_score?: number | null
+}
 
 export default function ProgressPage() {
   const [period, setPeriod] = useState<Period>('30d')
   const [metric, setMetric] = useState<Metric>('volume')
-  const [alertDismissed, setAlertDismissed] = useState(false)
-  const { data: summary } = useQuery({
+
+  const { data: summary, isLoading: summaryLoading } = useQuery({
     queryKey: ['progress-summary'],
-    queryFn: () => api.get('/progress/summary').then(r => r.data),
+    queryFn: () => api.get('/progress/summary').then((r) => r.data),
   })
 
-  const { data: history, isLoading: historyLoading } = useQuery({
+  const { data: history, isLoading: historyLoading } = useQuery<{ data: HistoryPoint[] }>({
     queryKey: ['progress-history', metric, period],
-    queryFn: () => api.get('/progress/history', { params: { metric, period } }).then(r => r.data),
+    queryFn: () =>
+      api.get('/progress/history', { params: { metric, period } }).then((r) => r.data),
   })
 
-  const chartData = (history?.data?.length ? history.data : [
-    { date: 'Day 1', value: 14200 },
-    { date: 'Day 5', value: 16800 },
-    { date: 'Day 10', value: 19400 },
-    { date: 'Day 15', value: 21200 },
-    { date: 'Day 20', value: 26400 },
-    { date: 'Day 25', value: 23100 },
-    { date: 'Day 30', value: 25800 },
-  ]).map((p: any) => ({
-    date: p.date.includes('T') ? new Date(p.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : p.date,
-    value: Math.round(Number(p.value || 0) * 10) / 10,
-    recovery: 85 + Math.round(Math.random() * 10),
+  const { data: records = [], isLoading: recordsLoading } = useQuery<PersonalRecordItem[]>({
+    queryKey: ['progress-records'],
+    queryFn: () => api.get('/progress/records').then((r) => r.data),
+  })
+
+  const currentYear = new Date().getFullYear()
+  const { data: calendar } = useQuery<{ year: number; data: CalendarDay[] }>({
+    queryKey: ['progress-calendar', currentYear],
+    queryFn: () =>
+      api.get('/progress/activity-calendar', { params: { year: currentYear } }).then((r) => r.data),
+  })
+
+  const { data: fatigue } = useQuery({
+    queryKey: ['fatigue'],
+    queryFn: () => api.get('/wearables/fatigue').then((r) => r.data).catch(() => null),
+  })
+
+  const { data: wearables = [] } = useQuery<WearableEntry[]>({
+    queryKey: ['wearable-data'],
+    queryFn: () => api.get('/wearables/data').then((r) => r.data).catch(() => []),
+  })
+
+  const chartData = (history?.data ?? []).map((p) => ({
+    date: p.date.includes('T')
+      ? new Date(p.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
+      : p.date.slice(5),
+    value: Math.round((Number(p.value) || 0) * 10) / 10,
   }))
 
-  const totalVolumeKg = summary?.total_volume_kg ?? 142850
-  const totalSessions = summary?.total_sessions ?? 42
-  const totalDurationHrs = summary ? Math.round(summary.total_duration_minutes / 60) : 38
-  const streakDays = summary?.current_streak_days ?? 18
+  const totalVolumeKg = Math.round(summary?.total_volume_kg ?? 0)
+  const totalSessions = summary?.total_sessions ?? 0
+  const totalDurationHrs = Math.round(((summary?.total_duration_minutes ?? 0) / 60) * 10) / 10
+  const streakDays = summary?.current_streak_days ?? 0
+
+  // Build 12-week (84-day) activity matrix ending today
+  const calendarMap = new Map<string, CalendarDay>()
+  for (const d of calendar?.data ?? []) {
+    calendarMap.set(d.date.slice(0, 10), d)
+  }
+  const heatmapDays = Array.from({ length: 84 }, (_, idx) => {
+    const dt = new Date()
+    dt.setDate(dt.getDate() - (83 - idx))
+    const iso = dt.toISOString().slice(0, 10)
+    const entry = calendarMap.get(iso)
+    return {
+      iso,
+      count: entry?.count ?? 0,
+      intensity: entry?.intensity ?? 0,
+    }
+  })
+
+  // Last 7 wearable readings for dual Sleep & HRV trend
+  const wearableTrend = [...wearables]
+    .slice(0, 7)
+    .reverse()
+    .map((w) => ({
+      date: w.recorded_at ? w.recorded_at.slice(5, 10) : '',
+      sleep: w.sleep_hours != null ? Number(w.sleep_hours) : null,
+      hrv: w.hrv_ms != null ? Math.round(Number(w.hrv_ms)) : null,
+    }))
+
+  const latestWearable = wearables[0]
+  const fatigueLevel = fatigue?.fatigue_level as string | undefined
+  const fatigueStyles =
+    fatigueLevel === 'RECOVERY'
+      ? 'bg-error-container text-on-error-container border-on-error/30'
+      : fatigueLevel === 'REDUCED'
+      ? 'bg-warning-container text-on-warning-container border-warning/30'
+      : 'bg-secondary-container text-on-secondary-container border-secondary/30'
+
+  const exportCsv = () => {
+    const headers = 'date,metric,value\n'
+    const rows = chartData.map((d) => `${d.date},${metric},${d.value}`).join('\n')
+    const blob = new Blob([headers + rows], { type: 'text/csv' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `fitgenius-progress-${metric}-${period}.csv`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
 
   return (
-    <div className="flex flex-col gap-6 pb-16 text-on-surface">
-      {/* Page Header & Filter Controls */}
-      <section className="flex flex-col xl:flex-row xl:items-end justify-between gap-4 pt-2">
+    <div className="space-y-6 pb-12">
+      {/* Header + Period Switcher + Export */}
+      <header className="flex flex-col xl:flex-row xl:items-end justify-between gap-4">
         <div>
-          <div className="flex items-center gap-2 mb-1.5">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-label-sm font-label-sm font-code-stat tracking-wider bg-primary-container/10 text-primary-container border border-primary-container/30 shadow-[0_0_12px_rgba(0,240,255,0.2)]">
-              <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
-              SYNAPSE NEURAL TELEMETRY v4.8
-            </span>
-            <span className="text-label-sm font-label-sm text-on-surface-variant">• Continuous Adaptive Modeling</span>
-          </div>
-          <h1 className="text-headline-lg font-headline-lg text-primary tracking-tight font-bold">
-            Biometric Progress &amp; Kinetic Telemetry Analytics
+          <p className="text-label-sm uppercase tracking-wider text-primary font-semibold">
+            Training Analytics &amp; Recovery
+          </p>
+          <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface mt-1">
+            Progress &amp; Telemetry
           </h1>
-          <p className="text-body-md font-body-md text-on-surface-variant max-w-3xl mt-1">
-            Multi-sensor neuromuscular tracking, kinetic tonnage, real-time pose quality trends, and predictive 1RM adaptation modeling.
+          <p className="text-body-md text-on-surface-variant mt-1">
+            Track workload progression, personal records, training consistency, and wearable recovery signals.
           </p>
         </div>
 
-        {/* Time-Range Switcher & Synced Mesocycle Controls */}
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-high/80 border border-outline-variant/30 text-label-sm font-label-sm">
-            <span className="w-2 h-2 rounded-full bg-secondary shadow-[0_0_8px_#4edea3]"></span>
-            <span className="text-on-surface-variant font-code-stat">Synthetic Bio-Sync • 99.8% Fidelity</span>
-          </div>
-
-          <div className="flex items-center p-1 rounded-lg bg-surface-container-low border border-outline-variant/40">
-            {PERIODS.map(p => (
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="inline-flex items-center p-1 rounded-xl bg-surface-container-low border border-outline-variant/30">
+            {PERIODS.map((p) => (
               <button
                 key={p}
+                type="button"
                 onClick={() => setPeriod(p)}
-                className={`px-3 py-1 text-label-sm font-label-sm rounded uppercase transition-all ${
+                className={`px-3 py-1.5 rounded-lg text-label-sm uppercase font-semibold transition-all ${
                   period === p
-                    ? 'bg-primary-container text-on-primary-container font-bold shadow-[0_0_12px_rgba(0,240,255,0.3)]'
-                    : 'text-on-surface-variant hover:text-primary'
+                    ? 'bg-primary text-on-primary'
+                    : 'text-on-surface-variant hover:text-on-surface'
                 }`}
               >
                 {p}
@@ -94,181 +188,281 @@ export default function ProgressPage() {
           </div>
 
           <button
-            onClick={() => {
-              const headers = "date,metric,value\n"
-              const rows = chartData.map((d: any) => `${d.date},${metric},${d.value}`).join("\n")
-              const blob = new Blob([headers + rows], { type: 'text/csv' })
-              const url = URL.createObjectURL(blob)
-              const a = document.createElement('a')
-              a.href = url
-              a.download = `fitgenius-progress-${metric}-${period}.csv`
-              a.click()
-            }}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-primary border border-outline-variant/40 text-label-sm font-label-sm transition-all"
-            title="Export CSV"
+            type="button"
+            onClick={exportCsv}
+            disabled={chartData.length === 0}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/35 text-on-surface text-label-lg font-medium disabled:opacity-40"
           >
-            <span className="material-symbols-outlined text-base">download</span>
+            <span className="material-symbols-outlined text-base text-primary" aria-hidden="true">
+              download
+            </span>
             <span>Export CSV</span>
           </button>
         </div>
+      </header>
+
+      {/* Top 4 KPI Bento Cards */}
+      <section aria-label="Lifetime training summary" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 tabular-nums">
+        <KpiPod
+          label="Total Volume Lifted"
+          value={summaryLoading ? '…' : `${totalVolumeKg.toLocaleString()} kg`}
+          subtext={`${summary?.sessions_this_month ?? 0} sessions this month`}
+          icon="fitness_center"
+          accent="primary"
+        />
+        <KpiPod
+          label="Completed Sessions"
+          value={summaryLoading ? '…' : String(totalSessions)}
+          subtext={`${summary?.sessions_this_week ?? 0} sessions this week`}
+          icon="task_alt"
+          accent="secondary"
+        />
+        <KpiPod
+          label="Training Time"
+          value={summaryLoading ? '…' : `${totalDurationHrs} hrs`}
+          subtext={`Avg ${Math.round(summary?.avg_session_duration_minutes ?? 0)} min / workout`}
+          icon="schedule"
+          accent="tertiary"
+        />
+        <KpiPod
+          label="Current Streak"
+          value={summaryLoading ? '…' : `${streakDays} days`}
+          subtext={`${Math.round(summary?.total_calories ?? 0).toLocaleString()} kcal burned total`}
+          icon="local_fire_department"
+          accent="primary"
+        />
       </section>
 
-      {/* TOP ROW: 4 BIO-KPI BENTO PODS */}
-      <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        {/* Card 1: Total Volume Moved */}
-        <div className="p-5 rounded-2xl bg-surface-container-low border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col justify-between shadow-lg">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-label-sm font-label-sm text-on-surface-variant tracking-wider uppercase">Accumulated Workload</span>
-              <h3 className="text-body-md font-body-md text-on-surface font-medium mt-0.5">Total Volume Moved</h3>
-            </div>
-            <span className="p-2 rounded-lg bg-primary-container/10 text-primary-container border border-primary-container/20">
-              <span className="material-symbols-outlined text-xl">fitness_center</span>
-            </span>
+      {/* Main Workload Trend Card */}
+      <section className="rounded-2xl bg-surface-container-low border border-outline-variant/30 p-6 space-y-5 shadow-lg">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="font-headline text-headline-md text-on-surface">
+              Workload &amp; Volume Trends
+            </h2>
+            <p className="text-body-sm text-on-surface-variant">
+              Persisted session metrics across the selected {period} window
+            </p>
           </div>
-          <div className="my-3 flex items-baseline justify-between">
-            <div className="text-stat-xl font-stat-xl text-primary tracking-tight font-bold">
-              {totalVolumeKg.toLocaleString()} <span className="text-label-md font-label-md text-on-surface-variant font-normal">kg</span>
-            </div>
-            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm font-label-sm font-semibold bg-secondary-container/20 text-secondary border border-secondary/30">
-              <span className="material-symbols-outlined text-xs">trending_up</span>
-              +12.4%
-            </div>
-          </div>
-          <div className="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant border-t border-outline-variant/20 pt-2">
-            <span>vs Prev Mesocycle</span>
-            <span className="font-code-stat text-secondary text-xs">{totalSessions} sessions</span>
+
+          <div className="flex flex-wrap gap-1.5 bg-surface-container p-1 rounded-xl border border-outline-variant/25">
+            {METRICS.map((m) => (
+              <button
+                key={m.key}
+                type="button"
+                onClick={() => setMetric(m.key)}
+                className={`px-3 py-1.5 rounded-lg text-label-sm font-medium transition-all ${
+                  metric === m.key
+                    ? 'bg-primary text-on-primary font-semibold'
+                    : 'text-on-surface-variant hover:text-on-surface'
+                }`}
+              >
+                {m.label}
+              </button>
+            ))}
           </div>
         </div>
 
-        {/* Card 2: Mean Rep Quality & Pose Score */}
-        <div className="p-5 rounded-2xl bg-surface-container-low border border-outline-variant/30 hover:border-secondary/40 transition-all flex flex-col justify-between shadow-lg">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-label-sm font-label-sm text-on-surface-variant tracking-wider uppercase">Computer Vision Analyzed</span>
-              <h3 className="text-body-md font-body-md text-on-surface font-medium mt-0.5">Mean Rep &amp; Pose Score</h3>
+        <div className="h-72 w-full">
+          {historyLoading ? (
+            <div className="h-full flex items-center justify-center"><LoadingSpinner /></div>
+          ) : chartData.length === 0 ? (
+            <div className="h-full rounded-xl bg-surface-container border border-dashed border-outline-variant/40 flex flex-col items-center justify-center gap-3 p-6 text-center">
+              <p className="text-title-md text-on-surface">No workout data recorded in this period</p>
+              <p className="text-body-sm text-on-surface-variant">
+                Complete a workout session to chart your {metric} trends here.
+              </p>
+              <Link
+                to="/workout/recommend"
+                className="px-4 py-2 rounded-xl bg-primary text-on-primary font-semibold text-label-lg"
+              >
+                Start a Workout
+              </Link>
             </div>
-            <span className="p-2 rounded-lg bg-secondary/10 text-secondary border border-secondary/20">
-              <span className="material-symbols-outlined text-xl">videocam</span>
-            </span>
-          </div>
-          <div className="my-3 flex items-center justify-between">
-            <div className="text-stat-xl font-stat-xl text-secondary tracking-tight font-bold">
-              94.2<span className="text-headline-sm font-headline-sm text-secondary">%</span>
-            </div>
-            <div className="relative w-12 h-12 flex items-center justify-center">
-              <svg className="w-12 h-12 -rotate-90" viewBox="0 0 36 36">
-                <path className="text-surface-container-highest" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" stroke="currentColor" strokeWidth="3" />
-                <path className="text-secondary stroke-current" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" fill="none" strokeDasharray="94.2, 100" strokeLinecap="round" strokeWidth="3" />
-              </svg>
-              <span className="absolute text-[10px] font-bold font-code-stat text-on-surface">{period}</span>
-            </div>
-          </div>
-          <div className="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant border-t border-outline-variant/20 pt-2">
-            <span className="text-secondary font-code-stat text-xs">+2.8% Biomechanical Efficiency</span>
-            <span className="text-on-surface-variant text-label-sm font-label-sm">4,812 Reps</span>
-          </div>
-        </div>
-
-        {/* Card 3: Autonomic Recovery Index */}
-        <div className="p-5 rounded-2xl bg-surface-container-low border border-outline-variant/30 hover:border-tertiary-container/40 transition-all flex flex-col justify-between shadow-lg">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-label-sm font-label-sm text-on-surface-variant tracking-wider uppercase">HRV &amp; Sleep Architecture</span>
-              <h3 className="text-body-md font-body-md text-on-surface font-medium mt-0.5">Autonomic Recovery Index</h3>
-            </div>
-            <span className="p-2 rounded-lg bg-tertiary-container/20 text-tertiary-container border border-tertiary-container/30">
-              <span className="material-symbols-outlined text-xl">ecg_heart</span>
-            </span>
-          </div>
-          <div className="my-3 flex items-baseline justify-between">
-            <div className="text-stat-xl font-stat-xl text-tertiary-container tracking-tight font-bold">
-              88.6<span className="text-headline-sm font-headline-sm text-on-surface-variant">%</span>
-            </div>
-            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm font-label-sm font-semibold bg-tertiary-container/20 text-tertiary-container border border-tertiary-container/30">
-              <span className="w-1.5 h-1.5 rounded-full bg-tertiary-container animate-pulse"></span>
-              Optimal
-            </div>
-          </div>
-          <div className="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant border-t border-outline-variant/20 pt-2">
-            <span>Parasympathetic Dominance</span>
-            <span className="font-code-stat text-primary text-xs">{streakDays}d Streak 🔥</span>
-          </div>
-        </div>
-
-        {/* Card 4: Caloric Kinetic Expenditure */}
-        <div className="p-5 rounded-2xl bg-surface-container-low border border-outline-variant/30 hover:border-primary-container/40 transition-all flex flex-col justify-between shadow-lg">
-          <div className="flex items-start justify-between">
-            <div>
-              <span className="text-label-sm font-label-sm text-on-surface-variant tracking-wider uppercase">Active Metabolic Output</span>
-              <h3 className="text-body-md font-body-md text-on-surface font-medium mt-0.5">Caloric Kinetic Expenditure</h3>
-            </div>
-            <span className="p-2 rounded-lg bg-surface-container-high text-primary-container border border-outline-variant/40">
-              <span className="material-symbols-outlined text-xl">local_fire_department</span>
-            </span>
-          </div>
-          <div className="my-3 flex items-baseline justify-between">
-            <div className="text-stat-xl font-stat-xl text-primary tracking-tight font-bold">
-              24,800 <span className="text-label-md font-label-md text-on-surface-variant font-normal">kcal</span>
-            </div>
-            <div className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-label-sm font-label-sm font-semibold bg-primary-container/10 text-primary-container border border-primary-container/30">
-              <span className="material-symbols-outlined text-xs">bolt</span>
-              +1,450 kcal Burn
-            </div>
-          </div>
-          <div className="flex items-center justify-between text-body-sm font-body-sm text-on-surface-variant border-t border-outline-variant/20 pt-2">
-            <span>{totalDurationHrs}h Total Training</span>
-            <span className="font-code-stat text-secondary text-label-sm font-label-sm">Zone 4 Strain</span>
-          </div>
+          ) : metric === 'sessions' ? (
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={chartData} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#262a33" />
+                <XAxis dataKey="date" stroke="#849495" fontSize={11} tickLine={false} />
+                <YAxis stroke="#849495" fontSize={11} tickLine={false} allowDecimals={false} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#1c2028',
+                    borderColor: '#3b494b',
+                    borderRadius: '12px',
+                    color: '#dfe2ee',
+                    fontSize: '12px',
+                  }}
+                />
+                <Bar dataKey="value" fill="#4edea3" radius={[6, 6, 0, 0]} />
+              </BarChart>
+            </ResponsiveContainer>
+          ) : (
+            <ResponsiveContainer width="100%" height="100%">
+              <AreaChart data={chartData} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="progressMetricGradient" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="5%" stopColor="#00f0ff" stopOpacity={0.35} />
+                    <stop offset="95%" stopColor="#00f0ff" stopOpacity={0.0} />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid strokeDasharray="3 3" stroke="#262a33" />
+                <XAxis dataKey="date" stroke="#849495" fontSize={11} tickLine={false} />
+                <YAxis stroke="#849495" fontSize={11} tickLine={false} />
+                <Tooltip
+                  contentStyle={{
+                    backgroundColor: '#1c2028',
+                    borderColor: '#3b494b',
+                    borderRadius: '12px',
+                    color: '#dfe2ee',
+                    fontSize: '12px',
+                  }}
+                />
+                <Area
+                  type="monotone"
+                  dataKey="value"
+                  stroke="#00f0ff"
+                  strokeWidth={2.5}
+                  fillOpacity={1}
+                  fill="url(#progressMetricGradient)"
+                />
+              </AreaChart>
+            </ResponsiveContainer>
+          )}
         </div>
       </section>
 
-      {/* MID SECTION: CHARTS & MUSCLE MATRIX (65% / 35%) */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left / Main Wide Panel (65% width = 8 cols) */}
-        <div className="lg:col-span-8 p-6 rounded-3xl bg-surface-container-low border border-outline-variant/30 shadow-xl flex flex-col gap-6">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      {/* Personal Records 2x2 Grid + 12-Week Activity Consistency Heatmap */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Personal Records (6 cols) */}
+        <section className="lg:col-span-6 rounded-2xl bg-surface-container-low border border-outline-variant/30 p-6 space-y-4">
+          <div className="flex items-center justify-between">
             <div>
-              <div className="flex items-center gap-2">
-                <span className="font-label-sm text-label-sm text-primary uppercase font-bold tracking-wider">Dynamic Neuromuscular Curve</span>
-                <span className="w-1.5 h-1.5 rounded-full bg-primary-container animate-pulse"></span>
-              </div>
-              <h2 className="font-headline-sm text-headline-sm text-on-surface mt-0.5">
-                Overload &amp; Kinetic Tonnage Progression
-              </h2>
+              <h2 className="font-headline text-headline-md text-on-surface">Personal Records</h2>
+              <p className="text-body-sm text-on-surface-variant">
+                Heaviest logged working weights across exercises
+              </p>
             </div>
+            <span className="material-symbols-outlined text-2xl text-warning" aria-hidden="true">
+              emoji_events
+            </span>
+          </div>
 
-            {/* Metric Tabs */}
-            <div className="flex flex-wrap gap-1.5 bg-surface-container p-1 rounded-xl border border-outline-variant/30">
-              {METRICS.map(m => (
-                <button
-                  key={m.key}
-                  onClick={() => setMetric(m.key)}
-                  className={`px-3 py-1 rounded-lg text-xs font-label-md transition-all ${
-                    metric === m.key
-                      ? 'bg-primary-container text-on-primary-container font-bold shadow-[0_0_12px_rgba(0,240,255,0.3)]'
-                      : 'text-on-surface-variant hover:text-on-surface'
-                  }`}
+          {recordsLoading ? (
+            <div className="py-10 flex justify-center"><LoadingSpinner /></div>
+          ) : records.length === 0 ? (
+            <div className="rounded-xl bg-surface-container border border-dashed border-outline-variant/40 p-6 text-center text-body-sm text-on-surface-variant">
+              Complete weighted sets during workouts to record your personal bests.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 tabular-nums">
+              {records.slice(0, 6).map((pr) => (
+                <article
+                  key={pr.exercise_id}
+                  className="rounded-xl bg-surface-container border border-outline-variant/25 p-4 space-y-1.5"
                 >
-                  {m.label}
-                </button>
+                  <p className="text-title-md text-on-surface truncate">{pr.exercise_name}</p>
+                  <p className="font-display text-headline-md text-primary font-bold">
+                    {pr.record_weight_kg != null ? `${pr.record_weight_kg} kg` : 'Bodyweight'}
+                    {pr.record_reps != null ? ` × ${pr.record_reps}` : ''}
+                  </p>
+                  <p className="text-label-sm text-on-surface-variant">
+                    {pr.achieved_at ? new Date(pr.achieved_at).toLocaleDateString() : 'Logged PR'}
+                  </p>
+                </article>
               ))}
             </div>
+          )}
+        </section>
+
+        {/* Activity Consistency Heatmap (6 cols) */}
+        <section className="lg:col-span-6 rounded-2xl bg-surface-container-low border border-outline-variant/30 p-6 space-y-4">
+          <div className="flex items-center justify-between">
+            <div>
+              <h2 className="font-headline text-headline-md text-on-surface">
+                Activity Consistency
+              </h2>
+              <p className="text-body-sm text-on-surface-variant">
+                12-week workout cadence ({currentYear})
+              </p>
+            </div>
+            <div className="flex items-center gap-1.5 text-[11px] text-on-surface-variant">
+              <span>Less</span>
+              <span className="w-3 h-3 rounded-sm bg-surface-container-high" />
+              <span className="w-3 h-3 rounded-sm bg-secondary/35" />
+              <span className="w-3 h-3 rounded-sm bg-secondary/70" />
+              <span className="w-3 h-3 rounded-sm bg-primary" />
+              <span>More</span>
+            </div>
           </div>
 
-          {/* Recharts Area & Bar Chart */}
-          <div className="h-72 w-full">
-            {historyLoading ? (
-              <div className="h-full flex items-center justify-center"><LoadingSpinner /></div>
-            ) : (
+          <div
+            className="grid grid-cols-12 gap-1.5 pt-1"
+            role="img"
+            aria-label="84-day workout consistency heatmap"
+          >
+            {heatmapDays.map((day) => {
+              const colorClass =
+                day.intensity === 0
+                  ? 'bg-surface-container-high border-outline-variant/20'
+                  : day.intensity === 1
+                  ? 'bg-secondary/40 border-secondary/30'
+                  : day.intensity === 2
+                  ? 'bg-secondary/75 border-secondary/60'
+                  : 'bg-primary border-primary shadow-[0_0_8px_rgba(0,240,255,0.35)]'
+              return (
+                <div
+                  key={day.iso}
+                  title={`${day.iso}: ${day.count} workout(s)`}
+                  className={`aspect-square rounded-sm border ${colorClass}`}
+                />
+              )
+            })}
+          </div>
+          <p className="text-body-sm text-on-surface-variant">
+            {heatmapDays.filter((d) => d.count > 0).length} active days in the past 12 weeks.
+          </p>
+        </section>
+      </div>
+
+      {/* Wearable Recovery Summary & 7-Day Sleep/HRV Chart */}
+      <section className="rounded-2xl bg-surface-container-low border border-outline-variant/30 p-6 space-y-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2">
+              <h2 className="font-headline text-headline-md text-on-surface">
+                Wearable Recovery Summary
+              </h2>
+              {fatigueLevel && (
+                <span className={`px-2.5 py-0.5 rounded-full border text-label-sm font-semibold ${fatigueStyles}`}>
+                  {fatigueLevel}
+                </span>
+              )}
+            </div>
+            <p className="text-body-sm text-on-surface-variant">
+              {fatigue?.recommendation_note ||
+                'Connect or log recovery telemetry in Wearables to unlock Sleep and HRV trends.'}
+            </p>
+          </div>
+          <Link
+            to="/wearables"
+            className="px-4 py-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/30 text-primary text-label-lg font-medium"
+          >
+            Open Wearables →
+          </Link>
+        </div>
+
+        {wearableTrend.length > 0 ? (
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+            <div className="lg:col-span-4 grid grid-cols-2 gap-3 tabular-nums">
+              <MiniStat label="Recovery" value={latestWearable?.recovery_score != null ? `${latestWearable.recovery_score}%` : '—'} />
+              <MiniStat label="HRV" value={latestWearable?.hrv_ms != null ? `${Math.round(latestWearable.hrv_ms)} ms` : '—'} />
+              <MiniStat label="Resting HR" value={latestWearable?.resting_heart_rate != null ? `${latestWearable.resting_heart_rate} bpm` : '—'} />
+              <MiniStat label="Sleep" value={latestWearable?.sleep_hours != null ? `${latestWearable.sleep_hours} h` : '—'} />
+            </div>
+            <div className="lg:col-span-8 h-48">
               <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={chartData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
-                  <defs>
-                    <linearGradient id="metricGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#00f0ff" stopOpacity={0.4} />
-                      <stop offset="95%" stopColor="#00f0ff" stopOpacity={0.0} />
-                    </linearGradient>
-                  </defs>
+                <LineChart data={wearableTrend} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#262a33" />
                   <XAxis dataKey="date" stroke="#849495" fontSize={11} tickLine={false} />
                   <YAxis stroke="#849495" fontSize={11} tickLine={false} />
@@ -281,145 +475,69 @@ export default function ProgressPage() {
                       fontSize: '12px',
                     }}
                   />
-                  <Area type="monotone" dataKey="value" stroke="#00f0ff" strokeWidth={2.5} fillOpacity={1} fill="url(#metricGradient)" />
-                </AreaChart>
+                  <Line type="monotone" dataKey="hrv" name="HRV (ms)" stroke="#00f0ff" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="sleep" name="Sleep (hrs)" stroke="#4edea3" strokeWidth={2} dot={{ r: 3 }} />
+                </LineChart>
               </ResponsiveContainer>
-            )}
+            </div>
           </div>
+        ) : (
+          <div className="rounded-xl bg-surface-container border border-dashed border-outline-variant/40 p-5 text-body-sm text-on-surface-variant">
+            No wearable readings logged yet. Visit the <Link to="/wearables" className="text-primary underline">Wearables</Link> page to add a reading.
+          </div>
+        )}
 
-          {/* Chart Legend & Summary Metrics */}
-          <div className="grid grid-cols-3 gap-3 pt-3 border-t border-surface-container-highest font-mono text-xs text-center">
-            <div className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/10">
-              <span className="text-on-surface-variant text-[11px] block">Avg Intensity</span>
-              <span className="font-bold text-primary text-sm mt-0.5 block">82% 1RM</span>
-            </div>
-            <div className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/10">
-              <span className="text-on-surface-variant text-[11px] block">Density Rate</span>
-              <span className="font-bold text-secondary text-sm mt-0.5 block">412 kg / min</span>
-            </div>
-            <div className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/10">
-              <span className="text-on-surface-variant text-[11px] block">Rest Efficiency</span>
-              <span className="font-bold text-tertiary-container text-sm mt-0.5 block">91% In-Window</span>
-            </div>
-          </div>
-        </div>
-
-        {/* Right Panel (35% width = 4 cols): Muscle Group Fatigue Matrix */}
-        <div className="lg:col-span-4 p-6 rounded-3xl bg-surface-container-low border border-outline-variant/30 shadow-xl flex flex-col gap-5">
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="font-label-sm text-label-sm text-secondary uppercase font-bold tracking-wider">Electromyographic (EMG)</span>
-              <h2 className="font-headline-sm text-headline-sm text-on-surface mt-0.5">Muscle Fatigue Matrix</h2>
-            </div>
-            <span className="material-symbols-outlined text-secondary text-xl">analytics</span>
-          </div>
-
-          <div className="flex flex-col gap-3.5">
-            {[
-              { muscle: 'Pectorals (Chest)', pct: 92, state: 'High Hypertrophic Adaptation', color: 'bg-primary-container text-primary-container' },
-              { muscle: 'Latissimus & Upper Back', pct: 85, state: 'Optimal Overload • Ready for Deadlifts', color: 'bg-secondary text-secondary' },
-              { muscle: 'Deltoids & Shoulders', pct: 88, state: 'Stabilized • Mild Anterior Strain', color: 'bg-primary-container text-primary-container' },
-              { muscle: 'Quadriceps', pct: 78, state: 'Recovering • Glycogen Repleted', color: 'bg-secondary text-secondary' },
-              { muscle: 'Hamstrings & Glutes', pct: 64, state: 'Deload Recommended • +14h Needed', color: 'bg-error text-error', alert: true },
-            ].map((m, idx) => (
-              <div key={idx} className="p-3.5 rounded-xl bg-surface-container border border-outline-variant/20 flex flex-col gap-1.5">
-                <div className="flex items-center justify-between text-xs">
-                  <span className="font-bold text-on-surface">{m.muscle}</span>
-                  <span className={`font-mono font-bold ${m.alert ? 'text-error' : 'text-secondary'}`}>{m.pct}%</span>
-                </div>
-                <div className="w-full bg-surface-container-highest h-2 rounded-full overflow-hidden">
-                  <div className={`h-full rounded-full ${m.alert ? 'bg-error shadow-[0_0_8px_rgba(255,180,171,0.6)]' : 'bg-gradient-to-r from-primary-container to-secondary'}`} style={{ width: `${m.pct}%` }}></div>
-                </div>
-                <span className="text-[11px] text-on-surface-variant font-mono">{m.state}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+        <p className="text-label-sm text-on-surface-variant border-t border-outline-variant/20 pt-3">
+          Wellness metrics only — not a medical diagnosis or treatment plan. Consult a qualified clinician for medical concerns.
+        </p>
       </section>
+    </div>
+  )
+}
 
-      {/* LOWER SECTION: 1RM PROGRESSION MATRIX & DELOAD ADVISOR */}
-      <section className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left Panel (7 cols): Estimated 1RM Progression Matrix */}
-        <div className="lg:col-span-7 p-6 rounded-3xl bg-surface-container-low border border-outline-variant/30 shadow-xl flex flex-col gap-4">
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="font-label-sm text-label-sm text-primary uppercase font-bold tracking-wider">VBT-Calibrated Telemetry</span>
-              <h2 className="font-headline-sm text-headline-sm text-on-surface mt-0.5">Estimated 1RM Progression Matrix</h2>
-            </div>
-            <span className="px-2.5 py-1 rounded-full text-xs font-mono bg-surface-container-high text-secondary border border-secondary/30">
-              Velocity Tracked
-            </span>
-          </div>
+function KpiPod({
+  label,
+  value,
+  subtext,
+  icon,
+  accent,
+}: {
+  label: string
+  value: string
+  subtext: string
+  icon: string
+  accent: 'primary' | 'secondary' | 'tertiary'
+}) {
+  const badgeStyle =
+    accent === 'primary'
+      ? 'bg-primary-container text-on-primary-container'
+      : accent === 'secondary'
+      ? 'bg-secondary-container text-on-secondary-container'
+      : 'bg-tertiary-container text-on-tertiary-container'
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono" aria-label="1RM Progression">
-              <thead>
-                <tr className="border-b border-surface-container-highest text-on-surface-variant uppercase text-[11px]">
-                  <th className="p-3">Compound Lift</th>
-                  <th className="p-3 text-right">Current 1RM</th>
-                  <th className="p-3 text-right">Gain / Projection</th>
-                  <th className="p-3 text-right">Bar Velocity</th>
-                  <th className="p-3 text-right">Stability</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-surface-container-highest/40">
-                {[
-                  { lift: 'Barbell Back Squat', rm: '165 kg', gain: '+7.5 kg (+4.8%)', vel: '0.42 m/s', stab: '96%' },
-                  { lift: 'Conventional Deadlift', rm: '195 kg', gain: '+10.0 kg (+5.4%)', vel: '0.38 m/s', stab: '92%' },
-                  { lift: 'Incline Bench Press', rm: '125 kg', gain: '+5.0 kg (+4.2%)', vel: '0.45 m/s', stab: '95%' },
-                  { lift: 'Overhead Standing Press', rm: '82.5 kg', gain: '+2.5 kg (+3.1%)', vel: '0.40 m/s', stab: '89%' },
-                ].map((row, idx) => (
-                  <tr key={idx} className="hover:bg-surface-container/40 transition-colors">
-                    <td className="p-3 font-bold text-on-surface flex items-center gap-2">
-                      <span className="material-symbols-outlined text-primary text-base">exercise</span>
-                      {row.lift}
-                    </td>
-                    <td className="p-3 text-right text-primary font-bold text-sm">{row.rm}</td>
-                    <td className="p-3 text-right text-secondary">{row.gain}</td>
-                    <td className="p-3 text-right text-on-surface-variant">{row.vel}</td>
-                    <td className="p-3 text-right text-tertiary-container font-semibold">{row.stab}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
+  return (
+    <article className="rounded-2xl bg-surface-container-low border border-outline-variant/25 p-5 flex flex-col justify-between gap-3">
+      <div className="flex items-start justify-between gap-2">
+        <span className="text-label-sm uppercase tracking-wider text-on-surface-variant font-medium">
+          {label}
+        </span>
+        <span className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${badgeStyle}`}>
+          <span className="material-symbols-outlined text-lg" aria-hidden="true">{icon}</span>
+        </span>
+      </div>
+      <p className="font-display text-stat-xl text-on-surface">{value}</p>
+      <p className="text-body-sm text-on-surface-variant border-t border-outline-variant/20 pt-2">
+        {subtext}
+      </p>
+    </article>
+  )
+}
 
-        {/* Right Panel (5 cols): Autonomous AI Periodization Deload Advisor */}
-        <div className="lg:col-span-5 p-6 rounded-3xl bg-surface-container-low border border-tertiary-container/30 shadow-xl flex flex-col gap-4 relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-tertiary-container/10 rounded-full blur-3xl pointer-events-none"></div>
-
-          <div className="flex items-center gap-2">
-            <span className="w-8 h-8 rounded-xl bg-tertiary-container/20 text-tertiary-container border border-tertiary-container/30 flex items-center justify-center">
-              <span className="material-symbols-outlined text-base">psychology</span>
-            </span>
-            <div>
-              <span className="text-[11px] font-mono text-tertiary-container uppercase font-bold tracking-wider">Coach Genesis Synthesis</span>
-              <h3 className="font-headline-sm text-headline-sm text-on-surface">Autonomous Periodization Advisor</h3>
-            </div>
-          </div>
-
-          <p className="text-body-md text-body-md text-on-surface leading-relaxed text-sm">
-            &ldquo;Parth, your 30-day kinetic tonnage has surged <strong className="text-secondary">+12.4%</strong> while hamstring motor unit recovery has dipped to 64%. Your neuromuscular fatigue index suggests initiating a 4-day active deload protocol on Monday to maximize supercompensation.&rdquo;
-          </p>
-
-          <div className="p-3.5 rounded-xl bg-surface-container border border-outline-variant/20 flex flex-col gap-1">
-            <span className="text-[11px] font-mono text-on-surface-variant uppercase">Recommended Protocol</span>
-            <span className="text-xs font-bold text-primary font-mono">Microcycle 5: Active Recovery &amp; Tension Taper</span>
-            <span className="text-[11px] text-on-surface-variant">-35% total volume, maintain 80% intensity across compound lifts.</span>
-          </div>
-
-          <div className="flex items-center gap-3 pt-1">
-            <button
-              onClick={() => setAlertDismissed(true)}
-              className="flex-1 py-3 px-4 rounded-xl bg-primary-container text-on-primary-container font-bold text-xs shadow-[0_0_16px_rgba(0,240,255,0.3)] hover:brightness-110 transition-all flex items-center justify-center gap-1.5"
-            >
-              <span className="material-symbols-outlined text-sm">calendar_month</span>
-              {alertDismissed ? 'Protocol Scheduled' : 'Schedule AI Deload Protocol'}
-            </button>
-          </div>
-        </div>
-      </section>
+function MiniStat({ label, value }: { label: string; value: string }) {
+  return (
+    <div className="rounded-xl bg-surface-container border border-outline-variant/20 p-3">
+      <p className="text-label-sm text-on-surface-variant uppercase">{label}</p>
+      <p className="font-display text-title-lg text-on-surface mt-0.5">{value}</p>
     </div>
   )
 }

@@ -80,7 +80,7 @@ export default function ExercisesPage() {
         <button
           type="button"
           onClick={() => navigate('/workout/recommend')}
-          className="self-start rounded-xl bg-primary-container px-4 py-2.5 font-semibold text-on-primary-container lg:self-auto"
+          className="self-start rounded-xl bg-primary px-4 py-2.5 font-semibold text-on-primary hover:brightness-110 lg:self-auto"
         >
           Open workout planner
         </button>
@@ -131,7 +131,7 @@ export default function ExercisesPage() {
       {isLoading ? (
         <div role="status" className="flex justify-center rounded-2xl bg-surface-container-low p-12"><LoadingSpinner size="lg" /></div>
       ) : isError ? (
-        <p role="alert" className="rounded-xl border border-error/30 bg-error-container/10 p-4 text-sm text-error">
+        <p role="alert" className="rounded-xl border border-on-error/30 bg-error-container/30 p-4 text-sm text-on-error">
           Could not load exercises: {getErrorMessage(error)}
         </p>
       ) : exercises.length === 0 ? (
@@ -190,7 +190,7 @@ function FilterGroup({ label, children }: { label: string; children: ReactNode }
 }
 
 function FilterChip({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
-  return <button type="button" aria-pressed={selected} onClick={onClick} className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${selected ? 'border-primary-container bg-primary-container text-on-primary-container' : 'border-outline-variant/30 bg-surface-container text-on-surface-variant hover:text-on-surface'}`}>{children}</button>
+  return <button type="button" aria-pressed={selected} onClick={onClick} className={`rounded-full border px-3 py-1.5 text-xs font-semibold transition ${selected ? 'bg-primary-container text-on-primary-container' : 'border-outline-variant/30 bg-surface-container text-on-surface-variant hover:text-on-surface'}`}>{children}</button>
 }
 
 function ExerciseDetails({ exercise }: { exercise: Exercise }) {

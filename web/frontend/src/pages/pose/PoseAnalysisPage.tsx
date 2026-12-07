@@ -710,7 +710,7 @@ export default function PoseAnalysisPage() {
           <p className="text-primary font-label-sm uppercase tracking-widest">
             Computer vision studio
           </p>
-          <h1 className="text-3xl font-bold text-on-surface">Pose Tracker</h1>
+          <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface">Pose Tracker</h1>
           <p className="mt-1 text-on-surface-variant">
             Live form cues, automatic rep counting, and saved set scores. Camera frames are
             processed in your browser. If you enable Check My Form, up to 3 frames from one rep
@@ -742,14 +742,14 @@ export default function PoseAnalysisPage() {
             </select>
           </label>
           <span
-            className="inline-flex items-center gap-1.5 rounded-full bg-secondary-container/20 px-3 py-1 text-xs font-semibold text-secondary"
+            className="inline-flex items-center gap-1.5 rounded-full border border-secondary/30 bg-secondary-container/70 px-3 py-1 text-xs font-semibold text-on-secondary-container"
             role="status"
           >
             <Camera className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Required camera angle: {definition.cameraAngle}</span>
           </span>
           {exerciseQuery.isError && (
-            <p role="alert" className="flex items-center gap-2 text-sm text-error">
+            <p role="alert" className="flex items-center gap-2 text-sm text-on-error">
               Could not load the exercise catalog — showing the default set.
               <button
                 type="button"
@@ -765,7 +765,7 @@ export default function PoseAnalysisPage() {
 
       <div className="grid gap-6 xl:grid-cols-[minmax(0,1.8fr)_minmax(320px,1fr)]">
         <section className="flex flex-col gap-4">
-          <div className="relative aspect-video overflow-hidden rounded-2xl bg-surface-container-lowest">
+          <div className="relative aspect-video overflow-hidden rounded-2xl border border-outline-variant/30 bg-surface-container-lowest shadow-2xl">
             <video
               ref={videoRef}
               muted
@@ -791,7 +791,7 @@ export default function PoseAnalysisPage() {
                 <button
                   type="button"
                   onClick={() => void startCamera()}
-                  className="mx-auto rounded-lg bg-primary-container px-5 py-2.5 text-sm font-bold text-on-primary-container"
+                  className="mx-auto rounded-xl bg-primary px-5 py-2.5 text-sm font-bold text-on-primary hover:brightness-110 shadow-[0_0_18px_rgba(0,240,255,0.28)] transition-all"
                 >
                   Start camera
                 </button>
@@ -844,11 +844,11 @@ export default function PoseAnalysisPage() {
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 rounded-xl bg-surface-container-low p-4">
+          <div className="flex flex-wrap items-center gap-3 rounded-2xl border border-outline-variant/25 bg-surface-container-low p-4">
             <button
               type="button"
               onClick={() => (cameraActive ? stopCamera() : void startCamera())}
-              className="rounded-lg bg-primary-container px-4 py-2 font-semibold text-on-primary-container"
+              className="rounded-xl bg-primary px-4 py-2 font-semibold text-on-primary hover:brightness-110 transition-all"
             >
               {cameraActive ? 'Stop camera' : 'Start camera'}
             </button>
@@ -1023,7 +1023,7 @@ export default function PoseAnalysisPage() {
         </section>
 
         <aside className="flex flex-col gap-4">
-          <section className="rounded-xl bg-surface-container-low p-5">
+          <section className="rounded-2xl border border-outline-variant/25 bg-surface-container-low p-5">
             <div className="flex items-center justify-between">
               <h2 className="font-semibold text-on-surface">Session set</h2>
               <span className="text-sm text-primary">{currentEntry.name}</span>
@@ -1053,7 +1053,7 @@ export default function PoseAnalysisPage() {
               type="button"
               disabled={saveSet.isPending || saved || sessionEnded}
               onClick={completeSet}
-              className="mt-4 w-full rounded-lg bg-primary-container px-4 py-3 font-bold text-on-primary-container disabled:cursor-not-allowed disabled:opacity-40"
+              className="mt-4 w-full rounded-xl bg-primary px-4 py-3 font-bold text-on-primary hover:brightness-110 transition-all disabled:cursor-not-allowed disabled:opacity-40"
             >
               {saveSet.isPending
                 ? 'Saving…'
@@ -1196,7 +1196,7 @@ export default function PoseAnalysisPage() {
             </section>
           )}
 
-          <section className="rounded-xl bg-surface-container-low p-5">
+          <section className="rounded-2xl border border-outline-variant/25 bg-surface-container-low p-5">
             <h2 className="font-semibold text-on-surface">Recent pose sets</h2>
             {history.length ? (
               <ul className="mt-3 divide-y divide-outline-variant/30">
@@ -1232,7 +1232,7 @@ export default function PoseAnalysisPage() {
             )}
           </section>
 
-          <section className="rounded-xl bg-surface-container-low p-5">
+          <section className="rounded-2xl border border-outline-variant/25 bg-surface-container-low p-5">
             <h2 className="font-semibold text-on-surface">Tracking tips</h2>
             <ul className="mt-2 list-disc space-y-1 pl-5 text-sm text-on-surface-variant">
               <li>Place the camera far enough away to show your full body.</li>
@@ -1248,9 +1248,9 @@ export default function PoseAnalysisPage() {
 
 function Metric({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-xl bg-surface-container p-4">
+    <div className="rounded-2xl border border-outline-variant/25 bg-surface-container p-4">
       <p className="text-xs uppercase text-on-surface-variant">{label}</p>
-      <p className="mt-1 font-semibold text-on-surface">{value}</p>
+      <p className="mt-1 font-semibold text-on-surface tabular-nums">{value}</p>
     </div>
   )
 }

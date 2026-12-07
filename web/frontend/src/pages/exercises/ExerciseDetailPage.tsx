@@ -29,7 +29,7 @@ export default function ExerciseDetailPage() {
         icon={Dumbbell}
         title="Movement not found"
         description="This movement may have been archived or removed from the neural atlas."
-        action={<button onClick={() => navigate('/exercises')} className="px-4 py-2 rounded-xl bg-primary-container text-on-primary-container font-bold text-sm mt-4">Back to movement atlas</button>}
+        action={<button onClick={() => navigate('/exercises')} className="px-4 py-2 rounded-xl bg-primary text-on-primary font-bold text-sm mt-4">Back to movement atlas</button>}
       />
     </div>
   )
@@ -74,7 +74,7 @@ export default function ExerciseDetailPage() {
 
           <button
             onClick={() => navigate('/workout/pose')}
-            className="shrink-0 px-5 py-3 rounded-xl bg-gradient-to-r from-primary-container to-secondary text-on-primary-container font-bold text-sm shadow-[0_0_20px_rgba(0,240,255,0.3)] hover:brightness-110 active:scale-95 transition-all flex items-center gap-2"
+            className="shrink-0 px-5 py-3 rounded-xl bg-gradient-to-r from-primary to-secondary text-on-primary font-bold text-sm shadow-[0_0_20px_rgba(0,240,255,0.3)] hover:brightness-110 active:scale-95 transition-all flex items-center gap-2"
           >
             <span className="material-symbols-outlined text-lg">videocam</span>
             <span>Track Form Live (Pose AI)</span>
@@ -89,7 +89,7 @@ export default function ExerciseDetailPage() {
           </div>
           <div className="p-3 rounded-xl bg-surface-container border border-outline-variant/20">
             <span className="text-[10px] text-on-surface-variant uppercase block">Prescribed Reps</span>
-            <span className="text-lg font-bold text-primary-container">{exercise.default_reps ?? (exercise.default_duration_seconds ? `${exercise.default_duration_seconds}s` : '8-10')}</span>
+            <span className="text-lg font-bold text-primary">{exercise.default_reps ?? (exercise.default_duration_seconds ? `${exercise.default_duration_seconds}s` : '8-10')}</span>
           </div>
           <div className="p-3 rounded-xl bg-surface-container border border-outline-variant/20">
             <span className="text-[10px] text-on-surface-variant uppercase block">Intra-Set Rest</span>
@@ -97,7 +97,7 @@ export default function ExerciseDetailPage() {
           </div>
           <div className="p-3 rounded-xl bg-surface-container border border-outline-variant/20">
             <span className="text-[10px] text-on-surface-variant uppercase block">Metabolic Burn</span>
-            <span className="text-lg font-bold text-tertiary-container">{exercise.calories_per_minute ? `~${exercise.calories_per_minute} kcal/m` : '~8 kcal/m'}</span>
+            <span className="text-lg font-bold text-tertiary">{exercise.calories_per_minute ? `~${exercise.calories_per_minute} kcal/m` : '~8 kcal/m'}</span>
           </div>
         </div>
       </div>
@@ -115,7 +115,7 @@ export default function ExerciseDetailPage() {
                 <p className="text-xs font-mono text-secondary uppercase tracking-wider mb-2 font-bold">Primary Agonist Drivers</p>
                 <div className="flex flex-wrap gap-2">
                   {exercise.primary_muscles.map((m: string) => (
-                    <span key={m} className="px-3 py-1 rounded-full text-xs font-semibold bg-primary-container/15 text-primary-container border border-primary-container/30">
+                    <span key={m} className="px-3 py-1 rounded-full text-xs font-semibold bg-primary/15 text-primary border border-primary/30">
                       {m}
                     </span>
                   ))}
@@ -148,7 +148,7 @@ export default function ExerciseDetailPage() {
           <ol className="space-y-3">
             {exercise.instructions.map((step: string, i: number) => (
               <li key={i} className="flex gap-3 text-sm text-on-surface-variant leading-relaxed p-3 rounded-xl bg-surface-container border border-outline-variant/20">
-                <span className="w-6 h-6 rounded-lg bg-primary-container/20 text-primary-container font-mono font-bold text-xs flex items-center justify-center shrink-0">
+                <span className="w-6 h-6 rounded-lg bg-primary/20 text-primary font-mono font-bold text-xs flex items-center justify-center shrink-0">
                   {i + 1}
                 </span>
                 <span>{step}</span>

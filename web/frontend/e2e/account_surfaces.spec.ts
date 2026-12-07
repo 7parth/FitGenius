@@ -379,3 +379,125 @@ test('pose tracker displays camera angle, CANT CHECK before start, and zero-rep 
   await page.getByRole('button', { name: 'Save Set 1' }).click()
   await expect(page.getByText(/No reps were counted in this set/i)).toBeVisible()
 })
+
+test('stitch screens render live dashboard, progress, and wearable recovery surfaces', async ({ page }) => {
+  await signIn(page)
+  await mockEmptyBackend(page)
+
+  let wearables: Record<string, unknown>[] = []
+  await page.route('**/api/progress/summary', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        total_sessions: 14,
+        total_duration_minutes: 620,
+        total_volume_kg: 18400,
+        total_calories: 5200,
+        avg_session_duration_minutes: 44,
+        sessions_this_week: 3,
+        sessions_this_month: 11,
+        current_streak_days: 5,
+      }),
+    }),
+  )
+  await page.route('**/api/progress/history**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        metric: 'volume',
+        period: '30d',
+        data: [{ date: '2026-11-01', value: 2400 }],
+      }),
+    }),
+  )
+  await page.route('**/api/progress/records', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify([
+        {
+          exercise_id: 'ex-1',
+          exercise_name: 'Barbell Squat',
+          record_weight_kg: 100,
+          record_reps: 5,
+          achieved_at: '2026-11-05T12:00:00Z',
+        },
+      ]),
+    }),
+  )
+  await page.route('**/api/progress/activity-calendar**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ year: 2026, data: [] }),
+    }),
+  )
+  await page.route('**/api/nutrition/today**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        log_date: '2026-11-07',
+        total_calories: 1400,
+        total_protein_g: 95,
+        total_carbs_g: 140,
+        total_fat_g: 42,
+        goal: { target_calories: 2200, target_protein_g: 150, target_carbs_g: 220, target_fat_g: 70, dietary_preference: 'balanced' },
+        logs: [],
+      }),
+    }),
+  )
+  await page.route('**/api/gamification/summary', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ total_points: 450, points_to_next_level: 150, level: 3, current_streak_days: 5 }),
+    }),
+  )
+  await page.route('**/api/wearables/data**', async (route) => {
+    if (route.request().method() === 'POST') {
+      const body = route.request().postDataJSON()
+      const created = { id: 'w-1', ...body, fatigue_level: 'NORMAL' }
+      wearables = [created, ...wearables]
+      return route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify(created) })
+    }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(wearables) })
+  })
+  await page.route('**/api/wearables/fatigue', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        fatigue_level: wearables.length ? 'NORMAL' : null,
+        recommendation_note: wearables.length ? 'Recovered and ready to train.' : 'No wearable readings yet.',
+      }),
+    }),
+  )
+
+  await page.goto('/dashboard')
+  await expect(page.getByRole('heading', { name: /Welcome back, Surfaces/i })).toBeVisible()
+  await expect(page.getByText('Workouts This Week')).toBeVisible()
+  await expect(page.getByText('Nutrition Today')).toBeVisible()
+  await expect(page.getByText('Pose Tracker Studio')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Activity Tracking' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Training Progress' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Heart Rate' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Readiness' })).toBeVisible()
+  await page.getByRole('tab', { name: 'side' }).click()
+  await expect(page.getByText('Knee Depth')).toBeVisible()
+
+  await page.goto('/progress')
+  await expect(page.getByRole('heading', { name: /Progress & Telemetry/i })).toBeVisible()
+  await expect(page.getByText('Barbell Squat')).toBeVisible()
+  await expect(page.getByText('18,400 kg')).toBeVisible()
+
+  await page.goto('/wearables')
+  await expect(page.getByRole('heading', { name: /Wearables & Recovery/i })).toBeVisible()
+  await page.getByLabel('Resting HR (bpm)').fill('55')
+  await page.getByLabel('HRV (ms)').fill('74')
+  await page.getByLabel('Recovery (0-100)').fill('91')
+  await page.getByRole('button', { name: 'Save Wearable Reading' }).click()
+  await expect(page.getByText('91%').first()).toBeVisible()
+})

@@ -70,7 +70,7 @@ export default function LeaderboardPage() {
           <LoadingSpinner />
         </div>
       ) : leaderboard.isError ? (
-        <p className="rounded-xl border border-error/30 bg-error-container/10 p-4 text-sm text-error" role="alert">
+        <p className="rounded-xl border border-on-error/30 bg-error-container/30 p-4 text-sm text-on-error" role="alert">
           Could not load the leaderboard: {getErrorMessage(leaderboard.error)}
         </p>
       ) : (
@@ -154,7 +154,7 @@ export default function LeaderboardPage() {
         {challenges.isLoading ? (
           <div className="flex justify-center rounded-2xl bg-surface-container-low p-8" role="status"><LoadingSpinner /></div>
         ) : challenges.isError ? (
-          <p className="rounded-xl border border-error/30 bg-error-container/10 p-4 text-sm text-error" role="alert">
+          <p className="rounded-xl border border-on-error/30 bg-error-container/30 p-4 text-sm text-on-error" role="alert">
             Could not load challenges: {getErrorMessage(challenges.error)}
           </p>
         ) : challengeList.length === 0 ? (
