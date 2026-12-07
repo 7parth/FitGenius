@@ -17,7 +17,7 @@ class SendMessageResponse(BaseModel):
     reply: str
     conversation_title: str
     engine: str | None = "LangChain + Groq"
-    model: str | None = "llama-3.3-70b-versatile"
+    model: str | None = "qwen/qwen3.8-27b"
 
 
 class CoachEngineInfo(BaseModel):

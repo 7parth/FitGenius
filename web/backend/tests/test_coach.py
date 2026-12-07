@@ -115,3 +115,74 @@ def test_coach_calls_groq_before_openai_fallback(db, monkeypatch):
     assert completion_tokens == 7
     assert engine["provider"] == "Groq LPU (LangChain)"
     assert len([call for call in calls if call[0] == "invoke"]) == 1
+
+
+def test_coach_retries_fallback_model_on_model_not_found(db, monkeypatch):
+    from app.core.config import settings
+    from app.models.user import User
+    from app.services.coach_service import get_coach_reply
+
+    attempted_models = []
+
+    class FakeMessage:
+        def __init__(self, content):
+            self.content = content
+
+    class FakeNotFoundError(Exception):
+        status_code = 404
+
+    class FakeChatGroq:
+        def __init__(self, **kwargs):
+            self.model_name = kwargs["model_name"]
+
+        async def ainvoke(self, messages):
+            attempted_models.append(self.model_name)
+            if self.model_name == "retired-model":
+                raise FakeNotFoundError("model_not_found")
+            return SimpleNamespace(
+                content="Fallback Groq reply",
+                usage_metadata={"input_tokens": 10, "output_tokens": 5},
+                response_metadata={},
+            )
+
+    groq_module = types.ModuleType("langchain_groq")
+    groq_module.ChatGroq = FakeChatGroq
+    messages_module = types.ModuleType("langchain_core.messages")
+    messages_module.SystemMessage = FakeMessage
+    messages_module.HumanMessage = FakeMessage
+    messages_module.AIMessage = FakeMessage
+    monkeypatch.setitem(sys.modules, "langchain_groq", groq_module)
+    monkeypatch.setitem(sys.modules, "langchain_core.messages", messages_module)
+    monkeypatch.setattr(settings, "GROQ_API_KEY", "test-groq-key")
+    monkeypatch.setattr(settings, "GROQ_MODEL", "retired-model")
+    monkeypatch.setattr(settings, "OPENAI_API_KEY", "")
+
+    user = User(
+        email="groq-fallback-test@example.com",
+        hashed_password="not-used",
+        display_name="Fallback Tester",
+    )
+    db.add(user)
+    db.flush()
+
+    reply, _, _, engine = asyncio.run(
+        get_coach_reply(
+            messages=[{"role": "user", "content": "Quick warmup?"}],
+            user=user,
+            db=db,
+        )
+    )
+
+    assert reply == "Fallback Groq reply"
+    assert attempted_models[0] == "retired-model"
+    assert attempted_models[1] == "qwen/qwen3.8-27b"
+    assert engine["model"] == "qwen/qwen3.8-27b"
+    assert engine["status"] == "live"
+
+
+def test_coach_is_archived_column_is_boolean():
+    from sqlalchemy import Boolean
+
+    from app.models.conversation import AIConversation
+
+    assert isinstance(AIConversation.__table__.c.is_archived.type, Boolean)

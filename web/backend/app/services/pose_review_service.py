@@ -236,19 +236,32 @@ async def get_set_review(body: SetReviewRequest, user: User) -> SetReviewRespons
         try:
             import groq as _groq
 
-            client = _groq.AsyncGroq(api_key=settings.GROQ_API_KEY)
-            completion = await client.chat.completions.create(
-                model=settings.GROQ_MODEL,
-                messages=_build_text_messages(body),
-                response_format={"type": "json_object"},
-                max_tokens=600,
+            from app.services.coach_service import (
+                _candidate_groq_models,
+                _is_model_not_found_error,
             )
-            raw = completion.choices[0].message.content
-            try:
-                data = _coerce_response_data(json.loads(raw))
-                return SetReviewResponse(**data, engine="groq-text")
-            except (json.JSONDecodeError, pydantic.ValidationError):
-                _logger.warning("Groq text: bad JSON/schema — raw=%s", raw)
+
+            client = _groq.AsyncGroq(api_key=settings.GROQ_API_KEY)
+            for model_name in _candidate_groq_models(settings.GROQ_MODEL):
+                try:
+                    completion = await client.chat.completions.create(
+                        model=model_name,
+                        messages=_build_text_messages(body),
+                        response_format={"type": "json_object"},
+                        max_tokens=600,
+                    )
+                    raw = completion.choices[0].message.content
+                    try:
+                        data = _coerce_response_data(json.loads(raw))
+                        return SetReviewResponse(**data, engine="groq-text")
+                    except (json.JSONDecodeError, pydantic.ValidationError):
+                        _logger.warning("Groq text: bad JSON/schema — raw=%s", raw)
+                        break
+                except Exception as exc:
+                    if _is_model_not_found_error(exc):
+                        _logger.warning("Groq text model %s unavailable; trying fallback", model_name)
+                        continue
+                    raise
         except Exception:
             _logger.exception("Groq text provider failed")
 

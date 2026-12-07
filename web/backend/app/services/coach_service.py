@@ -40,6 +40,29 @@ Core Persona & Guidelines:
 """
 
 
+_GROQ_FALLBACK_MODELS: tuple[str, ...] = (
+    "qwen/qwen3.8-27b",
+    "openai/gpt-oss-120b",
+    "openai/gpt-oss-20b",
+)
+
+
+def _candidate_groq_models(primary: str) -> list[str]:
+    """Return configured Groq model followed by unique active fallbacks."""
+    seen: list[str] = []
+    for m in (primary, *_GROQ_FALLBACK_MODELS):
+        if m and m not in seen:
+            seen.append(m)
+    return seen
+
+
+def _is_model_not_found_error(exc: Exception) -> bool:
+    """Return True when Groq rejects an unknown or deprecated model ID."""
+    code = getattr(exc, "status_code", None)
+    text = str(exc).lower()
+    return code == 404 or "model_not_found" in text or "does not exist" in text
+
+
 async def get_coach_reply(
     messages: list[dict[str, Any]],
     user: User,
@@ -55,13 +78,6 @@ async def get_coach_reply(
             from langchain_core.messages import AIMessage, HumanMessage, SystemMessage
             from langchain_groq import ChatGroq
 
-            chat = ChatGroq(
-                api_key=settings.GROQ_API_KEY,
-                model_name=settings.GROQ_MODEL,
-                temperature=0.6,
-                max_tokens=1024,
-            )
-
             langchain_messages: list[Any] = [SystemMessage(content=system_content)]
             for msg in messages[-20:]:
                 role = msg.get("role")
@@ -71,26 +87,43 @@ async def get_coach_reply(
                 elif role == "assistant":
                     langchain_messages.append(AIMessage(content=content))
 
-            ai_response = await chat.ainvoke(langchain_messages)
-            reply_text = str(ai_response.content) if ai_response.content else ""
+            for model_name in _candidate_groq_models(settings.GROQ_MODEL):
+                try:
+                    chat = ChatGroq(
+                        api_key=settings.GROQ_API_KEY,
+                        model_name=model_name,
+                        temperature=0.6,
+                        max_tokens=1024,
+                    )
+                    ai_response = await chat.ainvoke(langchain_messages)
+                    reply_text = str(ai_response.content) if ai_response.content else ""
 
-            # Extract token usage
-            usage = (
-                getattr(ai_response, "usage_metadata", None)
-                or ai_response.response_metadata.get("token_usage", {})
-                or {}
-            )
-            prompt_tokens = usage.get("input_tokens") or usage.get("prompt_tokens") or 0
-            completion_tokens = usage.get("output_tokens") or usage.get("completion_tokens") or 0
+                    usage = (
+                        getattr(ai_response, "usage_metadata", None)
+                        or ai_response.response_metadata.get("token_usage", {})
+                        or {}
+                    )
+                    prompt_tokens = usage.get("input_tokens") or usage.get("prompt_tokens") or 0
+                    completion_tokens = (
+                        usage.get("output_tokens") or usage.get("completion_tokens") or 0
+                    )
 
-            engine_info = {
-                "provider": "Groq LPU (LangChain)",
-                "model": settings.GROQ_MODEL,
-                "framework": "LangChain",
-                "status": "live",
-            }
-
-            return reply_text, prompt_tokens, completion_tokens, engine_info
+                    engine_info = {
+                        "provider": "Groq LPU (LangChain)",
+                        "model": model_name,
+                        "framework": "LangChain",
+                        "status": "live",
+                    }
+                    return reply_text, prompt_tokens, completion_tokens, engine_info
+                except Exception as exc:
+                    if _is_model_not_found_error(exc):
+                        logger.warning(
+                            "Groq model %s unavailable (%s); trying fallback",
+                            model_name,
+                            exc,
+                        )
+                        continue
+                    raise
 
         except Exception as exc:
             logger.exception("LangChain Groq call failed: %s", exc)

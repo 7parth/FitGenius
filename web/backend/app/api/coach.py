@@ -3,6 +3,7 @@ from datetime import UTC
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
+from app.core.config import settings
 from app.core.database import get_db
 from app.core.deps import get_current_active_user
 from app.models.conversation import AIConversation
@@ -90,7 +91,7 @@ async def send_message(
         reply=reply_text,
         conversation_title=conv.title,
         engine=engine_info.get("provider", "LangChain + Groq"),
-        model=engine_info.get("model", "llama-3.3-70b-versatile"),
+        model=engine_info.get("model", settings.GROQ_MODEL),
     )
 
 
@@ -103,7 +104,7 @@ async def list_conversations(
         db.query(AIConversation)
         .filter(
             AIConversation.user_id == current_user.id,
-            AIConversation.is_archived == False,  # noqa: E712
+            AIConversation.is_archived.is_(False),
         )
         .order_by(AIConversation.last_message_at.desc())
         .all()

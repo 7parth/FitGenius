@@ -1,6 +1,6 @@
 from typing import TYPE_CHECKING
 
-from sqlalchemy import ForeignKey, Integer, String
+from sqlalchemy import Boolean, ForeignKey, Integer, String
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -25,7 +25,9 @@ class AIConversation(Base, UUIDMixin, TimestampMixin):
     # Token usage for cost tracking (never exposed to frontend)
     total_prompt_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     total_completion_tokens: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
-    is_archived: Mapped[bool] = mapped_column(String(5), default=False, nullable=False)
+    is_archived: Mapped[bool] = mapped_column(
+        Boolean, default=False, server_default="false", nullable=False
+    )
     last_message_at: Mapped[str | None] = mapped_column(String(50), nullable=True)
 
     user: Mapped["User"] = relationship("User", back_populates="conversations")
