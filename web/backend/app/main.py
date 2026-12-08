@@ -84,6 +84,8 @@ app.add_middleware(
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
     response = await call_next(request)
+    if request.url.path.startswith("/api/nutrition/"):
+        response.headers["Cache-Control"] = "private, no-store"
     response.headers["X-Content-Type-Options"] = "nosniff"
     response.headers["X-Frame-Options"] = "DENY"
     response.headers["X-XSS-Protection"] = "1; mode=block"
@@ -150,7 +152,10 @@ async def health_check():
 # ── Global exception handler ──────────────────────────────────────────────────
 @app.exception_handler(Exception)
 async def unhandled_exception_handler(request: Request, exc: Exception):
-    logger.exception("Unhandled exception on %s %s", request.method, request.url)
+    if request.url.path.startswith("/api/nutrition/"):
+        logger.error("nutrition_request_failed status=500")
+    else:
+        logger.exception("Unhandled exception on %s %s", request.method, request.url)
     return JSONResponse(
         status_code=500,
         content={"detail": "An internal server error occurred."},

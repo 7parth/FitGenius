@@ -25,6 +25,7 @@ const ChallengesPage = lazy(() => import('@/pages/gamification/ChallengesPage'))
 const AccessibilitySettingsPage = lazy(() => import('@/pages/settings/AccessibilitySettingsPage'))
 const ProfilePage = lazy(() => import('@/pages/settings/ProfilePage'))
 const IntegrationsPage = lazy(() => import('@/pages/settings/IntegrationsPage'))
+const FoodSourcesPage = lazy(() => import('@/pages/nutrition/FoodSourcesPage'))
 const NutritionPage = lazy(() => import('@/pages/nutrition/NutritionPage'))
 const WearablePage = lazy(() => import('@/pages/wearables/WearablePage'))
 const AdminDashboardPage = lazy(() => import('@/pages/admin/AdminDashboardPage'))
@@ -89,6 +90,7 @@ export default function App() {
             {/* Main app routes */}
             <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
               <Route path="/dashboard" element={<DashboardPage />} />
+              <Route path="/nutrition/sources" element={<FoodSourcesPage />} />
               <Route path="/nutrition" element={<NutritionPage />} />
               <Route path="/exercises" element={<ExercisesPage />} />
               <Route path="/exercises/:id" element={<ExerciseDetailPage />} />

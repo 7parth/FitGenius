@@ -107,6 +107,7 @@ test('nutrition page logs and deletes a meal and refreshes the macro totals', as
 
   await page.getByRole('button', { name: '+ Log meal' }).click()
   await expect(page.getByRole('dialog', { name: 'Log a meal' })).toBeVisible()
+  await page.getByRole('button', { name: 'Manual entry' }).click()
   await page.getByPlaceholder('e.g. Chicken and rice bowl').fill('Oatmeal and berries')
   await page.getByLabel('Calories (kcal)').fill('520')
   await page.getByLabel('Protein (g)').fill('40')
@@ -120,6 +121,208 @@ test('nutrition page logs and deletes a meal and refreshes the macro totals', as
 
   await page.getByRole('button', { name: 'Delete Oatmeal and berries' }).click()
   await expect(page.getByText('No meals logged for this day')).toBeVisible()
+})
+
+test('catalog meal previews a weighed portion and saves only the selected quantity', async ({ page }) => {
+  await signIn(page)
+  await mockEmptyBackend(page)
+  const food = { id: 'food-1', name: 'Oats, raw', source: 'usda', category: 'Grain', state: 'raw', is_recipe: false }
+  await page.route('**/api/nutrition/foods/search', route => route.fulfill({ json: { items: [food], has_more: false } }))
+  await page.route('**/api/nutrition/foods/food-1', route => route.fulfill({ json: {
+    ...food, attribution: 'USDA FoodData Central', units: { g: '1', cup: '62.5' },
+    per_100g: { kcal: '120.5', protein_g: '8.4', carbs_g: '16', fat_g: '2' }, micronutrients: {},
+  } }))
+  await page.route('**/api/nutrition/log', route => route.fulfill({ status: 201, json: {} }))
+  await page.goto('/nutrition')
+  await page.getByRole('button', { name: '+ Log meal' }).click()
+  await page.getByRole('searchbox', { name: 'Search foods' }).fill('oats')
+  await page.getByRole('button', { name: /Oats, raw/ }).click()
+  await page.getByLabel('Amount', { exact: true }).fill('1')
+  await page.getByRole('combobox', { name: 'Unit', exact: true }).selectOption('cup')
+  await expect(page.getByText('62.5 g portion')).toBeVisible()
+  await expect(page.getByText('5.25 g protein', { exact: true })).toBeVisible()
+  const posted = page.waitForRequest(req => req.url().endsWith('/api/nutrition/log') && req.method() === 'POST')
+  await page.getByRole('button', { name: 'Save meal' }).click()
+  expect((await posted).postDataJSON()).toEqual({
+    food_id: 'food-1', amount: '1', unit: 'cup', meal_type: 'breakfast', log_date: expect.any(String),
+  })
+  await expect(page.getByRole('dialog', { name: 'Log a meal' })).toBeHidden()
+  await page.getByRole('link', { name: 'Food data sources' }).click()
+  await expect(page.getByRole('heading', { name: 'USDA FoodData Central' })).toBeVisible()
+})
+
+test('create a private recipe from a weighed ingredient and choose its serving', async ({ page }) => {
+  await signIn(page)
+  await mockEmptyBackend(page)
+  const ingredient = { id: 'ingredient', name: 'Rolled oats', source: 'usda', state: 'raw', is_recipe: false }
+  const recipe = { id: 'recipe', name: 'Breakfast oats', source: 'custom', state: 'cooked', is_recipe: true,
+    units: { g: '1', serving: '125' }, per_100g: { kcal: '80', protein_g: '2' },
+    micronutrients: {}, attribution: 'Private user entry' }
+  await page.route('**/api/nutrition/foods/search', route => route.fulfill({ json: { items: [ingredient], has_more: false } }))
+  await page.route('**/api/nutrition/foods/recipes', route => route.fulfill({ status: 201, json: recipe }))
+  await page.route('**/api/nutrition/foods/recipe', route => route.fulfill({ json: recipe }))
+  await page.goto('/nutrition')
+  await page.getByRole('button', { name: '+ Log meal' }).click()
+  await page.getByRole('button', { name: 'Create recipe' }).click()
+  await page.getByRole('textbox', { name: 'Name', exact: true }).fill(recipe.name)
+  await page.getByRole('button', { name: /Rolled oats/ }).click()
+  await page.getByRole('spinbutton', { name: 'Rolled oats (g)' }).fill('50')
+  await page.getByRole('spinbutton', { name: 'Finished weight (g)' }).fill('250')
+  await page.getByRole('spinbutton', { name: 'Servings' }).fill('2')
+  const posted = page.waitForRequest(req => req.url().endsWith('/api/nutrition/foods/recipes'))
+  await page.getByRole('button', { name: 'Save recipe' }).click()
+  expect((await posted).postDataJSON()).toEqual({ name: recipe.name, state: 'cooked', yield_g: '250',
+    servings: '2', ingredients: [{ food_id: 'ingredient', grams: '50' }] })
+  await expect(page.getByRole('heading', { name: recipe.name })).toBeVisible()
+  await page.getByRole('combobox', { name: 'Unit', exact: true }).selectOption('serving')
+  await page.getByRole('spinbutton', { name: 'Amount' }).fill('1')
+  await expect(page.getByText('125 g portion')).toBeVisible()
+})
+
+test('nutrition bento cards support trend filters, meal editing, water intake, and goal updates', async ({ page }) => {
+  await signIn(page)
+  await mockEmptyBackend(page)
+
+  let goal = {
+    id: 'goal-1',
+    user_id: 'user-1',
+    target_calories: 2400,
+    target_protein_g: 160,
+    target_carbs_g: 240,
+    target_fat_g: 70,
+    target_water_ml: 3500,
+    goal_type: 'lean_bulk',
+    dietary_preference: 'high_protein',
+  }
+  let summary = {
+    log_date: '2026-11-07',
+    total_calories: 620,
+    total_protein_g: 50,
+    total_carbs_g: 62,
+    total_fat_g: 16,
+    total_water_ml: 2000,
+    goal,
+    logs: [
+      {
+        id: 'meal-1',
+        user_id: 'user-1',
+        log_date: '2026-11-07',
+        meal_type: 'lunch',
+        name: 'Chicken, Rice, Broccoli',
+        calories: 620,
+        protein_g: 50,
+        carbs_g: 62,
+        fat_g: 16,
+        created_at: '2026-11-07T13:20:00+00:00',
+      },
+    ],
+    water_logs: [],
+  }
+
+  await page.route('**/api/nutrition/today**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(summary) }),
+  )
+  await page.route('**/api/nutrition/history**', (route) => {
+    const url = new URL(route.request().url())
+    const days = Number(url.searchParams.get('days') || '7')
+    const points = Array.from({ length: days }, (_, idx) => ({
+      date: `2026-11-${String((idx % 28) + 1).padStart(2, '0')}`,
+      calories: 1850 + ((idx * 120) % 600),
+      protein_g: 145,
+      carbs_g: 180,
+      fat_g: 60,
+      water_ml: 2500,
+      meal_count: 3,
+    }))
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ days, end_date: '2026-11-07', target_calories: goal.target_calories, points }),
+    })
+  })
+  await page.route('**/api/nutrition/log/*', (route) => {
+    if (route.request().method() === 'PATCH') {
+      const body = route.request().postDataJSON()
+      const updated = { ...summary.logs[0], ...body }
+      summary = {
+        ...summary,
+        total_calories: updated.calories,
+        total_protein_g: updated.protein_g,
+        total_carbs_g: updated.carbs_g,
+        total_fat_g: updated.fat_g,
+        logs: [updated],
+      }
+      return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(updated) })
+    }
+    return route.fulfill({ status: 204, body: '' })
+  })
+  await page.route('**/api/nutrition/water', (route) => {
+    const body = route.request().postDataJSON()
+    const nextWater = route.request().method() === 'POST'
+      ? summary.total_water_ml + (body.amount_ml || 0)
+      : body.total_water_ml ?? summary.total_water_ml
+    summary = { ...summary, total_water_ml: nextWater }
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        log_date: summary.log_date,
+        total_water_ml: nextWater,
+        target_water_ml: goal.target_water_ml,
+        logs: [],
+      }),
+    })
+  })
+  await page.route('**/api/nutrition/goals', (route) => {
+    const body = route.request().postDataJSON()
+    goal = { ...goal, ...body }
+    summary = { ...summary, goal }
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(goal) })
+  })
+
+  await page.goto('/nutrition')
+
+  // Core bento cards visible with live values
+  await expect(page.getByRole('article', { name: "Today's Calories" })).toContainText('620')
+  await expect(page.getByRole('article', { name: 'Macros Breakdown' })).toContainText('Protein')
+  await expect(page.getByRole('article', { name: 'Nutrition Goal' })).toContainText('Lean Bulk')
+
+  // Switch Calorie Trend timeframe filters 7D -> 30D -> 90D
+  await page.getByRole('button', { name: '30D' }).click()
+  await expect(page.getByRole('button', { name: '30D' })).toHaveAttribute('aria-pressed', 'true')
+  await page.getByRole('button', { name: '90D' }).click()
+  await expect(page.getByRole('button', { name: '90D' })).toHaveAttribute('aria-pressed', 'true')
+
+  // Log water intake and verify updated L display
+  await page.getByRole('button', { name: 'Add 500ml water' }).click()
+  await expect(page.getByRole('article', { name: 'Daily Nutrient Intake' })).toContainText('2.5 / 3.5 L')
+
+  // Edit existing meal in place
+  await page.getByRole('button', { name: 'Edit Chicken, Rice, Broccoli' }).click()
+  await expect(page.getByRole('dialog', { name: 'Edit meal' })).toBeVisible()
+  await page.getByLabel('Calories (kcal)').fill('740')
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByRole('dialog', { name: 'Edit meal' })).toBeHidden()
+  await expect(page.getByRole('article', { name: "Today's Calories" })).toContainText('740')
+
+  // Update Nutrition Goal via Edit Goal button
+  await page.getByRole('button', { name: 'Edit Goal' }).click()
+  await expect(page.getByRole('dialog', { name: 'Edit daily nutrition goals' })).toBeVisible()
+  await page.getByLabel('Nutrition goal focus').selectOption('fat_loss')
+  await page.getByLabel('Calories (kcal)').fill('1950')
+  await page.getByRole('button', { name: 'Save targets' }).click()
+  await expect(page.getByRole('dialog', { name: 'Edit daily nutrition goals' })).toBeHidden()
+  await expect(page.getByRole('article', { name: 'Nutrition Goal' })).toContainText('Fat Loss')
+  await expect(page.getByRole('article', { name: 'Nutrition Goal' })).toContainText('1,950 Cal/day')
+
+  // Open View All meal timeline & Nutrition Insights details modals
+  await page.getByRole('button', { name: 'View All' }).click()
+  await expect(page.getByRole('dialog', { name: 'Daily meal timeline' })).toBeVisible()
+  await page.getByRole('button', { name: 'Close meal timeline' }).click()
+
+  await page.getByRole('button', { name: 'View Details' }).click()
+  await expect(page.getByRole('dialog', { name: 'Nutrition insights and AI recipe ideas' })).toBeVisible()
+  await page.getByRole('button', { name: 'Close nutrition details' }).click()
 })
 
 test('notification bell shows unread items and clears them with mark all read', async ({ page }) => {

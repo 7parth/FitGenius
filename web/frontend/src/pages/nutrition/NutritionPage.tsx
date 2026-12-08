@@ -1,45 +1,33 @@
+import { Link } from 'react-router-dom'
+import { CatalogMealForm } from '@/components/nutrition/CatalogMealForm'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { ChevronLeft, ChevronRight, QrCode, Sparkles, Utensils } from 'lucide-react'
 import { getErrorMessage, nutritionApi } from '@/lib/api'
-import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { toast } from '@/components/ui/Toast'
-
-type MealSlot = 'breakfast' | 'lunch' | 'dinner' | 'snack'
-
-interface MealLog {
-  id: string
-  log_date: string
-  meal_type: MealSlot
-  name: string
-  calories: number
-  protein_g: number
-  carbs_g: number
-  fat_g: number
-}
-
-interface MealIdea {
-  title: string
-  description: string
-  meal_type: MealSlot
-  calories: number
-  protein_g: number
-  carbs_g: number
-  fat_g: number
-  prep_time_minutes: number
-  ingredients: string[]
-  dietary_tags: string[]
-}
-
-const SLOTS: { key: MealSlot; label: string; icon: string }[] = [
-  { key: 'breakfast', label: 'Breakfast', icon: 'wb_twilight' },
-  { key: 'lunch', label: 'Lunch', icon: 'lunch_dining' },
-  { key: 'dinner', label: 'Dinner', icon: 'dinner_dining' },
-  { key: 'snack', label: 'Snack', icon: 'bakery_dining' },
-]
-
-const IDEA_FILTERS = ['All', 'High protein', 'Low carb', '≤20 min'] as const
-
-type IdeaFilter = (typeof IDEA_FILTERS)[number]
+import { TodayCaloriesCard } from '@/components/nutrition/TodayCaloriesCard'
+import { MacrosBreakdownCard } from '@/components/nutrition/MacrosBreakdownCard'
+import { NutritionGoalCard } from '@/components/nutrition/NutritionGoalCard'
+import { CalorieTrendCard } from '@/components/nutrition/CalorieTrendCard'
+import { MealLogCard } from '@/components/nutrition/MealLogCard'
+import { MacroProgressCard } from '@/components/nutrition/MacroProgressCard'
+import { NutritionInsightsCard } from '@/components/nutrition/NutritionInsightsCard'
+import { DailyNutrientIntakeCard } from '@/components/nutrition/DailyNutrientIntakeCard'
+import { MealTimelineModal } from '@/components/nutrition/MealTimelineModal'
+import {
+  NutritionDetailsModal,
+  type IdeaFilter,
+} from '@/components/nutrition/NutritionDetailsModal'
+import {
+  DIET_PREFERENCE_OPTIONS,
+  GOAL_TYPE_OPTIONS,
+  MEAL_SLOTS,
+  type MealIdea,
+  type MealLog,
+  type MealSlot,
+  type NutritionGoal,
+  type NutritionGoalType,
+} from '@/components/nutrition/types'
 
 function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10)
@@ -54,11 +42,17 @@ function shiftIsoDate(iso: string, deltaDays: number): string {
 export default function NutritionPage() {
   const qc = useQueryClient()
   const [selectedDate, setSelectedDate] = useState(todayIsoDate())
+
+  // Modal visibility state
+  const [mealMode, setMealMode] = useState<'catalog' | 'manual'>('catalog')
   const [mealModalOpen, setMealModalOpen] = useState(false)
+  const [editingMeal, setEditingMeal] = useState<MealLog | null>(null)
   const [goalsModalOpen, setGoalsModalOpen] = useState(false)
   const [barcodeModalOpen, setBarcodeModalOpen] = useState(false)
+  const [timelineModalOpen, setTimelineModalOpen] = useState(false)
+  const [detailsModalOpen, setDetailsModalOpen] = useState(false)
 
-  // Meal log form state
+  // Meal log / edit form state
   const [mealName, setMealName] = useState('')
   const [mealType, setMealType] = useState<MealSlot>('breakfast')
   const [calories, setCalories] = useState('')
@@ -67,11 +61,13 @@ export default function NutritionPage() {
   const [fatG, setFatG] = useState('')
 
   // Goals form state
+  const [goalType, setGoalType] = useState<NutritionGoalType>('maintenance')
   const [goalCals, setGoalCals] = useState('2200')
   const [goalProtein, setGoalProtein] = useState('150')
   const [goalCarbs, setGoalCarbs] = useState('220')
   const [goalFat, setGoalFat] = useState('70')
-  const [dietPref, setDietPref] = useState('balanced')
+  const [goalWaterMl, setGoalWaterMl] = useState('3000')
+  const [dietPref, setDietPref] = useState('anything')
 
   // AI Recipe ideas state
   const [ideaFilter, setIdeaFilter] = useState<IdeaFilter>('All')
@@ -100,27 +96,72 @@ export default function NutritionPage() {
   useEffect(() => {
     if (summaryQuery.data?.goal) {
       const g = summaryQuery.data.goal
+      setGoalType((g.goal_type as NutritionGoalType) ?? 'maintenance')
       setGoalCals(String(g.target_calories ?? 2200))
       setGoalProtein(String(g.target_protein_g ?? 150))
       setGoalCarbs(String(g.target_carbs_g ?? 220))
       setGoalFat(String(g.target_fat_g ?? 70))
-      setDietPref(g.dietary_preference ?? 'balanced')
+      setGoalWaterMl(String(g.target_water_ml ?? 3000))
+      setDietPref(g.dietary_preference ?? 'anything')
     }
   }, [summaryQuery.data?.goal])
 
   useEffect(() => {
-    const anyModal = mealModalOpen || goalsModalOpen || barcodeModalOpen
+    const anyModal =
+      mealModalOpen ||
+      goalsModalOpen ||
+      barcodeModalOpen ||
+      timelineModalOpen ||
+      detailsModalOpen
     if (!anyModal) return
+
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMealModalOpen(false)
+        setEditingMeal(null)
         setGoalsModalOpen(false)
         setBarcodeModalOpen(false)
+        setTimelineModalOpen(false)
+        setDetailsModalOpen(false)
       }
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [mealModalOpen, goalsModalOpen, barcodeModalOpen])
+  }, [
+    mealModalOpen,
+    goalsModalOpen,
+    barcodeModalOpen,
+    timelineModalOpen,
+    detailsModalOpen,
+  ])
+
+  const resetMealForm = (defaultSlot: MealSlot = 'breakfast') => {
+    setEditingMeal(null)
+    setMealName('')
+    setMealType(defaultSlot)
+    setCalories('')
+    setProteinG('')
+    setCarbsG('')
+    setFatG('')
+  }
+
+  const openCreateMealModal = (slot: MealSlot = 'breakfast') => {
+    setMealMode('catalog')
+    resetMealForm(slot)
+    setMealModalOpen(true)
+  }
+
+  const openEditMealModal = (meal: MealLog) => {
+    setMealMode(meal.food_id ? 'catalog' : 'manual')
+    setEditingMeal(meal)
+    setMealName(meal.name)
+    setMealType(meal.meal_type)
+    setCalories(String(meal.calories))
+    setProteinG(String(meal.protein_g))
+    setCarbsG(String(meal.carbs_g))
+    setFatG(String(meal.fat_g))
+    setMealModalOpen(true)
+  }
 
   const logMealMutation = useMutation({
     mutationFn: (payload: {
@@ -133,13 +174,35 @@ export default function NutritionPage() {
     }) => nutritionApi.logMeal({ ...payload, log_date: selectedDate }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['nutrition-today'] })
+      qc.invalidateQueries({ queryKey: ['nutrition-history'] })
       setMealModalOpen(false)
-      setMealName('')
-      setCalories('')
-      setProteinG('')
-      setCarbsG('')
-      setFatG('')
+      resetMealForm()
       toast.success('Meal logged.')
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  })
+
+  const updateMealMutation = useMutation({
+    mutationFn: ({
+      id,
+      payload,
+    }: {
+      id: string
+      payload: {
+        name: string
+        meal_type: MealSlot
+        calories: number
+        protein_g: number
+        carbs_g: number
+        fat_g: number
+      }
+    }) => nutritionApi.updateLog(id, payload),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['nutrition-today'] })
+      qc.invalidateQueries({ queryKey: ['nutrition-history'] })
+      setMealModalOpen(false)
+      resetMealForm()
+      toast.success('Meal updated.')
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   })
@@ -148,6 +211,9 @@ export default function NutritionPage() {
     mutationFn: (id: string) => nutritionApi.deleteLog(id),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['nutrition-today'] })
+      qc.invalidateQueries({ queryKey: ['nutrition-history'] })
+      qc.invalidateQueries({ queryKey: ['nutrition-recent-meals'] })
+      qc.invalidateQueries({ queryKey: ['food-search'] })
       toast.success('Meal removed.')
     },
     onError: (err) => toast.error(getErrorMessage(err)),
@@ -156,16 +222,34 @@ export default function NutritionPage() {
   const updateGoalsMutation = useMutation({
     mutationFn: () =>
       nutritionApi.updateGoals({
+        goal_type: goalType,
         target_calories: Number(goalCals) || 2200,
         target_protein_g: Number(goalProtein) || 150,
         target_carbs_g: Number(goalCarbs) || 220,
         target_fat_g: Number(goalFat) || 70,
+        target_water_ml: Math.max(500, Math.round(Number(goalWaterMl) || 3000)),
         dietary_preference: dietPref,
       }),
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['nutrition-today'] })
+      qc.invalidateQueries({ queryKey: ['nutrition-history'] })
       setGoalsModalOpen(false)
-      toast.success('Daily macro targets updated.')
+      toast.success('Nutrition goals updated.')
+    },
+    onError: (err) => toast.error(getErrorMessage(err)),
+  })
+
+  const waterMutation = useMutation({
+    mutationFn: ({ deltaMl, currentMl }: { deltaMl: number; currentMl: number }) => {
+      if (deltaMl > 0) {
+        return nutritionApi.logWater(deltaMl, selectedDate)
+      }
+      const nextTotal = Math.max(0, currentMl + deltaMl)
+      return nutritionApi.setDailyWater(nextTotal, selectedDate)
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['nutrition-today'] })
+      qc.invalidateQueries({ queryKey: ['nutrition-history'] })
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   })
@@ -182,14 +266,19 @@ export default function NutritionPage() {
   const handleMealSubmit = (e: FormEvent) => {
     e.preventDefault()
     if (!mealName.trim() || !calories) return
-    logMealMutation.mutate({
+    const payload = {
       name: mealName.trim(),
       meal_type: mealType,
-      calories: Math.max(1, Math.round(Number(calories))),
+      calories: Number(calories),
       protein_g: Math.max(0, Number(proteinG) || 0),
       carbs_g: Math.max(0, Number(carbsG) || 0),
       fat_g: Math.max(0, Number(fatG) || 0),
-    })
+    }
+    if (editingMeal) {
+      updateMealMutation.mutate({ id: editingMeal.id, payload })
+    } else {
+      logMealMutation.mutate(payload)
+    }
   }
 
   const lookupBarcode = async (e: FormEvent) => {
@@ -200,10 +289,14 @@ export default function NutritionPage() {
     setBarcodeError('')
     setBarcodeResult(null)
     try {
-      const resp = await fetch(`https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(clean)}.json`)
+      const resp = await fetch(
+        `https://world.openfoodfacts.org/api/v2/product/${encodeURIComponent(clean)}.json`,
+      )
       const json = await resp.json()
       if (json.status !== 1 || !json.product) {
-        setBarcodeError('Product not found in Open Food Facts. You can enter macros manually.')
+        setBarcodeError(
+          'Product not found in Open Food Facts. You can enter macros manually.',
+        )
         return
       }
       const p = json.product
@@ -225,6 +318,8 @@ export default function NutritionPage() {
   const applyBarcodeToMealModal = () => {
     if (!barcodeResult) return
     const factor = (Number(barcodeServingG) || 100) / 100
+    setEditingMeal(null)
+    setMealMode('manual')
     setMealName(barcodeResult.name)
     setCalories(String(Math.max(1, Math.round(barcodeResult.calPer100 * factor))))
     setProteinG(String(Math.round(barcodeResult.pPer100 * factor)))
@@ -235,410 +330,268 @@ export default function NutritionPage() {
   }
 
   const summary = summaryQuery.data
-  const logs: MealLog[] = summary?.logs ?? []
-  const goal = summary?.goal ?? {
-    target_calories: 2200,
-    target_protein_g: 150,
-    target_carbs_g: 220,
-    target_fat_g: 70,
-    dietary_preference: 'balanced',
+  const logs: MealLog[] = Array.isArray(summary?.logs) ? summary.logs : []
+  const goal: NutritionGoal = {
+    target_calories: summary?.goal?.target_calories ?? 2200,
+    target_protein_g: summary?.goal?.target_protein_g ?? 150,
+    target_carbs_g: summary?.goal?.target_carbs_g ?? 220,
+    target_fat_g: summary?.goal?.target_fat_g ?? 70,
+    target_water_ml: summary?.goal?.target_water_ml ?? 3000,
+    goal_type: (summary?.goal?.goal_type as NutritionGoalType) ?? 'maintenance',
+    dietary_preference: summary?.goal?.dietary_preference ?? 'anything',
   }
 
   const totalCalories = Math.round(summary?.total_calories ?? 0)
   const totalProtein = Math.round(summary?.total_protein_g ?? 0)
   const totalCarbs = Math.round(summary?.total_carbs_g ?? 0)
   const totalFat = Math.round(summary?.total_fat_g ?? 0)
+  const totalWaterMl = Math.round(summary?.total_water_ml ?? 0)
 
-  const filteredIdeas = ideas.filter((idea) => {
-    if (ideaFilter === 'High protein') return idea.protein_g >= 30
-    if (ideaFilter === 'Low carb') return idea.carbs_g <= 30
-    if (ideaFilter === '≤20 min') return idea.prep_time_minutes <= 20
-    return true
-  })
+  const mealFormSaving = logMealMutation.isPending || updateMealMutation.isPending
 
   return (
-    <div className="space-y-6 pb-8">
-      {/* Header + Date Stepper + Action Buttons */}
-      <header className="flex flex-col lg:flex-row lg:items-end justify-between gap-4">
-        <div>
-          <p className="text-label-sm uppercase tracking-wider text-primary font-semibold">
-            Daily Intake &amp; Macro Planner
-          </p>
-          <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface mt-1">
-            Nutrition &amp; macros
-          </h1>
-          <p className="text-body-md text-on-surface-variant mt-1">
-            Track daily calories and macros, scan packaged labels, and log balanced meals.
-          </p>
+    <div className="space-y-5 pb-8">
+      {/* Page Header + Date Controls & Actions */}
+      <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3.5">
+          <span className="w-11 h-11 rounded-2xl bg-[#93D5FF]/15 border border-[#93D5FF]/25 text-[#93D5FF] flex items-center justify-center shrink-0">
+            <Utensils className="w-5 h-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h1 className="font-display text-2xl sm:text-[30px] font-bold tracking-tight text-white leading-tight">
+              Nutrition &amp; Macros
+            </h1>
+            <p className="text-sm text-[#9CA3AF] mt-0.5">
+              <Link to="/nutrition/sources" className="text-sky-300 hover:underline">Food data sources</Link>
+            </p>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Date Stepper */}
-          <div className="inline-flex items-center rounded-xl bg-surface-container-low border border-outline-variant/30 p-1">
+          <div className="inline-flex items-center rounded-full bg-white/[0.04] border border-white/[0.09] px-1 py-1">
             <button
               type="button"
               onClick={() => setSelectedDate((d) => shiftIsoDate(d, -1))}
               aria-label="Previous day"
-              className="p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high"
+              className="p-1.5 rounded-full text-[#9CA3AF] hover:text-white hover:bg-white/[0.08] transition-colors"
             >
-              <span className="material-symbols-outlined text-lg" aria-hidden="true">chevron_left</span>
+              <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
             <input
               type="date"
               aria-label="Selected nutrition date"
               value={selectedDate}
               onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
-              className="bg-transparent px-2 text-label-lg font-medium text-on-surface focus:outline-none"
+              className="bg-transparent px-2 text-xs font-medium text-white focus:outline-none [color-scheme:dark]"
             />
             <button
               type="button"
               onClick={() => setSelectedDate((d) => shiftIsoDate(d, 1))}
               aria-label="Next day"
-              className="p-2 rounded-lg text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high"
+              className="p-1.5 rounded-full text-[#9CA3AF] hover:text-white hover:bg-white/[0.08] transition-colors"
             >
-              <span className="material-symbols-outlined text-lg" aria-hidden="true">chevron_right</span>
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
           </div>
 
           <button
             type="button"
             onClick={() => setBarcodeModalOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/35 text-on-surface text-label-lg font-medium"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-white text-xs font-semibold transition-colors"
           >
-            <span className="material-symbols-outlined text-lg text-secondary" aria-hidden="true">
-              qr_code_scanner
-            </span>
+            <QrCode className="w-3.5 h-3.5 text-[#34D399]" aria-hidden="true" />
             <span>Scan barcode</span>
           </button>
 
           <button
             type="button"
-            onClick={() => setGoalsModalOpen(true)}
-            className="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/35 text-on-surface text-label-lg font-medium"
+            onClick={() => setDetailsModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-white text-xs font-semibold transition-colors"
           >
-            <span className="material-symbols-outlined text-lg text-tertiary" aria-hidden="true">tune</span>
-            <span>Edit goals</span>
+            <Sparkles className="w-3.5 h-3.5 text-[#FBBF24]" aria-hidden="true" />
+            <span>AI Ideas</span>
           </button>
 
           <button
             type="button"
-            onClick={() => {
-              setMealType('breakfast')
-              setMealModalOpen(true)
-            }}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-on-primary hover:brightness-110 font-semibold text-label-lg shadow-[0_0_16px_rgba(0,240,255,0.28)]"
+            onClick={() => openCreateMealModal('breakfast')}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#93D5FF] hover:brightness-105 text-[#0B0D14] text-xs font-bold shadow-[0_0_20px_rgba(147,213,255,0.22)] transition-all"
           >
             + Log meal
           </button>
         </div>
       </header>
 
-      {/* 4 Bento Macro KPI Cards */}
-      <section aria-label="Macro summary" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <MacroKpi
-          label="Calories"
-          consumed={totalCalories}
-          target={goal.target_calories}
-          unit="kcal"
-          barClass="bg-primary"
-          badgeClass="bg-primary-container text-on-primary-container"
-        />
-        <MacroKpi
-          label="Protein"
-          consumed={totalProtein}
-          target={goal.target_protein_g}
-          unit="g"
-          barClass="bg-secondary"
-          badgeClass="bg-secondary-container text-on-secondary-container"
-        />
-        <MacroKpi
-          label="Carbs"
-          consumed={totalCarbs}
-          target={goal.target_carbs_g}
-          unit="g"
-          barClass="bg-primary"
-          badgeClass="bg-primary-container text-on-primary-container"
-        />
-        <MacroKpi
-          label="Fat"
-          consumed={totalFat}
-          target={goal.target_fat_g}
-          unit="g"
-          barClass="bg-tertiary"
-          badgeClass="bg-tertiary-container text-on-tertiary-container"
-        />
+      {summaryQuery.isError && (
+        <div
+          role="alert"
+          className="rounded-2xl bg-[#F87171]/15 border border-[#F87171]/30 px-4 py-3 text-sm text-[#FCA5A5] flex items-center justify-between gap-3"
+        >
+          <span>Could not load nutrition summary: {getErrorMessage(summaryQuery.error)}</span>
+          <button
+            type="button"
+            onClick={() => summaryQuery.refetch()}
+            className="px-3 py-1 rounded-full bg-[#F87171]/20 hover:bg-[#F87171]/30 text-xs font-semibold text-white"
+          >
+            Retry
+          </button>
+        </div>
+      )}
+
+      {/* Row 1: Today's Calories + Macros Breakdown + Nutrition Goal */}
+      <section
+        aria-label="Macro summary"
+        className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-5"
+      >
+        <div className="xl:col-span-4">
+          <TodayCaloriesCard
+            consumedCalories={totalCalories}
+            targetCalories={goal.target_calories}
+            proteinG={totalProtein}
+            carbsG={totalCarbs}
+            fatG={totalFat}
+            mealCount={logs.length}
+          />
+        </div>
+
+        <div className="xl:col-span-4">
+          <MacrosBreakdownCard
+            proteinG={totalProtein}
+            carbsG={totalCarbs}
+            fatG={totalFat}
+            targetProteinG={goal.target_protein_g}
+            targetCarbsG={goal.target_carbs_g}
+            targetFatG={goal.target_fat_g}
+          />
+        </div>
+
+        <div className="md:col-span-2 xl:col-span-4">
+          <NutritionGoalCard
+            goalType={goal.goal_type}
+            targetCalories={goal.target_calories}
+            dietaryPreference={goal.dietary_preference}
+            onEditGoal={() => setGoalsModalOpen(true)}
+          />
+        </div>
       </section>
 
-      {/* Main 65 / 35 Bento Workspace */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Left: Daily Meal Timeline */}
-        <section className="lg:col-span-8 rounded-2xl bg-surface-container-low border border-outline-variant/30 p-6 space-y-5">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h2 className="font-headline text-headline-md text-on-surface">Daily Meal Timeline</h2>
-              <p className="text-body-sm text-on-surface-variant">
-                {logs.length} {logs.length === 1 ? 'entry' : 'entries'} logged for {selectedDate}
-              </p>
-            </div>
-          </div>
-
-          {summaryQuery.isLoading ? (
-            <div className="py-12 flex justify-center"><LoadingSpinner /></div>
-          ) : summaryQuery.isError ? (
-            <div role="alert" className="rounded-xl bg-error-container p-4 text-sm text-on-error-container">
-              Could not load nutrition summary: {getErrorMessage(summaryQuery.error)}
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {logs.length === 0 && (
-                <div className="rounded-xl border border-dashed border-outline-variant/50 bg-surface-container p-6 text-center">
-                  <p className="text-title-md text-on-surface">No meals logged for this day</p>
-                  <p className="text-body-sm text-on-surface-variant mt-1">
-                    Click &ldquo;+ Log meal&rdquo; or pick a meal slot below to start tracking.
-                  </p>
-                </div>
-              )}
-
-              {SLOTS.map((slot) => {
-                const slotLogs = logs.filter((item) => item.meal_type === slot.key)
-                const slotCalories = slotLogs.reduce((sum, item) => sum + item.calories, 0)
-
-                return (
-                  <div
-                    key={slot.key}
-                    className="rounded-xl bg-surface-container border border-outline-variant/25 p-4 space-y-3"
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2.5">
-                        <span className="material-symbols-outlined text-lg text-primary" aria-hidden="true">
-                          {slot.icon}
-                        </span>
-                        <h3 className="font-headline text-title-md text-on-surface">{slot.label}</h3>
-                        {slotLogs.length > 0 && (
-                          <span className="text-label-sm text-on-surface-variant tabular-nums">
-                            {slotCalories} kcal
-                          </span>
-                        )}
-                      </div>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMealType(slot.key)
-                          setMealModalOpen(true)
-                        }}
-                        className="text-label-sm font-semibold text-primary hover:underline"
-                      >
-                        + Add {slot.label.toLowerCase()}
-                      </button>
-                    </div>
-
-                    {slotLogs.length === 0 ? (
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setMealType(slot.key)
-                          setMealModalOpen(true)
-                        }}
-                        className="w-full py-3 px-4 rounded-lg border border-dashed border-outline-variant/35 text-body-sm text-on-surface-variant hover:text-on-surface hover:border-primary/40 transition-colors text-left"
-                      >
-                        Nothing logged for {slot.label.toLowerCase()} yet — click to add
-                      </button>
-                    ) : (
-                      <ul className="divide-y divide-outline-variant/20">
-                        {slotLogs.map((meal) => (
-                          <li key={meal.id} className="py-3 first:pt-1 last:pb-1 flex flex-wrap items-center justify-between gap-3">
-                            <div className="min-w-0">
-                              <p className="text-title-md text-on-surface truncate">{meal.name}</p>
-                              <p className="text-body-sm text-on-surface-variant tabular-nums mt-0.5">
-                                {meal.calories} kcal · {Math.round(meal.protein_g)}g protein ·{' '}
-                                {Math.round(meal.carbs_g)}g carbs · {Math.round(meal.fat_g)}g fat
-                              </p>
-                            </div>
-                            <button
-                              type="button"
-                              aria-label={`Delete ${meal.name}`}
-                              disabled={deleteMealMutation.isPending}
-                              onClick={() => deleteMealMutation.mutate(meal.id)}
-                              className="p-2 rounded-lg text-on-surface-variant hover:text-on-error hover:bg-error-container/40 transition-colors"
-                            >
-                              <span className="material-symbols-outlined text-base" aria-hidden="true">delete</span>
-                            </button>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </section>
-
-        {/* Right: Recipe Ideas + Daily Targets */}
-        <div className="lg:col-span-4 space-y-6">
-          {/* AI Recipe Ideas Card */}
-          <section className="rounded-2xl bg-surface-container-low border border-outline-variant/30 p-6 space-y-4">
-            <div className="flex items-start justify-between gap-2">
-              <div>
-                <h2 className="font-headline text-title-lg text-on-surface">Recipe Ideas</h2>
-                <p className="text-body-sm text-on-surface-variant">
-                  Matched to your dietary preference ({dietPref.replace(/_/g, ' ')})
-                </p>
-              </div>
-              <select
-                aria-label="Target meal for ideas"
-                value={targetIdeaMeal}
-                onChange={(e) => setTargetIdeaMeal(e.target.value as MealSlot)}
-                className="rounded-lg bg-surface-container-high border border-outline-variant/30 px-2.5 py-1.5 text-label-sm text-on-surface"
-              >
-                {SLOTS.map((s) => (
-                  <option key={s.key} value={s.key}>{s.label}</option>
-                ))}
-              </select>
-            </div>
-
-            <button
-              type="button"
-              onClick={() => ideasMutation.mutate()}
-              disabled={ideasMutation.isPending}
-              className="w-full py-2.5 px-4 rounded-xl bg-primary text-on-primary font-semibold text-label-lg hover:brightness-110 transition-all flex items-center justify-center gap-2 disabled:opacity-60"
-            >
-              <span className="material-symbols-outlined text-lg" aria-hidden="true">auto_awesome</span>
-              <span>{ideasMutation.isPending ? 'Finding ideas…' : 'Get ideas'}</span>
-            </button>
-
-            {ideas.length > 0 && (
-              <>
-                <div className="flex flex-wrap gap-1.5" role="group" aria-label="Filter recipe ideas">
-                  {IDEA_FILTERS.map((f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      onClick={() => setIdeaFilter(f)}
-                      aria-pressed={ideaFilter === f}
-                      className={`px-2.5 py-1 rounded-full text-label-sm font-medium transition-colors ${
-                        ideaFilter === f
-                          ? 'bg-primary-container text-on-primary-container border border-primary/30'
-                          : 'bg-surface-container text-on-surface-variant hover:text-on-surface'
-                      }`}
-                    >
-                      {f}
-                    </button>
-                  ))}
-                </div>
-
-                {ideasRationale && (
-                  <p className="text-body-sm text-on-surface-variant">{ideasRationale}</p>
-                )}
-
-                <div className="space-y-3">
-                  {filteredIdeas.map((idea) => (
-                    <article
-                      key={idea.title}
-                      className="rounded-xl bg-surface-container border border-outline-variant/25 p-4 space-y-2.5"
-                    >
-                      <div className="flex items-start justify-between gap-2">
-                        <h3 className="text-title-md text-on-surface">{idea.title}</h3>
-                        <span className="shrink-0 text-label-sm text-secondary font-medium">
-                          {idea.prep_time_minutes} min
-                        </span>
-                      </div>
-                      <p className="text-body-sm text-on-surface-variant">{idea.description}</p>
-                      <p className="text-label-sm text-primary font-medium tabular-nums">
-                        {idea.calories} kcal · {idea.protein_g}g P · {idea.carbs_g}g C · {idea.fat_g}g F
-                      </p>
-
-                      {idea.ingredients.length > 0 && (
-                        <details className="text-body-sm text-on-surface-variant">
-                          <summary className="cursor-pointer font-medium text-on-surface hover:text-primary">
-                            Ingredients ({idea.ingredients.length})
-                          </summary>
-                          <ul className="mt-1.5 list-disc pl-5 space-y-0.5">
-                            {idea.ingredients.map((ing) => (
-                              <li key={ing}>{ing}</li>
-                            ))}
-                          </ul>
-                        </details>
-                      )}
-
-                      <button
-                        type="button"
-                        disabled={logMealMutation.isPending}
-                        onClick={() =>
-                          logMealMutation.mutate({
-                            name: idea.title,
-                            meal_type: targetIdeaMeal,
-                            calories: idea.calories,
-                            protein_g: idea.protein_g,
-                            carbs_g: idea.carbs_g,
-                            fat_g: idea.fat_g,
-                          })
-                        }
-                        className="w-full py-2 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-primary font-semibold text-label-md transition-colors"
-                      >
-                        Log as {targetIdeaMeal}
-                      </button>
-                    </article>
-                  ))}
-                </div>
-              </>
-            )}
-          </section>
-
-          {/* Daily Targets 2x2 Card */}
-          <section className="rounded-2xl bg-surface-container-low border border-outline-variant/30 p-6 space-y-4">
-            <div className="flex items-center justify-between">
-              <h2 className="font-headline text-title-lg text-on-surface">Daily Targets</h2>
-              <button
-                type="button"
-                onClick={() => setGoalsModalOpen(true)}
-                className="text-label-lg text-primary hover:underline font-medium"
-              >
-                Edit targets
-              </button>
-            </div>
-            <div className="grid grid-cols-2 gap-3 tabular-nums">
-              <TargetTile label="Calories" value={`${goal.target_calories} kcal`} />
-              <TargetTile label="Protein" value={`${goal.target_protein_g} g`} />
-              <TargetTile label="Carbs" value={`${goal.target_carbs_g} g`} />
-              <TargetTile label="Fat" value={`${goal.target_fat_g} g`} />
-            </div>
-            <p className="text-body-sm text-on-surface-variant border-t border-outline-variant/20 pt-2.5 capitalize">
-              Dietary preference: <strong className="text-on-surface">{String(goal.dietary_preference).replace(/_/g, ' ')}</strong>
-            </p>
-          </section>
+      {/* Row 2: Calorie Trend + Meal Log */}
+      <section className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
+        <div className="xl:col-span-7 flex flex-col">
+          <CalorieTrendCard
+            selectedDate={selectedDate}
+            targetCalories={goal.target_calories}
+          />
         </div>
-      </div>
 
-      {/* Modal 1: Log a meal */}
+        <div className="xl:col-span-5 flex flex-col">
+          <MealLogCard
+            logs={logs}
+            isLoading={summaryQuery.isLoading}
+            isDeleting={deleteMealMutation.isPending}
+            onEditMeal={openEditMealModal}
+            onDeleteMeal={(id) => deleteMealMutation.mutate(id)}
+            onViewAll={() => setTimelineModalOpen(true)}
+          />
+        </div>
+      </section>
+
+      {/* Row 3: Macro Progress + Nutrition Insights + Daily Nutrient Intake */}
+      <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-12 gap-5 items-stretch">
+        <div className="xl:col-span-4 flex flex-col">
+          <MacroProgressCard
+            proteinG={totalProtein}
+            carbsG={totalCarbs}
+            fatG={totalFat}
+            targetProteinG={goal.target_protein_g}
+            targetCarbsG={goal.target_carbs_g}
+            targetFatG={goal.target_fat_g}
+          />
+        </div>
+
+        <div className="xl:col-span-4 flex flex-col">
+          <NutritionInsightsCard
+            consumedCalories={totalCalories}
+            targetCalories={goal.target_calories}
+            proteinG={totalProtein}
+            targetProteinG={goal.target_protein_g}
+            waterMl={totalWaterMl}
+            targetWaterMl={goal.target_water_ml}
+            mealCount={logs.length}
+            onViewDetails={() => setDetailsModalOpen(true)}
+          />
+        </div>
+
+        <div className="md:col-span-2 xl:col-span-4 flex flex-col">
+          <DailyNutrientIntakeCard
+            proteinG={totalProtein}
+            carbsG={totalCarbs}
+            fatG={totalFat}
+            waterMl={totalWaterMl}
+            targetProteinG={goal.target_protein_g}
+            targetCarbsG={goal.target_carbs_g}
+            targetFatG={goal.target_fat_g}
+            targetWaterMl={goal.target_water_ml}
+            waterBusy={waterMutation.isPending}
+            onAdjustWater={(deltaMl) =>
+              waterMutation.mutate({ deltaMl, currentMl: totalWaterMl })
+            }
+          />
+        </div>
+      </section>
+
+      {/* Modal 1: Log or Edit a Meal */}
       {mealModalOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
           onMouseDown={(e) => {
-            if (e.target === e.currentTarget) setMealModalOpen(false)
+            if (e.target === e.currentTarget) {
+              setMealModalOpen(false)
+              setEditingMeal(null)
+            }
           }}
         >
           <section
             role="dialog"
             aria-modal="true"
-            aria-label="Log a meal"
-            className="w-full max-w-md rounded-2xl bg-surface-container-low border border-outline-variant/40 p-6 shadow-2xl space-y-4"
+            aria-label={editingMeal ? 'Edit meal' : 'Log a meal'}
+            className="max-h-[90dvh] overflow-y-auto w-full max-w-md rounded-[24px] bg-[#121622] border border-white/[0.1] p-6 shadow-2xl space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-outline-variant/25 pb-3">
-              <h2 className="font-headline text-headline-md text-on-surface">Log a meal</h2>
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+              <h2 className="font-display text-lg font-semibold text-white">
+                {editingMeal ? 'Edit meal' : 'Log a meal'}
+              </h2>
               <button
                 type="button"
                 aria-label="Close modal"
-                onClick={() => setMealModalOpen(false)}
-                className="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface"
+                onClick={() => {
+                  setMealModalOpen(false)
+                  setEditingMeal(null)
+                }}
+                className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-white hover:bg-white/[0.08]"
               >
-                <span className="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+                <span className="material-symbols-outlined text-lg" aria-hidden="true">
+                  close
+                </span>
               </button>
             </div>
 
+            {!editingMeal && <div className="flex gap-2" aria-label="Meal entry method">
+              {(['catalog', 'manual'] as const).map(mode =>
+                <button key={mode} type="button" aria-pressed={mealMode === mode} onClick={() => setMealMode(mode)}
+                  className="rounded-full border border-white/10 px-3 py-1.5 text-xs aria-pressed:bg-sky-300/15 aria-pressed:text-sky-300">
+                  {mode === 'catalog' ? 'Food catalog' : 'Manual entry'}
+                </button>)}
+            </div>}
+            {mealMode === 'catalog' ? <CatalogMealForm meal={editingMeal} date={selectedDate} initialSlot={mealType}
+              onSaved={() => { setMealModalOpen(false); resetMealForm(); toast.success(editingMeal ? 'Meal updated.' : 'Meal logged.') }} /> :
             <form onSubmit={handleMealSubmit} className="space-y-4">
               <div>
-                <label htmlFor="meal-name" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                <label
+                  htmlFor="meal-name"
+                  className="block text-[11px] uppercase tracking-wider text-[#9CA3AF] mb-1.5"
+                >
                   Meal name
                 </label>
                 <input
@@ -648,44 +601,56 @@ export default function NutritionPage() {
                   value={mealName}
                   onChange={(e) => setMealName(e.target.value)}
                   placeholder="e.g. Chicken and rice bowl"
-                  className="nutrition-input w-full rounded-xl border border-outline-variant/50 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-[#0D111A] border border-white/[0.12] px-3.5 py-2.5 text-sm text-white placeholder:text-[#6B7280] focus:border-[#93D5FF] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="meal-slot" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                <label
+                  htmlFor="meal-slot"
+                  className="block text-[11px] uppercase tracking-wider text-[#9CA3AF] mb-1.5"
+                >
                   Meal slot
                 </label>
                 <select
                   id="meal-slot"
                   value={mealType}
                   onChange={(e) => setMealType(e.target.value as MealSlot)}
-                  className="nutrition-input w-full rounded-xl border border-outline-variant/50 px-3.5 py-2.5 text-sm"
+                  className="w-full rounded-xl bg-[#0D111A] border border-white/[0.12] px-3.5 py-2.5 text-sm text-white focus:border-[#93D5FF] focus:outline-none"
                 >
-                  {SLOTS.map((s) => (
-                    <option key={s.key} value={s.key}>{s.label}</option>
+                  {MEAL_SLOTS.map((s) => (
+                    <option key={s.key} value={s.key}>
+                      {s.label}
+                    </option>
                   ))}
                 </select>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="meal-calories" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                  <label
+                    htmlFor="meal-calories"
+                    className="block text-[11px] uppercase tracking-wider text-[#9CA3AF] mb-1.5"
+                  >
                     Calories (kcal)
                   </label>
                   <input
                     id="meal-calories"
                     type="number"
                     required
-                    min={1}
+                    min={0}
+                    step="any"
                     value={calories}
                     onChange={(e) => setCalories(e.target.value)}
                     placeholder="520"
-                    className="nutrition-input w-full rounded-xl border border-outline-variant/50 px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-xl bg-[#0D111A] border border-white/[0.12] px-3.5 py-2.5 text-sm text-white placeholder:text-[#6B7280] focus:border-[#93D5FF] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="meal-protein" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                  <label
+                    htmlFor="meal-protein"
+                    className="block text-[11px] uppercase tracking-wider text-[#9CA3AF] mb-1.5"
+                  >
                     Protein (g)
                   </label>
                   <input
@@ -696,11 +661,14 @@ export default function NutritionPage() {
                     value={proteinG}
                     onChange={(e) => setProteinG(e.target.value)}
                     placeholder="40"
-                    className="nutrition-input w-full rounded-xl border border-outline-variant/50 px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-xl bg-[#0D111A] border border-white/[0.12] px-3.5 py-2.5 text-sm text-white placeholder:text-[#6B7280] focus:border-[#93D5FF] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="meal-carbs" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                  <label
+                    htmlFor="meal-carbs"
+                    className="block text-[11px] uppercase tracking-wider text-[#9CA3AF] mb-1.5"
+                  >
                     Carbohydrates (g)
                   </label>
                   <input
@@ -711,11 +679,14 @@ export default function NutritionPage() {
                     value={carbsG}
                     onChange={(e) => setCarbsG(e.target.value)}
                     placeholder="45"
-                    className="nutrition-input w-full rounded-xl border border-outline-variant/50 px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-xl bg-[#0D111A] border border-white/[0.12] px-3.5 py-2.5 text-sm text-white placeholder:text-[#6B7280] focus:border-[#93D5FF] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="meal-fat" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                  <label
+                    htmlFor="meal-fat"
+                    className="block text-[11px] uppercase tracking-wider text-[#9CA3AF] mb-1.5"
+                  >
                     Fat (g)
                   </label>
                   <input
@@ -726,7 +697,7 @@ export default function NutritionPage() {
                     value={fatG}
                     onChange={(e) => setFatG(e.target.value)}
                     placeholder="18"
-                    className="nutrition-input w-full rounded-xl border border-outline-variant/50 px-3.5 py-2.5 text-sm"
+                    className="w-full rounded-xl bg-[#0D111A] border border-white/[0.12] px-3.5 py-2.5 text-sm text-white placeholder:text-[#6B7280] focus:border-[#93D5FF] focus:outline-none"
                   />
                 </div>
               </div>
@@ -734,20 +705,27 @@ export default function NutritionPage() {
               <div className="flex justify-end gap-2.5 pt-2">
                 <button
                   type="button"
-                  onClick={() => setMealModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-surface-container-high text-on-surface text-label-lg"
+                  onClick={() => {
+                    setMealModalOpen(false)
+                    setEditingMeal(null)
+                  }}
+                  className="px-4 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] text-white text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  disabled={logMealMutation.isPending}
-                  className="px-5 py-2 rounded-xl bg-primary text-on-primary font-semibold text-label-lg hover:brightness-110 disabled:opacity-60"
+                  disabled={mealFormSaving}
+                  className="px-5 py-2 rounded-xl bg-[#93D5FF] text-[#0B0D14] font-bold text-xs hover:brightness-105 disabled:opacity-60"
                 >
-                  {logMealMutation.isPending ? 'Saving…' : 'Save meal'}
+                  {mealFormSaving
+                    ? 'Saving…'
+                    : editingMeal
+                    ? 'Save changes'
+                    : 'Save meal'}
                 </button>
               </div>
-            </form>
+            </form>}
           </section>
         </div>
       )}
@@ -764,25 +742,30 @@ export default function NutritionPage() {
             role="dialog"
             aria-modal="true"
             aria-label="Look up packaged food"
-            className="w-full max-w-md rounded-2xl bg-surface-container-low border border-outline-variant/40 p-6 shadow-2xl space-y-4"
+            className="w-full max-w-md rounded-[24px] bg-[#121622] border border-white/[0.1] p-6 shadow-2xl space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-outline-variant/25 pb-3">
-              <h2 className="font-headline text-headline-md text-on-surface">
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+              <h2 className="font-display text-lg font-semibold text-white">
                 Look up packaged food
               </h2>
               <button
                 type="button"
                 aria-label="Close barcode modal"
                 onClick={() => setBarcodeModalOpen(false)}
-                className="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high"
+                className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-white hover:bg-white/[0.08]"
               >
-                <span className="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+                <span className="material-symbols-outlined text-lg" aria-hidden="true">
+                  close
+                </span>
               </button>
             </div>
 
             <form onSubmit={lookupBarcode} className="space-y-3">
               <div>
-                <label htmlFor="barcode-value" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                <label
+                  htmlFor="barcode-value"
+                  className="block text-[11px] uppercase tracking-wider text-[#9CA3AF] mb-1.5"
+                >
                   Barcode number (EAN / UPC)
                 </label>
                 <div className="flex gap-2">
@@ -792,12 +775,12 @@ export default function NutritionPage() {
                     value={barcodeInput}
                     onChange={(e) => setBarcodeInput(e.target.value)}
                     placeholder="e.g. 737628064502"
-                    className="nutrition-input flex-1 rounded-xl border border-outline-variant/50 px-3.5 py-2 text-sm"
+                    className="flex-1 rounded-xl bg-[#0D111A] border border-white/[0.12] px-3.5 py-2 text-sm text-white placeholder:text-[#6B7280] focus:border-[#93D5FF] focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={barcodeLoading}
-                    className="px-4 py-2 rounded-xl bg-primary text-on-primary font-semibold text-label-lg"
+                    className="px-4 py-2 rounded-xl bg-[#93D5FF] text-[#0B0D14] font-bold text-xs"
                   >
                     {barcodeLoading ? 'Searching…' : 'Lookup'}
                   </button>
@@ -806,20 +789,28 @@ export default function NutritionPage() {
             </form>
 
             {barcodeError && (
-              <p role="alert" className="rounded-xl bg-error-container p-3 text-xs text-on-error-container">
+              <p
+                role="alert"
+                className="rounded-xl bg-[#F87171]/15 border border-[#F87171]/30 p-3 text-xs text-[#FCA5A5]"
+              >
                 {barcodeError}
               </p>
             )}
 
             {barcodeResult && (
-              <div className="rounded-xl bg-surface-container border border-outline-variant/30 p-4 space-y-3">
-                <p className="text-title-md text-on-surface">{barcodeResult.name}</p>
-                <p className="text-body-sm text-on-surface-variant tabular-nums">
-                  Per 100g: {Math.round(barcodeResult.calPer100)} kcal · {Math.round(barcodeResult.pPer100)}g P ·{' '}
-                  {Math.round(barcodeResult.cPer100)}g C · {Math.round(barcodeResult.fPer100)}g F
+              <div className="rounded-2xl bg-white/[0.04] border border-white/[0.08] p-4 space-y-3">
+                <p className="text-sm font-semibold text-white">{barcodeResult.name}</p>
+                <p className="text-xs text-[#9CA3AF] tabular-nums">
+                  Per 100g: {Math.round(barcodeResult.calPer100)} kcal ·{' '}
+                  {Math.round(barcodeResult.pPer100)}g P ·{' '}
+                  {Math.round(barcodeResult.cPer100)}g C ·{' '}
+                  {Math.round(barcodeResult.fPer100)}g F
                 </p>
                 <div>
-                  <label htmlFor="serving-g" className="block text-label-sm text-on-surface-variant mb-1">
+                  <label
+                    htmlFor="serving-g"
+                    className="block text-[11px] uppercase tracking-wider text-[#9CA3AF] mb-1"
+                  >
                     Serving weight (g)
                   </label>
                   <input
@@ -828,13 +819,13 @@ export default function NutritionPage() {
                     min={1}
                     value={barcodeServingG}
                     onChange={(e) => setBarcodeServingG(e.target.value)}
-                    className="nutrition-input w-full rounded-xl border border-outline-variant/50 px-3 py-2 text-sm"
+                    className="w-full rounded-xl bg-[#0D111A] border border-white/[0.12] px-3 py-2 text-sm text-white focus:border-[#93D5FF] focus:outline-none"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={applyBarcodeToMealModal}
-                  className="w-full py-2.5 rounded-xl bg-secondary text-on-secondary font-semibold text-label-lg"
+                  className="w-full py-2.5 rounded-xl bg-[#34D399] text-[#0B0D14] font-bold text-xs"
                 >
                   Use nutrients in meal log
                 </button>
@@ -844,7 +835,7 @@ export default function NutritionPage() {
         </div>
       )}
 
-      {/* Modal 3: Edit Daily Macro Targets */}
+      {/* Modal 3: Edit Nutrition Goal & Daily Targets */}
       {goalsModalOpen && (
         <div
           className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4"
@@ -856,17 +847,21 @@ export default function NutritionPage() {
             role="dialog"
             aria-modal="true"
             aria-label="Edit daily nutrition goals"
-            className="w-full max-w-md rounded-2xl bg-surface-container-low border border-outline-variant/40 p-6 shadow-2xl space-y-4"
+            className="w-full max-w-md rounded-[24px] bg-[#121622] border border-white/[0.1] p-6 shadow-2xl space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-outline-variant/25 pb-3">
-              <h2 className="font-headline text-headline-md text-on-surface">Edit Daily Targets</h2>
+            <div className="flex items-center justify-between border-b border-white/[0.08] pb-3">
+              <h2 className="font-display text-lg font-semibold text-white">
+                Edit Nutrition Goal &amp; Targets
+              </h2>
               <button
                 type="button"
                 aria-label="Close goals modal"
                 onClick={() => setGoalsModalOpen(false)}
-                className="p-1.5 rounded-lg text-on-surface-variant hover:bg-surface-container-high"
+                className="p-1.5 rounded-lg text-[#9CA3AF] hover:text-white hover:bg-white/[0.08]"
               >
-                <span className="material-symbols-outlined text-lg" aria-hidden="true">close</span>
+                <span className="material-symbols-outlined text-lg" aria-hidden="true">
+                  close
+                </span>
               </button>
             </div>
 
@@ -877,87 +872,151 @@ export default function NutritionPage() {
               }}
               className="space-y-4"
             >
+              <div>
+                <label
+                  htmlFor="goal-type"
+                  className="block text-[11px] uppercase tracking-wider text-[#9CA3AF] mb-1.5"
+                >
+                  Nutrition goal focus
+                </label>
+                <select
+                  id="goal-type"
+                  value={goalType}
+                  onChange={(e) => setGoalType(e.target.value as NutritionGoalType)}
+                  className="w-full rounded-xl bg-[#0D111A] border border-white/[0.12] px-3 py-2.5 text-sm text-white focus:border-[#93D5FF] focus:outline-none"
+                >
+                  {GOAL_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="goal-cal" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                  <label
+                    htmlFor="goal-cal"
+                    className="block text-[11px] uppercase tracking-wider text-[#9CA3AF] mb-1.5"
+                  >
                     Calories (kcal)
                   </label>
                   <input
                     id="goal-cal"
                     type="number"
+                    min={800}
+                    max={10000}
                     value={goalCals}
                     onChange={(e) => setGoalCals(e.target.value)}
-                    className="nutrition-input w-full rounded-xl border border-outline-variant/50 px-3 py-2 text-sm"
+                    className="w-full rounded-xl bg-[#0D111A] border border-white/[0.12] px-3 py-2 text-sm text-white focus:border-[#93D5FF] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="goal-protein" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                  <label
+                    htmlFor="goal-protein"
+                    className="block text-[11px] uppercase tracking-wider text-[#9CA3AF] mb-1.5"
+                  >
                     Protein (g)
                   </label>
                   <input
                     id="goal-protein"
                     type="number"
+                    min={0}
+                    max={500}
                     value={goalProtein}
                     onChange={(e) => setGoalProtein(e.target.value)}
-                    className="nutrition-input w-full rounded-xl border border-outline-variant/50 px-3 py-2 text-sm"
+                    className="w-full rounded-xl bg-[#0D111A] border border-white/[0.12] px-3 py-2 text-sm text-white focus:border-[#93D5FF] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="goal-carbs" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                  <label
+                    htmlFor="goal-carbs"
+                    className="block text-[11px] uppercase tracking-wider text-[#9CA3AF] mb-1.5"
+                  >
                     Carbs (g)
                   </label>
                   <input
                     id="goal-carbs"
                     type="number"
+                    min={0}
+                    max={1000}
                     value={goalCarbs}
                     onChange={(e) => setGoalCarbs(e.target.value)}
-                    className="nutrition-input w-full rounded-xl border border-outline-variant/50 px-3 py-2 text-sm"
+                    className="w-full rounded-xl bg-[#0D111A] border border-white/[0.12] px-3 py-2 text-sm text-white focus:border-[#93D5FF] focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label htmlFor="goal-fat" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                  <label
+                    htmlFor="goal-fat"
+                    className="block text-[11px] uppercase tracking-wider text-[#9CA3AF] mb-1.5"
+                  >
                     Fat (g)
                   </label>
                   <input
                     id="goal-fat"
                     type="number"
+                    min={0}
+                    max={300}
                     value={goalFat}
                     onChange={(e) => setGoalFat(e.target.value)}
-                    className="nutrition-input w-full rounded-xl border border-outline-variant/50 px-3 py-2 text-sm"
+                    className="w-full rounded-xl bg-[#0D111A] border border-white/[0.12] px-3 py-2 text-sm text-white focus:border-[#93D5FF] focus:outline-none"
                   />
                 </div>
               </div>
 
-              <div>
-                <label htmlFor="goal-diet" className="block text-label-sm uppercase text-on-surface-variant mb-1">
-                  Dietary preference
-                </label>
-                <select
-                  id="goal-diet"
-                  value={dietPref}
-                  onChange={(e) => setDietPref(e.target.value)}
-                  className="nutrition-input w-full rounded-xl border border-outline-variant/50 px-3 py-2 text-sm"
-                >
-                  <option value="balanced">Balanced</option>
-                  <option value="high_protein">High Protein</option>
-                  <option value="low_carb">Low Carb</option>
-                  <option value="vegetarian">Vegetarian</option>
-                  <option value="vegan">Vegan</option>
-                </select>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label
+                    htmlFor="goal-water"
+                    className="block text-[11px] uppercase tracking-wider text-[#9CA3AF] mb-1.5"
+                  >
+                    Water target (ml)
+                  </label>
+                  <input
+                    id="goal-water"
+                    type="number"
+                    min={500}
+                    max={10000}
+                    step={250}
+                    value={goalWaterMl}
+                    onChange={(e) => setGoalWaterMl(e.target.value)}
+                    className="w-full rounded-xl bg-[#0D111A] border border-white/[0.12] px-3 py-2 text-sm text-white focus:border-[#93D5FF] focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="goal-diet"
+                    className="block text-[11px] uppercase tracking-wider text-[#9CA3AF] mb-1.5"
+                  >
+                    Dietary preference
+                  </label>
+                  <select
+                    id="goal-diet"
+                    value={dietPref}
+                    onChange={(e) => setDietPref(e.target.value)}
+                    className="w-full rounded-xl bg-[#0D111A] border border-white/[0.12] px-3 py-2 text-sm text-white focus:border-[#93D5FF] focus:outline-none"
+                  >
+                    {DIET_PREFERENCE_OPTIONS.map((opt) => (
+                      <option key={opt.value} value={opt.value}>
+                        {opt.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setGoalsModalOpen(false)}
-                  className="px-4 py-2 rounded-xl bg-surface-container-high text-on-surface text-label-lg"
+                  className="px-4 py-2 rounded-xl bg-white/[0.07] hover:bg-white/[0.12] text-white text-xs font-semibold"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={updateGoalsMutation.isPending}
-                  className="px-5 py-2 rounded-xl bg-primary text-on-primary font-semibold text-label-lg"
+                  className="px-5 py-2 rounded-xl bg-[#93D5FF] text-[#0B0D14] font-bold text-xs hover:brightness-105 disabled:opacity-60"
                 >
                   {updateGoalsMutation.isPending ? 'Saving…' : 'Save targets'}
                 </button>
@@ -966,63 +1025,56 @@ export default function NutritionPage() {
           </section>
         </div>
       )}
-    </div>
-  )
-}
 
-function MacroKpi({
-  label,
-  consumed,
-  target,
-  unit,
-  barClass,
-  badgeClass,
-}: {
-  label: string
-  consumed: number
-  target: number
-  unit: string
-  barClass: string
-  badgeClass: string
-}) {
-  const safeTarget = Math.max(1, target)
-  const pct = Math.min(100, Math.round((consumed / safeTarget) * 100))
-  const remaining = Math.max(0, safeTarget - consumed)
+      {/* Modal 4: Full Daily Meal Timeline */}
+      <MealTimelineModal
+        open={timelineModalOpen}
+        selectedDate={selectedDate}
+        logs={logs}
+        isDeleting={deleteMealMutation.isPending}
+        onClose={() => setTimelineModalOpen(false)}
+        onAddForSlot={(slot) => {
+          setTimelineModalOpen(false)
+          openCreateMealModal(slot)
+        }}
+        onEditMeal={(meal) => {
+          setTimelineModalOpen(false)
+          openEditMealModal(meal)
+        }}
+        onDeleteMeal={(id) => deleteMealMutation.mutate(id)}
+      />
 
-  return (
-    <article className="rounded-2xl bg-surface-container-low border border-outline-variant/25 p-5 space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-label-sm uppercase tracking-wider text-on-surface-variant font-medium">
-          {label}
-        </span>
-        <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold tabular-nums ${badgeClass}`}>
-          {pct}%
-        </span>
-      </div>
-
-      <p className="font-display text-headline-lg text-on-surface tabular-nums">
-        {consumed.toLocaleString()}
-        <span className="text-body-sm font-normal text-on-surface-variant ml-1">
-          / {safeTarget.toLocaleString()} {unit}
-        </span>
-      </p>
-
-      <div className="h-2 rounded-full bg-surface-container-high overflow-hidden">
-        <div className={`h-full rounded-full transition-all ${barClass}`} style={{ width: `${pct}%` }} />
-      </div>
-
-      <p className="text-body-sm text-on-surface-variant tabular-nums">
-        {remaining.toLocaleString()} {unit} remaining
-      </p>
-    </article>
-  )
-}
-
-function TargetTile({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl bg-surface-container border border-outline-variant/20 p-3">
-      <p className="text-label-sm text-on-surface-variant uppercase">{label}</p>
-      <p className="text-title-md text-on-surface mt-0.5">{value}</p>
+      {/* Modal 5: Detailed Nutrition Insights & AI Meal Ideas */}
+      <NutritionDetailsModal
+        open={detailsModalOpen}
+        goal={goal}
+        consumedCalories={totalCalories}
+        proteinG={totalProtein}
+        carbsG={totalCarbs}
+        fatG={totalFat}
+        waterMl={totalWaterMl}
+        dietPref={dietPref}
+        targetIdeaMeal={targetIdeaMeal}
+        ideaFilter={ideaFilter}
+        ideas={ideas}
+        ideasRationale={ideasRationale}
+        ideasLoading={ideasMutation.isPending}
+        loggingMeal={logMealMutation.isPending}
+        onClose={() => setDetailsModalOpen(false)}
+        onChangeTargetIdeaMeal={setTargetIdeaMeal}
+        onChangeIdeaFilter={setIdeaFilter}
+        onGenerateIdeas={() => ideasMutation.mutate()}
+        onLogIdea={(idea) =>
+          logMealMutation.mutate({
+            name: idea.title,
+            meal_type: targetIdeaMeal,
+            calories: idea.calories,
+            protein_g: idea.protein_g,
+            carbs_g: idea.carbs_g,
+            fat_g: idea.fat_g,
+          })
+        }
+      />
     </div>
   )
 }

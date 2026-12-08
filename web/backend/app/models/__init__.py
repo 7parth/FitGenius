@@ -4,6 +4,7 @@ from .audit import AuditAction, AuditLog  # noqa: F401
 from .base import Base, TimestampMixin, UUIDMixin  # noqa: F401
 from .conversation import AIConversation  # noqa: F401
 from .exercise import DifficultyLevel, Exercise, ExerciseCategory, MuscleGroup  # noqa: F401
+from .food import Food, FoodRecipe, FoodRecipeIngredient, FoodUnit  # noqa: F401
 from .gamification import (  # noqa: F401
     Achievement,
     BadgeTier,

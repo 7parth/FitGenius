@@ -157,15 +157,19 @@ async def export_user_data(
     db: Session = Depends(get_db),
 ):
     """Export all personal user data in accordance with GDPR privacy compliance."""
+    from fastapi.encoders import jsonable_encoder
     from fastapi.responses import JSONResponse
     from sqlalchemy import select
+    from sqlalchemy.orm import selectinload
 
     from app.models.conversation import AIConversation
+    from app.models.food import Food, FoodRecipe, FoodRecipeIngredient
     from app.models.gamification import UserAchievement
     from app.models.notification import Notification
     from app.models.nutrition import NutritionLog, UserNutritionGoal
     from app.models.wearable import WearableData
     from app.models.workout import WorkoutSession
+    from app.services.food_catalog import food_detail
 
     profile = _get_or_create_profile(current_user, db)
     accessibility = _get_or_create_accessibility(current_user, db)
@@ -188,6 +192,22 @@ async def export_user_data(
     nutrition_logs = db.scalars(
         select(NutritionLog).where(NutritionLog.user_id == current_user.id).order_by(NutritionLog.log_date)
     ).all()
+
+    private_foods = db.scalars(
+        select(Food).where(Food.created_by_user_id == current_user.id).options(selectinload(Food.units))
+    ).all()
+    owned_ids = select(Food.id).where(Food.created_by_user_id == current_user.id)
+    recipes = db.scalars(select(FoodRecipe).where(FoodRecipe.food_id.in_(owned_ids))).all()
+    recipe_exports = {
+        r.food_id: {"yield_g": r.yield_g, "servings": r.servings, "ingredients": []} for r in recipes
+    }
+    ingredients = db.scalars(
+        select(FoodRecipeIngredient).where(FoodRecipeIngredient.recipe_id.in_(owned_ids))
+    )
+    for ingredient in ingredients:
+        recipe_exports[ingredient.recipe_id]["ingredients"].append(
+            {"food_id": ingredient.food_id, "grams": ingredient.grams}
+        )
 
     # Coach conversations and notifications are personal data too
     conversations = db.scalars(select(AIConversation).where(AIConversation.user_id == current_user.id)).all()
@@ -255,12 +275,21 @@ async def export_user_data(
             if nutrition_goal
             else None
         ),
+        "custom_foods": [
+            {**food_detail(f), "entered_basis": f.entered_basis, "recipe": recipe_exports.get(f.id)}
+            for f in private_foods
+        ],
         "nutrition_logs": [
             {
                 "id": log.id,
                 "log_date": str(log.log_date),
                 "meal_type": _enum_value(log.meal_type),
                 "name": log.name,
+                "food_id": log.food_id,
+                "grams": log.grams,
+                "original_amount": log.original_amount,
+                "original_unit": log.original_unit,
+                "food_snapshot": log.food_snapshot,
                 "calories": log.calories,
                 "protein_g": log.protein_g,
                 "carbs_g": log.carbs_g,
@@ -296,7 +325,7 @@ async def export_user_data(
     }
 
     return JSONResponse(
-        content=data,
+        content=jsonable_encoder(data),
         headers={"Content-Disposition": 'attachment; filename="fitgenius_user_data.json"'},
     )
 

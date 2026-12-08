@@ -34,7 +34,7 @@ export default defineConfig({
             }
           },
           {
-            urlPattern: /^\/api\//,
+            urlPattern: /^\/api\/(?!nutrition(?:\/|$))/,
             handler: 'NetworkFirst',
             options: { cacheName: 'api-cache', networkTimeoutSeconds: 10 }
           }

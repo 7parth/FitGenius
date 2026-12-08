@@ -53,6 +53,20 @@ python -m alembic upgrade head
 
 `DATABASE_URL` is loaded from `web/.env`; migrations connect directly to Supabase. The development Compose startup also runs `python scripts/seed_data.py`, which idempotently seeds public exercise, achievement, and workout-template catalog data. Do not run development Compose or demo seed scripts against production data.
 
+### Food catalog and portion logging
+
+Apply Alembic revision 011, then load the two USDA archives from the backend environment. Each dry run validates the pinned download and prints aggregate quality checks.
+
+```sh
+cd web/backend
+python -m scripts.load_foods foundation --dry-run
+python -m scripts.load_foods legacy --dry-run
+python -m scripts.load_foods foundation
+python -m scripts.load_foods legacy
+```
+
+In **Nutrition → Log meal**, search a food, select grams or a listed household measure, and review the portion before saving. Use **Create food** for a label or **Create recipe** for weighed ingredients and finished yield. Existing manual entries remain editable. The **Food data sources** page is available from Nutrition. [Data sources, refresh instructions, quality checks and limitations](backend/scripts/FOOD_SOURCES.md)
+
 ### Demo data for non-production environments
 
 Demo records are never created automatically. Both scripts take an existing account by email, are idempotent, and are intended for a local or dedicated non-production project only:

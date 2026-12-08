@@ -1,0 +1,15 @@
+{
+  "kcal": {"ids": ["1008","2048","2047","1062"], "unit": "kcal"},
+  "protein_g": {"ids": ["1003"], "unit": "g"},
+  "carbs_g": {"ids": ["1005"], "unit": "g"},
+  "fat_g": {"ids": ["1004"], "unit": "g"},
+  "fiber_g": {"ids": ["1079"], "unit": "g"},
+  "sugar_g": {"ids": ["2000","1063"], "unit": "g"},
+  "sodium_mg": {"ids": ["1093"], "unit": "mg"},
+  "calcium_mg": {"ids": ["1087"], "unit": "mg"},
+  "iron_mg": {"ids": ["1089"], "unit": "mg"},
+  "magnesium_mg": {"ids": ["1090"], "unit": "mg"},
+  "potassium_mg": {"ids": ["1092"], "unit": "mg"},
+  "vitamin_c_mg": {"ids": ["1162"], "unit": "mg"},
+  "vitamin_b12_ug": {"ids": ["1178"], "unit": "ug"}
+}

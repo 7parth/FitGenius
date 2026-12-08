@@ -9,7 +9,7 @@ from .base import Base, TimestampMixin, UUIDMixin
 if TYPE_CHECKING:
     from .conversation import AIConversation
     from .gamification import UserAchievement, UserGamification
-    from .nutrition import NutritionLog, UserNutritionGoal
+    from .nutrition import NutritionLog, UserNutritionGoal, WaterLog
     from .profile import AccessibilityProfile, UserProfile
     from .workout import WorkoutSession
 
@@ -58,4 +58,7 @@ class User(Base, UUIDMixin, TimestampMixin):
     )  # noqa
     nutrition_logs: Mapped[list["NutritionLog"]] = relationship(
         "NutritionLog", back_populates="user", cascade="all, delete-orphan"
+    )  # noqa
+    water_logs: Mapped[list["WaterLog"]] = relationship(
+        "WaterLog", back_populates="user", cascade="all, delete-orphan"
     )  # noqa
