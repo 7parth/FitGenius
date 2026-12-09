@@ -23,8 +23,10 @@ const EXERCISES: { key: PoseModelKey; label: string }[] = [
 
 export default function EmbeddedPoseChecker({
   initialExercise = 'squat',
+  onExerciseChange,
   onClose,
 }: {
+  onExerciseChange?: (name: string) => void
   initialExercise?: PoseModelKey
   onClose: () => void
 }) {
@@ -214,7 +216,10 @@ export default function EmbeddedPoseChecker({
         <select
           aria-label="Choose exercise for quick pose check"
           value={exerciseKey}
-          onChange={(e) => setExerciseKey(e.target.value as PoseModelKey)}
+          onChange={(e) => {
+            setExerciseKey(e.target.value as PoseModelKey)
+            onExerciseChange?.(e.target.selectedOptions[0].text)
+          }}
           className="rounded-xl bg-[#202635] border border-white/10 px-3 py-1.5 text-[12px] font-medium text-white focus:border-[#93D5FF] focus:outline-none"
         >
           {EXERCISES.map((ex) => (

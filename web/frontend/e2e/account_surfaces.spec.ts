@@ -724,7 +724,7 @@ test('stitch screens render live dashboard, progress, and wearable recovery surf
   await expect(page.getByRole('heading', { name: 'Heart Rate' })).toBeVisible()
   await expect(page.getByRole('heading', { name: 'Readiness' })).toBeVisible()
   await page.getByRole('tab', { name: 'side' }).click()
-  await expect(page.getByText('Knee Depth')).toBeVisible()
+  await expect(page.getByRole('tab', { name: 'side' })).toHaveAttribute('aria-selected', 'true')
 
   await page.goto('/progress')
   await expect(page.getByRole('heading', { name: /Progress & Telemetry/i })).toBeVisible()
@@ -872,4 +872,52 @@ test('dashboard sends local target_date, renders live water & XP, and refetches 
   await expect(page.getByText('2.4 / 3.0 L')).toBeVisible()
   await expect(page.getByText('88%').first()).toBeVisible()
   await expect(page.getByRole('button', { name: /Live\s*·|Syncing/i })).toBeVisible()
+})
+
+test('muscle atlas loads the bilateral anatomy and isolates a deep exercise target', async ({ page }, testInfo) => {
+  await signIn(page)
+  await mockEmptyBackend(page)
+  await page.route('**/api/wearables/data**', route => route.fulfill({ json: [] }))
+  await page.route('**/api/progress/records**', route => route.fulfill({ json: [] }))
+  await page.goto('/dashboard')
+  const picker = page.getByLabel('Inspect a muscle')
+  await expect(picker.locator('option')).toHaveCount(219, { timeout: 15000 })
+  const atlas = page.getByLabel('Interactive 3D muscle atlas')
+  await atlas.scrollIntoViewIfNeeded()
+  const card = page.getByRole('region', { name: 'Pose Tracker Studio' })
+  await card.screenshot({ path: testInfo.outputPath('anterior.png') })
+  const bounds = (await atlas.boundingBox())!
+  await atlas.click({ position: { x: bounds.width * .46, y: bounds.height * .24 } })
+  await expect(page.getByRole('complementary', { name: 'Muscle information' })).toBeVisible()
+  await page.getByLabel('Close muscle information').click()
+  const front = await atlas.screenshot()
+  await page.getByRole('tab', { name: 'side' }).click()
+  await expect.poll(async () => (await atlas.screenshot()).equals(front)).toBe(false)
+  await page.mouse.move(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2)
+  await page.mouse.down()
+  await page.mouse.move(bounds.x + bounds.width * .72, bounds.y + bounds.height / 2, {steps: 8})
+  await page.mouse.up()
+  await page.mouse.wheel(0, -180)
+  if (testInfo.project.name === 'Mobile Chrome') {
+    const session = await page.context().newCDPSession(page)
+    const x = bounds.x + bounds.width / 2, y = bounds.y + bounds.height / 2
+    for (const [type, spread] of [['touchStart', 12], ['touchMove', 30], ['touchMove', 40]] as const) {
+      await session.send('Input.dispatchTouchEvent', {
+        type, touchPoints: [{x:x-spread,y,id:1}, {x:x+spread,y,id:2}],
+      })
+    }
+    await session.send('Input.dispatchTouchEvent', {type:'touchEnd',touchPoints:[]})
+    await session.detach()
+  }
+  await page.getByRole('button', {name: 'Reset camera'}).click()
+  await page.getByRole('tab', { name: 'back' }).click()
+  await page.getByLabel('Exercise targets').selectOption('Squat')
+  await picker.selectOption('vastus_intermedius_left')
+  await expect(page.getByRole('complementary', { name:'Muscle information', exact:true })).toContainText('Primary target')
+  await expect(page.getByLabel('Isolate muscle')).toBeChecked()
+  await page.getByLabel('Close muscle information').click()
+  await page.getByRole('button', {name:'Live Camera', exact:true}).click()
+  await expect(page.getByLabel('Choose exercise for quick pose check')).toBeVisible()
+  await page.getByRole('tab', { name: 'front' }).click()
+  await expect(picker.locator('option')).toHaveCount(219)
 })
