@@ -19,6 +19,7 @@ from app.api import (
     nutrition,
     pose,
     profile,
+    onboarding,
     progress,
     recommendations,
     wearables,
@@ -112,6 +113,7 @@ async def add_process_time_header(request: Request, call_next):
 # ── Routers ───────────────────────────────────────────────────────────────────
 app.include_router(auth.router, prefix="/api/auth", tags=["Auth"])
 app.include_router(profile.router, prefix="/api/profile", tags=["Profile"])
+app.include_router(onboarding.router, prefix="/api/onboarding", tags=["Onboarding"])
 app.include_router(exercises.router, prefix="/api/exercises", tags=["Exercises"])
 app.include_router(workouts.router, prefix="/api/workouts", tags=["Workouts"])
 app.include_router(recommendations.router, prefix="/api/recommendations", tags=["Recommendations"])

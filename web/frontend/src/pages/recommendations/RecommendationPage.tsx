@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BookOpen, ChevronDown, Clock3, Dumbbell, Play, RefreshCw, SlidersHorizontal, Video } from 'lucide-react'
 import coachArt from '@/assets/coach/hero.jpg'
 import { Link, useNavigate } from 'react-router-dom'
@@ -6,8 +6,9 @@ import { useQuery, useMutation } from '@tanstack/react-query'
 import { api, getErrorMessage } from '@/lib/api'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { toast } from '@/components/ui/Toast'
+import type { UserProfile } from '@/types'
 
-type TrainingGoal = 'weight_loss' | 'muscle_gain' | 'endurance' | 'flexibility'
+type TrainingGoal = 'weight_loss' | 'muscle_gain' | 'endurance' | 'flexibility' | 'general'
 type FitnessLevel = 'beginner' | 'intermediate' | 'advanced'
 
 interface RecommendedExercise {
@@ -27,6 +28,21 @@ const GOALS: { value: TrainingGoal; label: string; fit: string }[] = [
   { value: 'weight_loss', label: 'Weight Loss', fit: 'HIIT' },
   { value: 'endurance', label: 'Endurance', fit: 'Cardio' },
   { value: 'flexibility', label: 'Flexibility', fit: 'Mobility' },
+  { value: 'general', label: 'General Fitness', fit: 'Balanced' },
+]
+
+const EQUIPMENT_OPTIONS = [
+  { id: 'barbell', label: 'Barbell' },
+  { id: 'dumbbells', label: 'Dumbbells' },
+  { id: 'cable_machine', label: 'Cable machine' },
+  { id: 'pull_up_bar', label: 'Pull-up bar' },
+  { id: 'resistance_bands', label: 'Resistance bands' },
+  { id: 'bench', label: 'Bench' },
+  { id: 'kettlebell', label: 'Kettlebell' },
+  { id: 'yoga_mat', label: 'Yoga mat' },
+  { id: 'plyo_box', label: 'Plyo box' },
+  { id: 'jump_rope', label: 'Jump rope' },
+  { id: 'bodyweight', label: 'Bodyweight' },
 ]
 
 const MUSCLE_TARGETS: { label: string; key: string }[] = [
@@ -51,12 +67,9 @@ export default function RecommendationPage() {
   const [goal, setGoal] = useState<TrainingGoal>('muscle_gain')
   const [duration, setDuration] = useState(45)
   const [fitnessLevel, setFitnessLevel] = useState<FitnessLevel>('intermediate')
-  const [equipment, setEquipment] = useState({
-    barbell: true,
-    dumbbells: true,
-    cables: true,
-    bodyweight: true,
-  })
+  const [equipment, setEquipment] = useState<string[]>(['barbell', 'dumbbells', 'cable_machine', 'bodyweight'])
+  const [preferencesInitialized, setPreferencesInitialized] = useState(false)
+  const preferencesTouched = useRef(false)
   const [selectedMuscles, setSelectedMuscles] = useState<string[]>([
     'chest',
     'shoulders',
@@ -66,12 +79,39 @@ export default function RecommendationPage() {
   const [poseOnlyFilter, setPoseOnlyFilter] = useState(false)
   const [feedbackGiven, setFeedbackGiven] = useState<'liked' | 'disliked' | null>(null)
 
-  const availableEquipment = Object.entries(equipment)
-    .filter(([, available]) => available)
-    .map(([name]) => name)
+  const profileQuery = useQuery({
+    queryKey: ['my-profile'],
+    queryFn: () => api.get<UserProfile>('/profile/me').then((r) => r.data),
+    staleTime: 60_000,
+  })
+
+  useEffect(() => {
+    if (preferencesInitialized || (!profileQuery.isSuccess && !profileQuery.isError)) return
+
+    const profile = profileQuery.data
+    if (profile && !preferencesTouched.current) {
+      if (GOALS.some((item) => item.value === profile.primary_goal)) {
+        setGoal(profile.primary_goal as TrainingGoal)
+      }
+      if (['beginner', 'intermediate', 'advanced'].includes(profile.fitness_level)) {
+        setFitnessLevel(profile.fitness_level as FitnessLevel)
+      }
+      if (Number.isFinite(profile.preferred_duration_minutes)) {
+        setDuration(Math.max(10, Math.min(180, profile.preferred_duration_minutes)))
+      }
+      const normalizedEquipment = (profile.available_equipment ?? []).map((item) =>
+        item === 'cables' ? 'cable_machine' : item,
+      )
+      setEquipment([...new Set([...normalizedEquipment, 'bodyweight'])])
+    }
+    setPreferencesInitialized(true)
+  }, [preferencesInitialized, profileQuery.data, profileQuery.isError, profileQuery.isSuccess])
+
+  const availableEquipment = equipment
 
   const { data: recommendation, isLoading, isError, error, refetch, isFetching } = useQuery({
     queryKey: ['recommendation', goal, duration, fitnessLevel, availableEquipment, selectedMuscles],
+    enabled: preferencesInitialized,
     queryFn: () =>
       api
         .post('/recommendations/generate', {
@@ -129,7 +169,14 @@ export default function RecommendationPage() {
       prev.includes(key) ? prev.filter((item) => item !== key) : [...prev, key],
     )
   }
+  const toggleEquipment = (key: string, checked: boolean) => {
+    preferencesTouched.current = true
+    setEquipment((previous) =>
+      checked ? [...new Set([...previous, key])] : previous.filter((item) => item !== key),
+    )
+  }
 
+  const planIsLoading = !preferencesInitialized || isLoading || profileQuery.isLoading
   const goalLabel = GOALS.find(item => item.value === goal)?.label
   const stage = STAGES.find(item => item.key === recommendation?.stage)?.label
   const adjustments = recommendation?.payload?.adjustments
@@ -148,7 +195,7 @@ export default function RecommendationPage() {
             <Play size={16} />{startMutation.isPending ? 'Starting…' : 'Start Workout'}
           </button>
           <span className="inline-flex items-center gap-2 text-sm text-slate-200"><Clock3 size={16} />{recommendation?.payload?.estimated_duration_minutes ?? duration} min</span>
-          <span className="inline-flex items-center gap-2 text-sm text-slate-200"><Dumbbell size={16} />{isLoading ? 'Loading exercises…' : `${exercises.length} exercises`}</span>
+          <span className="inline-flex items-center gap-2 text-sm text-slate-200"><Dumbbell size={16} />{planIsLoading ? 'Loading exercises…' : `${exercises.length} exercises`}</span>
         </div>
       </header>
 
@@ -171,7 +218,10 @@ export default function RecommendationPage() {
                   key={g.value}
                   type="button"
                   aria-pressed={goal === g.value}
-                  onClick={() => setGoal(g.value)}
+                  onClick={() => {
+                    preferencesTouched.current = true
+                    setGoal(g.value)
+                  }}
                   className={`flex flex-col items-start px-3 py-2.5 rounded-xl border text-left transition-all ${
                     goal === g.value
                       ? 'bg-primary-container text-on-primary-container border-primary/50'
@@ -194,7 +244,10 @@ export default function RecommendationPage() {
               <select
                 id="rec-difficulty"
                 value={fitnessLevel}
-                onChange={(e) => setFitnessLevel(e.target.value as FitnessLevel)}
+                onChange={(e) => {
+                  preferencesTouched.current = true
+                  setFitnessLevel(e.target.value as FitnessLevel)
+                }}
                 className="w-full rounded-xl bg-surface-container border border-outline-variant/35 px-3 py-2 text-body-md text-on-surface focus:border-primary focus:outline-none"
               >
                 <option value="beginner">Beginner</option>
@@ -210,11 +263,14 @@ export default function RecommendationPage() {
               <input
                 id="rec-duration"
                 type="range"
-                min={20}
-                max={90}
+                min={10}
+                max={180}
                 step={5}
                 value={duration}
-                onChange={(e) => setDuration(Number(e.target.value))}
+                onChange={(e) => {
+                  preferencesTouched.current = true
+                  setDuration(Number(e.target.value))
+                }}
                 className="w-full mt-2 accent-primary cursor-pointer"
               />
             </div>
@@ -253,20 +309,18 @@ export default function RecommendationPage() {
               Equipment Available
             </span>
             <div className="grid grid-cols-2 gap-2">
-              {[
-                { id: 'barbell', label: 'Barbell' },
-                { id: 'dumbbells', label: 'Dumbbells' },
-                { id: 'cables', label: 'Cables' },
-                { id: 'bodyweight', label: 'Bodyweight' },
-              ].map((eq) => (
+              {[...EQUIPMENT_OPTIONS, ...equipment
+                .filter((item) => !EQUIPMENT_OPTIONS.some((option) => option.id === item))
+                .map((id) => ({ id, label: id.replace(/_/g, ' ') }))].map((eq) => (
                 <label
                   key={eq.id}
                   className="flex items-center gap-2 p-2.5 rounded-xl bg-surface-container border border-outline-variant/25 text-body-sm text-on-surface cursor-pointer hover:border-primary/40"
                 >
                   <input
                     type="checkbox"
-                    checked={(equipment as Record<string, boolean>)[eq.id]}
-                    onChange={(e) => setEquipment({ ...equipment, [eq.id]: e.target.checked })}
+                    checked={equipment.includes(eq.id)}
+                    disabled={eq.id === 'bodyweight'}
+                    onChange={(e) => toggleEquipment(eq.id, e.target.checked)}
                     className="accent-primary rounded"
                   />
                   <span>{eq.label}</span>
@@ -290,7 +344,7 @@ export default function RecommendationPage() {
             <button className={action} disabled={isFetching} onClick={() => void refetch()}><RefreshCw size={15} className={isFetching ? 'animate-spin' : ''} />{isFetching ? 'Generating…' : 'Regenerate Plan'}</button>
           </div>
         </header>
-          {isLoading ? (
+          {planIsLoading ? (
             <div className="p-12 flex justify-center" role="status"><LoadingSpinner size="lg" /></div>
           ) : isError ? (
             <div className="rounded-2xl border border-on-error/30 bg-error-container/40 p-6 text-sm text-on-error-container" role="alert">

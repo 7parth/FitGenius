@@ -25,6 +25,7 @@ from .nutrition import (  # noqa: F401
     UserNutritionGoal,
     WaterLog,
 )
+from .onboarding import OnboardingJourney  # noqa: F401
 from .profile import (  # noqa: F401
     AccessibilityProfile,
     FitnessGoal,

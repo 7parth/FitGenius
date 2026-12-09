@@ -10,6 +10,7 @@ from app.core.database import get_db
 from app.core.deps import get_current_active_user
 from app.core.security import verify_password
 from app.models.audit import AuditAction, AuditLog
+from app.models.onboarding import OnboardingJourney
 from app.models.profile import AccessibilityProfile, UserProfile
 from app.models.user import User
 from app.schemas.profile import (
@@ -112,6 +113,10 @@ async def complete_onboarding(
     db: Session = Depends(get_db),
 ):
     profile = _get_or_create_profile(current_user, db)
+    if profile.onboarding_completed:
+        return profile
+    if db.get(OnboardingJourney, current_user.id):
+        raise HTTPException(409, "Complete the saved onboarding journey first.")
     ap = _get_or_create_accessibility(current_user, db)
 
     for field, value in body.basic.model_dump(exclude_none=True).items():
@@ -216,7 +221,9 @@ async def export_user_data(
     def _enum_value(value):
         return getattr(value, "value", value)
 
+    journey = db.get(OnboardingJourney, current_user.id)
     data = {
+        "onboarding_journey": {"version": journey.version, "answers": journey.answers} if journey else None,
         "export_metadata": {
             "app": "FitGenius",
             "exported_at": str(current_user.updated_at or current_user.created_at),

@@ -231,7 +231,7 @@ export default function ProgressPage() {
         <KpiPod
           label="Completed Sessions"
           value={summaryLoading ? '…' : String(totalSessions)}
-          subtext={`${summary?.sessions_this_week ?? 0} sessions this week`}
+          subtext={summary?.weekly_session_target ? `${summary.sessions_this_week} of ${summary.weekly_session_target} weekly sessions` : `${summary?.sessions_this_week ?? 0} sessions this week`}
           icon="task_alt"
           accent="secondary"
         />

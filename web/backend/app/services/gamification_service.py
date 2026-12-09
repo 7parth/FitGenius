@@ -7,6 +7,7 @@ Leaderboard data is stored in PostgreSQL.
 
 from datetime import UTC, date, datetime
 
+from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.orm import Session
 
 from app.models.gamification import Achievement, UserAchievement, UserGamification
@@ -224,3 +225,35 @@ def _check_achievements(
                 )
                 db.add(ua)
                 gam.total_points += achievement.points_value
+
+
+def award_onboarding_points(user_id: str, chapter: str, title: str, points: int, db: Session) -> None:
+    """Apply a first chapter completion within the caller's locked transaction."""
+    gam = _get_or_create_gamification(user_id, db)
+    slug = f"onboarding-{chapter}"
+    db.execute(
+        insert(Achievement)
+        .values(
+            slug=slug,
+            name=title,
+            description=f"Completed the {chapter} onboarding chapter.",
+            icon="award",
+            tier="bronze",
+            points_value=points,
+            criteria={"chapter": chapter},
+        )
+        .on_conflict_do_nothing(index_elements=["slug"])
+    )
+    badge = db.query(Achievement).filter_by(slug=slug).one()
+    db.add(
+        UserAchievement(
+            user_id=user_id,
+            achievement_id=badge.id,
+            earned_at=datetime.now(UTC).isoformat(),
+            context={"chapter": chapter},
+        )
+    )
+    db.refresh(gam, with_for_update=True)
+    gam.total_points += points
+    gam.weekly_points += points
+    _update_level(gam)

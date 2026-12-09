@@ -7,6 +7,7 @@ class ProgressSummaryResponse(BaseModel):
     total_volume_kg: float
     total_calories: float
     avg_session_duration_minutes: float
+    weekly_session_target: int | None = None
     sessions_this_week: int
     sessions_this_month: int
     current_streak_days: int

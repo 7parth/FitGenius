@@ -1,11 +1,12 @@
 import base64
 import hashlib
+import json
 import uuid
 from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import bcrypt
-from jose import jwt
+from jose import JWTError, jwt
 
 from .config import settings
 
@@ -60,3 +61,42 @@ def is_valid_password(password: str) -> tuple[bool, str]:
     if not any(c.isdigit() for c in password):
         return False, "Password must contain at least one number"
     return True, ""
+
+
+def verified_access_subject(token: str) -> str:
+    """Resolve a web session or a pinned Supabase issuer to the existing user primary key."""
+    issuer = settings.SUPABASE_AUTH_ISSUER
+    if issuer and jwt.get_unverified_claims(token).get("iss") == issuer:
+        header = jwt.get_unverified_header(token)
+        algorithm = header.get("alg")
+        if algorithm not in ("RS256", "ES256") or not header.get("kid"):
+            raise JWTError("Unsupported signing key")
+        keys = json.loads(settings.SUPABASE_AUTH_PUBLIC_JWKS or '{"keys":[]}')
+        key = next(
+            (
+                item
+                for item in keys["keys"]
+                if item.get("kid") == header["kid"]
+                and item.get("kty") == {"RS256": "RSA", "ES256": "EC"}[algorithm]
+            ),
+            None,
+        )
+        if not key:
+            raise JWTError("Unknown signing key")
+        claims = jwt.decode(
+            token,
+            key,
+            algorithms=[algorithm],
+            issuer=issuer,
+            audience="authenticated",
+            options={"require_exp": True, "require_aud": True, "require_sub": True},
+        )
+        if claims.get("role") != "authenticated":
+            raise JWTError("Expected a user session")
+    else:
+        claims = decode_token(token)
+        if claims.get("type") != "access":
+            raise JWTError("Expected an access token")
+    if not claims.get("sub"):
+        raise JWTError("Missing identity")
+    return claims["sub"]

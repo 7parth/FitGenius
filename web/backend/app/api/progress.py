@@ -67,6 +67,7 @@ def get_progress_summary(
         total_volume_kg=round(total_volume, 2),
         total_calories=round(total_calories, 2),
         avg_session_duration_minutes=round(avg_duration, 1),
+        weekly_session_target=current_user.profile.workout_frequency_per_week if current_user.profile else None,
         sessions_this_week=sessions_week,
         sessions_this_month=sessions_month,
         current_streak_days=streak,

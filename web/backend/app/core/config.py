@@ -24,6 +24,9 @@ class Settings(BaseSettings):
     # Auth / JWT
     SECRET_KEY: str = "change-me-in-production-use-long-random-string-here"
     ALGORITHM: str = "HS256"
+    # Optional issuer for Supabase identities provisioned with matching local user IDs.
+    SUPABASE_AUTH_ISSUER: str = ""
+    SUPABASE_AUTH_PUBLIC_JWKS: str = ""
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 15
     REFRESH_TOKEN_EXPIRE_DAYS: int = 7
 

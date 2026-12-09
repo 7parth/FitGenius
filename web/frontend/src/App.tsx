@@ -47,9 +47,11 @@ const createQueryClient = () => new QueryClient({
   }
 })
 
-function ProtectedRoute({ children }: { children: React.ReactNode }) {
+function ProtectedRoute({ children, requiresProfile = false }: { children: React.ReactNode; requiresProfile?: boolean }) {
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated)
+  const user = useAuthStore(s => s.user)
   if (!isAuthenticated) return <Navigate to="/login" replace />
+  if (requiresProfile && user?.onboarding_completed === false && user.role !== 'admin') return <Navigate to="/onboarding" replace />
   return <>{children}</>
 }
 
@@ -88,7 +90,7 @@ export default function App() {
             <Route path="/onboarding" element={<ProtectedRoute><OnboardingPage /></ProtectedRoute>} />
 
             {/* Main app routes */}
-            <Route element={<ProtectedRoute><AppLayout /></ProtectedRoute>}>
+            <Route element={<ProtectedRoute requiresProfile><AppLayout /></ProtectedRoute>}>
               <Route path="/dashboard" element={<DashboardPage />} />
               <Route path="/nutrition/sources" element={<FoodSourcesPage />} />
               <Route path="/nutrition" element={<NutritionPage />} />

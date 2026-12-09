@@ -100,7 +100,7 @@ test('authenticated user generates a plan, logs a workout, and reaches the summa
         is_active: true,
         is_verified: false,
         created_at: new Date().toISOString(),
-        onboarding_completed: false,
+        onboarding_completed: true,
       },
     }),
   }))
@@ -152,7 +152,7 @@ test('authenticated user generates a plan, logs a workout, and reaches the summa
   await page.getByLabel(/email/i).fill('journey@example.com')
   await page.getByLabel('Password', { exact: true }).fill('JourneyPass1')
   await page.getByRole('button', { name: /sign in/i }).click()
-  await expect(page).toHaveURL(/\/onboarding$/)
+  await expect(page).toHaveURL(/\/dashboard$/)
 
   await page.goto('/workout/recommend')
   await expect(page.getByText('Push-Up')).toBeVisible()
