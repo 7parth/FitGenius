@@ -52,7 +52,7 @@ export function FoodPicker({ onSelect }: { onSelect: (food: FoodSummary) => void
           aria-label="Search foods"
           className="input min-w-0 flex-1"
           type="search"
-          placeholder="Search foods or recipes"
+          placeholder="Search foods, dishes, or brands (e.g. rice, roti, Amul)"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
         />
@@ -66,6 +66,8 @@ export function FoodPicker({ onSelect }: { onSelect: (food: FoodSummary) => void
           }}
         >
           <option value="">All sources</option>
+          <option value="indb">Indian (INDB)</option>
+          <option value="off">Market Brands (OFF)</option>
           <option value="usda">USDA</option>
           <option value="custom">Custom</option>
         </select>

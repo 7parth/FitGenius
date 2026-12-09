@@ -4,7 +4,7 @@ import { POSE_CONNECTIONS, Pose, type Results } from '@mediapipe/pose'
 import { Activity } from 'lucide-react'
 import { api } from '@/lib/api'
 import { useAccessibilityStore } from '@/store/accessibilityStore'
-import { useVoice } from '@/hooks/useVoice'
+import { usePoseVoice } from '@/hooks/usePoseVoice'
 import {
   EXERCISE_CONFIG,
   EXERCISE_DEFINITIONS,
@@ -112,7 +112,13 @@ export default function PoseAnalysisPage() {
   const lastSpokenAtRef = useRef(0)
   const lastSpokenPriorityRef = useRef<number | null>(null)
   const queryClient = useQueryClient()
-  const { speak, cancelSpeech, isSupported: voiceSupported } = useVoice()
+  const {
+    speak,
+    cancelSpeech,
+    activate: activateVoice,
+    isSupported: voiceSupported,
+    error: voiceError,
+  } = usePoseVoice()
   const reducedMotion = useAccessibilityStore(
     (state) => state.profile?.reduced_motion ?? false,
   )
@@ -588,7 +594,6 @@ export default function PoseAnalysisPage() {
     () => () => {
       streamRef.current?.getTracks().forEach((track) => track.stop())
       void poseRef.current?.close()
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel()
     },
     [],
   )
@@ -798,12 +803,23 @@ export default function PoseAnalysisPage() {
             showDebug={showDebug}
             onToggleCamera={() => (cameraActive ? stopCamera() : void startCamera())}
             onTogglePause={() => setPaused((value) => !value)}
-            onToggleVoice={() => setVoiceActive((value) => !value)}
+            onToggleVoice={() => {
+              const next = !voiceActive
+              if (next) activateVoice()
+              else cancelSpeech()
+              setVoiceActive(next)
+            }}
             onCalibrate={handleCalibrate}
             onResetReps={handleResetReps}
             onToggleDebug={() => setShowDebug((v) => !v)}
             onEndSession={() => void endSession()}
           />
+
+          {voiceActive && voiceError && (
+            <p role="alert" className="text-xs text-amber-200">
+              {voiceError}
+            </p>
+          )}
 
           <PoseAnalyticsRow
             exerciseKey={currentEntry.key}

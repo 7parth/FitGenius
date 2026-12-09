@@ -146,6 +146,20 @@ export function mountAtlas(canvas: HTMLCanvasElement, events: Events) {
     invalidate()
   }
   const opts = { signal: controller.signal }
+  // OrbitControls uses vertical wheel input for zoom. Handle horizontal
+  // trackpad swipes before its wheel listener so the same gesture only rotates.
+  canvas.addEventListener('wheel', (e) => {
+    if (e.ctrlKey || Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return
+    e.preventDefault()
+    e.stopImmediatePropagation()
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? canvas.clientWidth : 1
+    rig.rotateBy(-2 * Math.PI * e.deltaX * unit / Math.max(1, canvas.clientHeight))
+  }, { ...opts, capture: true, passive: false })
+  canvas.addEventListener('keydown', (e) => {
+    if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return
+    e.preventDefault()
+    rig.rotateBy((e.key === 'ArrowRight' ? 1 : -1) * Math.PI / 6)
+  }, opts)
   canvas.addEventListener(
     'pointermove',
     (e) => {
@@ -227,10 +241,15 @@ export function mountAtlas(canvas: HTMLCanvasElement, events: Events) {
     )
   }
   load().catch((error) => {
+    if (closed) return
     console.error('Anatomy atlas failed to load', error)
-    if (!closed) events.fail()
+    events.fail()
   })
   return {
+    rotate(angle: number) {
+      rig.rotateBy(angle)
+      invalidate()
+    },
     orient(next: BodyView) {
       view = next
       rig.go(view, !ready)

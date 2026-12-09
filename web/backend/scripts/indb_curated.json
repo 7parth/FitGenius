@@ -1,0 +1,1600 @@
+[
+  {
+    "food_code": "A015",
+    "display_name": "White Rice, Raw (Plain)",
+    "source_name": "Rice, raw, milled (Oryza sativa )",
+    "state": "raw",
+    "search_rank": 10,
+    "search_aliases": "rice chawal plain raw white rice basmati raw",
+    "extra_units": {
+      "katori (raw 100g)": 100,
+      "cup (raw 185g)": 185
+    }
+  },
+  {
+    "food_code": "A013",
+    "display_name": "Brown Rice, Raw",
+    "source_name": "Rice, raw, brown (Oryza sativa )",
+    "state": "raw",
+    "search_rank": 12,
+    "search_aliases": "rice brown chawal plain raw whole grain",
+    "extra_units": {
+      "cup (raw 185g)": 185
+    }
+  },
+  {
+    "food_code": "A014",
+    "display_name": "Parboiled Rice, Raw (Sella / Boiled Type)",
+    "source_name": "Rice, parboiled, milled (Oryza sativa )",
+    "state": "raw",
+    "search_rank": 13,
+    "search_aliases": "rice parboiled usna sella raw chawal",
+    "extra_units": {
+      "cup (raw 185g)": 185
+    }
+  },
+  {
+    "food_code": "A011",
+    "display_name": "Flattened Rice, Dry (Poha / Chura)",
+    "source_name": "Rice flakes (Oryza sativa )",
+    "state": "raw",
+    "search_rank": 23,
+    "search_aliases": "poha rice flakes aval chura chiwda dry",
+    "extra_units": {
+      "cup (60g)": 60
+    }
+  },
+  {
+    "food_code": "A012",
+    "display_name": "Puffed Rice (Murmura / Kurmura)",
+    "source_name": "Rice puffed (Oryza sativa )",
+    "state": "packaged",
+    "search_rank": 24,
+    "search_aliases": "murmura rice puffed kurmura bhel muri",
+    "extra_units": {
+      "bowl (30g)": 30
+    }
+  },
+  {
+    "food_code": "ASC113",
+    "display_name": "Cooked White Rice (Boiled / Steamed, Uble Chawal)",
+    "source_name": "Boiled rice (Uble chawal)",
+    "state": "cooked",
+    "search_rank": 14,
+    "search_aliases": "rice cooked white rice boiled rice steamed rice plain chawal uble chawal bhaat",
+    "extra_units": {
+      "katori (150g)": 150,
+      "small bowl (120g)": 120,
+      "cup cooked (158g)": 158
+    }
+  },
+  {
+    "food_code": "ASC129",
+    "display_name": "Fried Rice (Veg / Chinese Style)",
+    "source_name": "Chinese fried rice",
+    "state": "cooked",
+    "search_rank": 17,
+    "search_aliases": "rice fried rice veg fried rice chinese fried rice chawal",
+    "extra_units": {
+      "katori (150g)": 150,
+      "bowl (250g)": 250
+    }
+  },
+  {
+    "food_code": "BFP134",
+    "display_name": "Jeera Rice (Cumin Pulao)",
+    "source_name": "Cumin pulao (Jeera/Zeera pulao)",
+    "state": "cooked",
+    "search_rank": 16,
+    "search_aliases": "rice jeera rice zeera pulao cumin rice cooked",
+    "extra_units": {
+      "katori (150g)": 150,
+      "bowl (250g)": 250
+    }
+  },
+  {
+    "food_code": "ASC114",
+    "display_name": "Plain Pulao (Cooked Rice)",
+    "source_name": "Plain pulao",
+    "state": "cooked",
+    "search_rank": 18,
+    "search_aliases": "rice pulao plain pilaf cooked chawal",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "ASC115",
+    "display_name": "Veg Pulao (Mixed Vegetable Pulao)",
+    "source_name": "Mixed vegetable pulao",
+    "state": "cooked",
+    "search_rank": 19,
+    "search_aliases": "rice veg pulao vegetable pulao pulav cooked",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "ASC126",
+    "display_name": "Curd Rice (Dahi Chawal / Thayir Sadam)",
+    "source_name": "Curd rice (Dahi bhaat/Dahi chawal/ Perugu annam/Daddojanam/Thayir saadam)",
+    "state": "cooked",
+    "search_rank": 20,
+    "search_aliases": "rice curd rice dahi bhaat dahi chawal thayir sadam cooked",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "BFP144",
+    "display_name": "Plain Khichdi (Dal Rice Khichri)",
+    "source_name": "Plain khitchdi (Plain khichri/khichdi)",
+    "state": "cooked",
+    "search_rank": 19,
+    "search_aliases": "rice khichdi khichri dal chawal porridge",
+    "extra_units": {
+      "katori (150g)": 150,
+      "bowl (250g)": 250
+    }
+  },
+  {
+    "food_code": "BFP556",
+    "display_name": "Palak Khichdi (Spinach Rice Dal Khichri)",
+    "source_name": "Spinach khichri (Palak khichri/khichdi)",
+    "state": "cooked",
+    "search_rank": 30,
+    "search_aliases": "rice palak khichdi spinach khichri dal",
+    "extra_units": {
+      "bowl (250g)": 250
+    }
+  },
+  {
+    "food_code": "ASC123",
+    "display_name": "Veg Biryani (Vegetable Biryani)",
+    "source_name": "Vegetable biryani/biriyani",
+    "state": "cooked",
+    "search_rank": 20,
+    "search_aliases": "rice biryani veg biryani biriyani chawal",
+    "extra_units": {
+      "katori (150g)": 150,
+      "bowl (250g)": 250
+    }
+  },
+  {
+    "food_code": "ASC122",
+    "display_name": "Mutton Biryani",
+    "source_name": "Mutton biryani/biriyani",
+    "state": "cooked",
+    "search_rank": 21,
+    "search_aliases": "rice mutton biryani biriyani meat rice",
+    "extra_units": {
+      "bowl (250g)": 250
+    }
+  },
+  {
+    "food_code": "BFP142",
+    "display_name": "Chicken Pulao (Cooked Rice & Chicken)",
+    "source_name": "Chicken pulao",
+    "state": "cooked",
+    "search_rank": 21,
+    "search_aliases": "rice chicken pulao chicken rice",
+    "extra_units": {
+      "bowl (250g)": 250
+    }
+  },
+  {
+    "food_code": "ASC124",
+    "display_name": "Lemon Rice (Chitranna / Pulihora)",
+    "source_name": "Lemon rice (Pulihora, Elumichai sadam, Chitranna)",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "rice lemon rice chitranna pulihora south indian",
+    "extra_units": {
+      "bowl (200g)": 200
+    }
+  },
+  {
+    "food_code": "ASC282",
+    "display_name": "Rice Kheer (Chawal Ki Kheer)",
+    "source_name": "Rice kheer (Chawal ki kheer)",
+    "state": "cooked",
+    "search_rank": 30,
+    "search_aliases": "rice kheer payasam sweet chawal pudding",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "A019",
+    "display_name": "Whole Wheat Flour (Chakki Atta)",
+    "source_name": "Wheat flour, atta (Triticum aestivum)",
+    "state": "raw",
+    "search_rank": 10,
+    "search_aliases": "atta wheat flour gehu roti flour chakki",
+    "extra_units": {
+      "katori (100g)": 100,
+      "tbsp (10g)": 10
+    }
+  },
+  {
+    "food_code": "A018",
+    "display_name": "Refined Wheat Flour (Maida)",
+    "source_name": "Wheat flour, refined (Triticum aestivum)",
+    "state": "raw",
+    "search_rank": 14,
+    "search_aliases": "maida refined flour all purpose flour wheat",
+    "extra_units": {
+      "tbsp (10g)": 10
+    }
+  },
+  {
+    "food_code": "A003",
+    "display_name": "Bajra (Pearl Millet)",
+    "source_name": "Bajra (Pennisetum typhoideum)",
+    "state": "raw",
+    "search_rank": 14,
+    "search_aliases": "bajra millet pearl millet bhakri flour",
+    "extra_units": {
+      "katori (100g)": 100
+    }
+  },
+  {
+    "food_code": "A005",
+    "display_name": "Jowar (Sorghum Millet)",
+    "source_name": "Jowar (Sorghum vulgare)",
+    "state": "raw",
+    "search_rank": 14,
+    "search_aliases": "jowar sorghum millet jwari bhakri flour",
+    "extra_units": {
+      "katori (100g)": 100
+    }
+  },
+  {
+    "food_code": "A010",
+    "display_name": "Ragi (Finger Millet / Nachni)",
+    "source_name": "Ragi (Eleusine coracana)",
+    "state": "raw",
+    "search_rank": 14,
+    "search_aliases": "ragi nachni finger millet mandua flour",
+    "extra_units": {
+      "katori (100g)": 100
+    }
+  },
+  {
+    "food_code": "A508",
+    "display_name": "Porridge Oats (Plain Rolled Oats)",
+    "source_name": "Porridge oats, unfortified",
+    "state": "raw",
+    "search_rank": 12,
+    "search_aliases": "oats rolled oats porridge dalia",
+    "extra_units": {
+      "katori (40g)": 40,
+      "tbsp (10g)": 10
+    }
+  },
+  {
+    "food_code": "ASC096",
+    "display_name": "Chapati / Tawa Roti (Whole Wheat)",
+    "source_name": "Chapati/Roti",
+    "state": "cooked",
+    "search_rank": 15,
+    "search_aliases": "roti chapati phulka fulka tawa roti gehu",
+    "extra_units": {
+      "roti (35g)": 35
+    }
+  },
+  {
+    "food_code": "ASC097",
+    "display_name": "Plain Paratha (Tawa Parantha)",
+    "source_name": "Plain parantha/paratha",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "paratha parantha plain tawa roti",
+    "extra_units": {
+      "paratha (60g)": 60
+    }
+  },
+  {
+    "food_code": "ASC098",
+    "display_name": "Aloo Paratha (Potato Stuffed Paratha)",
+    "source_name": "Potato parantha/paratha (Aloo ka parantha/paratha)",
+    "state": "cooked",
+    "search_rank": 24,
+    "search_aliases": "paratha aloo paratha potato parantha breakfast",
+    "extra_units": {
+      "paratha (95g)": 95
+    }
+  },
+  {
+    "food_code": "ASC100",
+    "display_name": "Gobi Paratha (Cauliflower Paratha)",
+    "source_name": "Cauliflower parantha/paratha (Phoolgobhi ka parantha/paratha)",
+    "state": "cooked",
+    "search_rank": 28,
+    "search_aliases": "paratha gobhi gobi paratha cauliflower",
+    "extra_units": {
+      "paratha (100g)": 100
+    }
+  },
+  {
+    "food_code": "ASC101",
+    "display_name": "Dal Paratha (Lentil Stuffed Paratha)",
+    "source_name": "Dal parantha/paratha",
+    "state": "cooked",
+    "search_rank": 28,
+    "search_aliases": "paratha dal parantha",
+    "extra_units": {
+      "paratha (80g)": 80
+    }
+  },
+  {
+    "food_code": "ASC105",
+    "display_name": "Paneer Paratha",
+    "source_name": "Paneer parantha/paratha",
+    "state": "cooked",
+    "search_rank": 24,
+    "search_aliases": "paratha paneer parantha cottage cheese",
+    "extra_units": {
+      "paratha (100g)": 100
+    }
+  },
+  {
+    "food_code": "BFP110",
+    "display_name": "Methi Paratha (Fenugreek Paratha / Thepla Style)",
+    "source_name": "Methi parantha/paratha",
+    "state": "cooked",
+    "search_rank": 28,
+    "search_aliases": "paratha methi thepla fenugreek parantha",
+    "extra_units": {
+      "paratha (75g)": 75
+    }
+  },
+  {
+    "food_code": "ASC150",
+    "display_name": "Makki Ki Roti (Cornmeal Flatbread)",
+    "source_name": "Makki ki roti",
+    "state": "cooked",
+    "search_rank": 28,
+    "search_aliases": "roti makki ki roti corn flatbread sarson",
+    "extra_units": {
+      "roti (70g)": 70
+    }
+  },
+  {
+    "food_code": "ASC112",
+    "display_name": "Tandoori Paratha",
+    "source_name": "Tandoori parantha/paratha",
+    "state": "cooked",
+    "search_rank": 28,
+    "search_aliases": "paratha tandoori parantha",
+    "extra_units": {
+      "paratha (80g)": 80
+    }
+  },
+  {
+    "food_code": "ASC142",
+    "display_name": "Naan (Tandoori Flatbread)",
+    "source_name": "Naan",
+    "state": "cooked",
+    "search_rank": 26,
+    "search_aliases": "naan tandoori naan bread butter garlic",
+    "extra_units": {
+      "naan (85g)": 85
+    }
+  },
+  {
+    "food_code": "U501",
+    "display_name": "Brown Bread (Whole Wheat Slice Average)",
+    "source_name": "Bread, brown, average",
+    "state": "packaged",
+    "search_rank": 20,
+    "search_aliases": "bread brown bread whole wheat sandwich slice",
+    "extra_units": {
+      "slice (30g)": 30
+    }
+  },
+  {
+    "food_code": "U511",
+    "display_name": "White Bread (Slice Average)",
+    "source_name": "Bread, white, average",
+    "state": "packaged",
+    "search_rank": 22,
+    "search_aliases": "bread white sandwich loaf pav slice",
+    "extra_units": {
+      "slice (25g)": 25
+    }
+  },
+  {
+    "food_code": "B021",
+    "display_name": "Toor Dal / Arhar Dal, Raw (Red Gram)",
+    "source_name": "Red gram, dal (Cajanus cajan)",
+    "state": "raw",
+    "search_rank": 10,
+    "search_aliases": "dal toor dal arhar tur red gram pigeon pea",
+    "extra_units": {
+      "katori dry (100g)": 100
+    }
+  },
+  {
+    "food_code": "B010",
+    "display_name": "Moong Dal Yellow, Raw (Split Green Gram)",
+    "source_name": "Green gram, dal (Vigna radiata)",
+    "state": "raw",
+    "search_rank": 10,
+    "search_aliases": "dal moong dal yellow mung",
+    "extra_units": {
+      "katori dry (100g)": 100
+    }
+  },
+  {
+    "food_code": "B011",
+    "display_name": "Whole Green Moong, Raw",
+    "source_name": "Green gram, whole (Vigna radiata)",
+    "state": "raw",
+    "search_rank": 12,
+    "search_aliases": "moong whole green gram sabut moong sprouts dal",
+    "extra_units": {
+      "katori dry (100g)": 100
+    }
+  },
+  {
+    "food_code": "B001",
+    "display_name": "Chana Dal, Raw (Split Bengal Gram)",
+    "source_name": "Bengal gram, dal (Cicer arietinum)",
+    "state": "raw",
+    "search_rank": 12,
+    "search_aliases": "dal chana channa dal bengal gram",
+    "extra_units": {
+      "katori dry (100g)": 100
+    }
+  },
+  {
+    "food_code": "B013",
+    "display_name": "Masoor Dal, Raw (Red Lentil)",
+    "source_name": "Lentil dal (Lens culinaris)",
+    "state": "raw",
+    "search_rank": 12,
+    "search_aliases": "dal masoor red lentil",
+    "extra_units": {
+      "katori dry (100g)": 100
+    }
+  },
+  {
+    "food_code": "B003",
+    "display_name": "Urad Dal, Raw (Split Black Gram)",
+    "source_name": "Black gram, dal (Phaseolus mungo)",
+    "state": "raw",
+    "search_rank": 12,
+    "search_aliases": "dal urad black gram idli batter",
+    "extra_units": {
+      "katori dry (100g)": 100
+    }
+  },
+  {
+    "food_code": "B020",
+    "display_name": "Rajma Red, Raw (Kidney Beans)",
+    "source_name": "Rajmah, red (Phaseolus vulgaris)",
+    "state": "raw",
+    "search_rank": 12,
+    "search_aliases": "rajma rajmah red kidney beans",
+    "extra_units": {
+      "katori dry (100g)": 100
+    }
+  },
+  {
+    "food_code": "B509",
+    "display_name": "Kabuli Chana / Chickpeas, Raw",
+    "source_name": "Chickpeas (garbanzo beans, bengal gram), mature seeds, raw",
+    "state": "raw",
+    "search_rank": 12,
+    "search_aliases": "chana chole chickpeas kabuli chana safed",
+    "extra_units": {
+      "katori dry (100g)": 100
+    }
+  },
+  {
+    "food_code": "B002",
+    "display_name": "Kala Chana / Whole Bengal Gram, Raw",
+    "source_name": "Bengal gram, whole (Cicer arietinum)",
+    "state": "raw",
+    "search_rank": 12,
+    "search_aliases": "kala chana black chickpea bengal gram",
+    "extra_units": {
+      "katori dry (100g)": 100
+    }
+  },
+  {
+    "food_code": "B511",
+    "display_name": "Roasted Chana (Roasted Chickpeas)",
+    "source_name": "ROASTED CHICKPEAS",
+    "state": "packaged",
+    "search_rank": 18,
+    "search_aliases": "roasted chana bhuna chana snack protein",
+    "extra_units": {
+      "katori (50g)": 50,
+      "handful (30g)": 30
+    }
+  },
+  {
+    "food_code": "B024",
+    "display_name": "Soyabean Raw (Brown Soya)",
+    "source_name": "Soya bean, brown (Glycine max)",
+    "state": "raw",
+    "search_rank": 14,
+    "search_aliases": "soya soyabean soybean protein",
+    "extra_units": {
+      "katori (100g)": 100
+    }
+  },
+  {
+    "food_code": "B506",
+    "display_name": "Tofu (Soy Paneer, Steamed)",
+    "source_name": "Tofu, soya bean, steamed",
+    "state": "cooked",
+    "search_rank": 18,
+    "search_aliases": "tofu soya paneer vegan protein",
+    "extra_units": {
+      "cube/block (100g)": 100,
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "ASC151",
+    "display_name": "Yellow Moong Dal (Cooked, Dhuli Moong)",
+    "source_name": "Washed moong dal (Dhuli moong ki dal)",
+    "state": "cooked",
+    "search_rank": 16,
+    "search_aliases": "dal moong dal cooked tadka homestyle yellow dal",
+    "extra_units": {
+      "katori (150g)": 150,
+      "bowl (250g)": 250
+    }
+  },
+  {
+    "food_code": "ASC155",
+    "display_name": "Mixed Dal (Cooked Homestyle)",
+    "source_name": "Mixed dal",
+    "state": "cooked",
+    "search_rank": 18,
+    "search_aliases": "dal mixed dal tadka fry homestyle",
+    "extra_units": {
+      "katori (150g)": 150,
+      "bowl (250g)": 250
+    }
+  },
+  {
+    "food_code": "ASC157",
+    "display_name": "Masoor Dal (Cooked Whole Masoor)",
+    "source_name": "Whole masoor (Masoor ki dal)",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "dal masoor cooked",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "ASC156",
+    "display_name": "Whole Green Moong Dal (Cooked)",
+    "source_name": "Whole moong (Moong ki dal)",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "dal green moong cooked",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "OSR142",
+    "display_name": "Chana Dal (Cooked Bengal Gram Dal)",
+    "source_name": "Split bengal gram dal (Channa dal)",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "dal chana cooked",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "BFP178",
+    "display_name": "Sabut Moong Dal Tadka (Cooked)",
+    "source_name": "Green gram whole with baghar (Sabut moong dal with tadka)",
+    "state": "cooked",
+    "search_rank": 20,
+    "search_aliases": "dal tadka moong baghar cooked",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "BFP172",
+    "display_name": "Arhar Toor Dal Palak (Cooked)",
+    "source_name": "Arhar with spinach (Arhar dal aur palak)",
+    "state": "cooked",
+    "search_rank": 20,
+    "search_aliases": "dal tadka toor arhar palak spinach cooked",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "ASC165",
+    "display_name": "Rajma Masala (Kidney Bean Curry)",
+    "source_name": "Kidney bean curry (Rajmah curry)",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "rajma masala curry kidney beans",
+    "extra_units": {
+      "katori (150g)": 150,
+      "bowl (250g)": 250
+    }
+  },
+  {
+    "food_code": "ASC162",
+    "display_name": "Chole Masala (White Chickpeas / Safed Channa Curry)",
+    "source_name": "Chickpeas curry (Safed channa curry)",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "chole chana masala safed channa bhature",
+    "extra_units": {
+      "katori (150g)": 150,
+      "bowl (250g)": 250
+    }
+  },
+  {
+    "food_code": "ASC161",
+    "display_name": "Kala Chana Curry (Black Chickpea Masala)",
+    "source_name": "Black channa curry/Bengal gram curry (Kale chane ki curry)",
+    "state": "cooked",
+    "search_rank": 24,
+    "search_aliases": "kala chana curry masala",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "ASC167",
+    "display_name": "Sambar (South Indian Lentil Vegetable Stew)",
+    "source_name": "Sambar",
+    "state": "cooked",
+    "search_rank": 20,
+    "search_aliases": "sambar sambhar south indian idli dosa",
+    "extra_units": {
+      "katori (150g)": 150,
+      "bowl (250g)": 250
+    }
+  },
+  {
+    "food_code": "OSR139",
+    "display_name": "Dal Makhani (Homestyle)",
+    "source_name": "Dal makhani",
+    "state": "cooked",
+    "search_rank": 24,
+    "search_aliases": "dal makhani makhni black urad rajma",
+    "extra_units": {
+      "katori (150g)": 150,
+      "bowl (250g)": 250
+    }
+  },
+  {
+    "food_code": "BFP206",
+    "display_name": "Soya Chunks & Peas Sabzi (Nutri Matar)",
+    "source_name": "Soya chunks and peas (Nutrinugget matar)",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "soya chunks nutri nutrela vadi soyabean protein",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "BFP045",
+    "display_name": "Vegetable Poha (Kanda Batata Poha)",
+    "source_name": "Vegetable poha",
+    "state": "cooked",
+    "search_rank": 18,
+    "search_aliases": "poha kanda poha batata flattened rice breakfast",
+    "extra_units": {
+      "katori (150g)": 150,
+      "bowl (200g)": 200,
+      "plate (250g)": 250
+    }
+  },
+  {
+    "food_code": "BFP044",
+    "display_name": "Plain Poha",
+    "source_name": "Poha",
+    "state": "cooked",
+    "search_rank": 20,
+    "search_aliases": "poha flattened rice",
+    "extra_units": {
+      "bowl (180g)": 180
+    }
+  },
+  {
+    "food_code": "BFP039",
+    "display_name": "Suji Upma (Semolina Rava Upma)",
+    "source_name": "Semolina upma (Suji/Rava upma)",
+    "state": "cooked",
+    "search_rank": 20,
+    "search_aliases": "upma rava suji semolina breakfast",
+    "extra_units": {
+      "katori (150g)": 150,
+      "bowl (200g)": 200
+    }
+  },
+  {
+    "food_code": "BFP043",
+    "display_name": "Vegetable Upma",
+    "source_name": "Vegetable upma",
+    "state": "cooked",
+    "search_rank": 24,
+    "search_aliases": "upma vegetable breakfast",
+    "extra_units": {
+      "plate (220g)": 220
+    }
+  },
+  {
+    "food_code": "ASC144",
+    "display_name": "Idli (Steamed Rice & Lentil Cake)",
+    "source_name": "Idli",
+    "state": "cooked",
+    "search_rank": 25,
+    "search_aliases": "idli idly steamed south indian",
+    "extra_units": {
+      "idli (40g)": 40
+    }
+  },
+  {
+    "food_code": "BFP579",
+    "display_name": "Rava Idli (Semolina Suji Idli)",
+    "source_name": "Semolina idli (Suji/Rava idli)",
+    "state": "cooked",
+    "search_rank": 24,
+    "search_aliases": "idli rava suji semolina",
+    "extra_units": {
+      "idli (50g)": 50
+    }
+  },
+  {
+    "food_code": "BFP148",
+    "display_name": "Plain Dosa",
+    "source_name": "Plain dosa",
+    "state": "cooked",
+    "search_rank": 20,
+    "search_aliases": "dosa plain sada south indian",
+    "extra_units": {
+      "dosa (100g)": 100
+    }
+  },
+  {
+    "food_code": "ASC146",
+    "display_name": "Masala Dosa (Potato Stuffed Dosa)",
+    "source_name": "Masala dosa",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "dosa masala dosa south indian potato",
+    "extra_units": {
+      "dosa (180g)": 180
+    }
+  },
+  {
+    "food_code": "ASC147",
+    "display_name": "Rava Dosa (Semolina Crispy Dosa)",
+    "source_name": "Semolina dosa (Suji/Rava dosa)",
+    "state": "cooked",
+    "search_rank": 26,
+    "search_aliases": "dosa rava suji south indian",
+    "extra_units": {
+      "dosa (120g)": 120
+    }
+  },
+  {
+    "food_code": "OSR103",
+    "display_name": "Pesarattu (Moong Dal Dosa)",
+    "source_name": "Moong bean dosa (Pesarattu)",
+    "state": "cooked",
+    "search_rank": 24,
+    "search_aliases": "pesarattu moong dosa protein south indian",
+    "extra_units": {
+      "dosa (120g)": 120
+    }
+  },
+  {
+    "food_code": "BFP046",
+    "display_name": "Moong Dal Chilla (Savory Lentil Crepe)",
+    "source_name": "Moong dal stuffed cheela/chilla (Moong dal ka cheela/chilla)",
+    "state": "cooked",
+    "search_rank": 20,
+    "search_aliases": "chilla cheela moong dal protein pancake",
+    "extra_units": {
+      "cheela (90g)": 90
+    }
+  },
+  {
+    "food_code": "BFP047",
+    "display_name": "Paneer Stuffed Moong Chilla",
+    "source_name": "Paneer stuffed cheela/chilla",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "chilla cheela paneer stuffed protein",
+    "extra_units": {
+      "cheela (120g)": 120
+    }
+  },
+  {
+    "food_code": "BFP439",
+    "display_name": "Khaman Dhokla (Steamed Chickpea Snack)",
+    "source_name": "Khaman (dhokla)",
+    "state": "cooked",
+    "search_rank": 24,
+    "search_aliases": "dhokla khaman gujarati besan snack",
+    "extra_units": {
+      "piece (45g)": 45
+    }
+  },
+  {
+    "food_code": "OSR099",
+    "display_name": "Sabudana Khichdi (Sago Fasting Dish)",
+    "source_name": "Sago khitchdi/khichri (Sabudana khitchdi/khichri)",
+    "state": "cooked",
+    "search_rank": 26,
+    "search_aliases": "sabudana khichdi sago tapioca",
+    "extra_units": {
+      "katori (150g)": 150,
+      "bowl (200g)": 200
+    }
+  },
+  {
+    "food_code": "ASC259",
+    "display_name": "Sprouted Moong Salad",
+    "source_name": "Sprouted moong salad",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "sprouts moong salad protein",
+    "extra_units": {
+      "katori (120g)": 120,
+      "bowl (200g)": 200
+    }
+  },
+  {
+    "food_code": "OSR112",
+    "display_name": "Pav Bhaji (Vegetable Curry)",
+    "source_name": "Pav bhaji",
+    "state": "cooked",
+    "search_rank": 26,
+    "search_aliases": "pav bhaji street food",
+    "extra_units": {
+      "plate (300g)": 300,
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "BFP431",
+    "display_name": "Vegetable Samosa",
+    "source_name": "Vegetable samosa",
+    "state": "cooked",
+    "search_rank": 28,
+    "search_aliases": "samosa snack street food potato",
+    "extra_units": {
+      "samosa (80g)": 80
+    }
+  },
+  {
+    "food_code": "BFP577",
+    "display_name": "Namkeen Daliya (Savory Broken Wheat)",
+    "source_name": "Namkeen daliya",
+    "state": "cooked",
+    "search_rank": 26,
+    "search_aliases": "daliya dalia khichdi cracked wheat",
+    "extra_units": {
+      "plate (250g)": 250
+    }
+  },
+  {
+    "food_code": "ASC047",
+    "display_name": "Meetha Daliya (Milk Cracked Wheat Porridge)",
+    "source_name": "Cracked wheat porridge (Meetha daliya)",
+    "state": "cooked",
+    "search_rank": 28,
+    "search_aliases": "daliya porridge wheat milk",
+    "extra_units": {
+      "bowl (200g)": 200
+    }
+  },
+  {
+    "food_code": "L002",
+    "display_name": "Cow Milk, Whole (Plain)",
+    "source_name": "Milk, whole, Cow",
+    "state": "raw",
+    "search_rank": 10,
+    "search_aliases": "milk doodh cow milk whole boiled plain",
+    "extra_units": {
+      "glass (250ml)": 250,
+      "cup (150ml)": 150
+    }
+  },
+  {
+    "food_code": "L001",
+    "display_name": "Buffalo Milk, Whole (Plain)",
+    "source_name": "Milk, whole, Buffalo",
+    "state": "raw",
+    "search_rank": 12,
+    "search_aliases": "milk doodh buffalo full cream bhains",
+    "extra_units": {
+      "glass (250ml)": 250,
+      "cup (150ml)": 150
+    }
+  },
+  {
+    "food_code": "L008",
+    "display_name": "Curd / Dahi (Cow Milk Yogurt)",
+    "source_name": "Curds (cow's milk)",
+    "state": "raw",
+    "search_rank": 14,
+    "search_aliases": "curd dahi yogurt plain homemade",
+    "extra_units": {
+      "katori (150g)": 150,
+      "tbsp (15g)": 15
+    }
+  },
+  {
+    "food_code": "L521",
+    "display_name": "Buttermilk / Chaas (Whole Fluid)",
+    "source_name": "Milk, buttermilk, fluid, whole",
+    "state": "raw",
+    "search_rank": 12,
+    "search_aliases": "buttermilk chaas chaach mattha",
+    "extra_units": {
+      "glass (250ml)": 250
+    }
+  },
+  {
+    "food_code": "L003",
+    "display_name": "Paneer, Plain (Cottage Cheese)",
+    "source_name": "Paneer",
+    "state": "raw",
+    "search_rank": 10,
+    "search_aliases": "paneer cottage cheese chhena homemade plain",
+    "extra_units": {
+      "katori cubes (100g)": 100,
+      "slice (30g)": 30
+    }
+  },
+  {
+    "food_code": "T002",
+    "display_name": "Desi Ghee (Cow)",
+    "source_name": "Ghee (cow)",
+    "state": "raw",
+    "search_rank": 10,
+    "search_aliases": "ghee desi cow clarified butter",
+    "extra_units": {
+      "tsp (5g)": 5,
+      "tbsp (15g)": 15
+    }
+  },
+  {
+    "food_code": "T003",
+    "display_name": "Desi Ghee (Buffalo)",
+    "source_name": "Ghee (buffalo)",
+    "state": "raw",
+    "search_rank": 14,
+    "search_aliases": "ghee buffalo clarified butter",
+    "extra_units": {
+      "tsp (5g)": 5,
+      "tbsp (15g)": 15
+    }
+  },
+  {
+    "food_code": "T001",
+    "display_name": "Butter (Dairy)",
+    "source_name": "Butter",
+    "state": "raw",
+    "search_rank": 14,
+    "search_aliases": "butter makkhan",
+    "extra_units": {
+      "tsp (5g)": 5,
+      "tbsp (14g)": 14
+    }
+  },
+  {
+    "food_code": "T005",
+    "display_name": "Cooking Oil (Mustard / Groundnut / Sunflower)",
+    "source_name": "Cooking oil (groundnut, gingerly, palmolein, mustard, coconut, etc)",
+    "state": "raw",
+    "search_rank": 10,
+    "search_aliases": "oil cooking oil tel mustard groundnut",
+    "extra_units": {
+      "tsp (5g)": 5,
+      "tbsp (15g)": 15
+    }
+  },
+  {
+    "food_code": "ASC021",
+    "display_name": "Sweet Lassi (Meethi Lassi)",
+    "source_name": "Sweet Lassi (Meethi lassi)",
+    "state": "cooked",
+    "search_rank": 26,
+    "search_aliases": "lassi sweet yogurt drink",
+    "extra_units": {
+      "glass (250ml)": 250
+    }
+  },
+  {
+    "food_code": "ASC022",
+    "display_name": "Salted Lassi (Namkeen Lassi / Chaas)",
+    "source_name": "Lassi (salted)",
+    "state": "cooked",
+    "search_rank": 26,
+    "search_aliases": "lassi salted chaas",
+    "extra_units": {
+      "glass (250ml)": 250
+    }
+  },
+  {
+    "food_code": "ASC269",
+    "display_name": "Boondi / Onion Tomato Raita",
+    "source_name": "Tomato onion raita (Tamatar aur pyaaz ka raita)",
+    "state": "cooked",
+    "search_rank": 28,
+    "search_aliases": "raita dahi curd",
+    "extra_units": {
+      "katori (120g)": 120
+    }
+  },
+  {
+    "food_code": "ASC215",
+    "display_name": "Palak Paneer (Spinach Cottage Cheese)",
+    "source_name": "Spinach paneer (Palak paneer)",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "paneer palak paneer spinach gravy homestyle",
+    "extra_units": {
+      "katori (150g)": 150,
+      "bowl (250g)": 250
+    }
+  },
+  {
+    "food_code": "ASC191",
+    "display_name": "Matar Paneer (Peas & Paneer Curry)",
+    "source_name": "Pea paneer curry (Matar paneer)",
+    "state": "cooked",
+    "search_rank": 24,
+    "search_aliases": "paneer matar mutter paneer",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "ASC226",
+    "display_name": "Kadai Paneer (Homestyle)",
+    "source_name": "Kadhai Paneer",
+    "state": "cooked",
+    "search_rank": 24,
+    "search_aliases": "paneer kadai kadhai",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "ASC221",
+    "display_name": "Shahi Paneer (Rich Gravy)",
+    "source_name": "Shahi paneer",
+    "state": "cooked",
+    "search_rank": 26,
+    "search_aliases": "paneer shahi butter gravy",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "ASC222",
+    "display_name": "Paneer Butter Masala (Restaurant Style)",
+    "source_name": "Paneer in butter sauce",
+    "state": "cooked",
+    "search_rank": 26,
+    "search_aliases": "paneer butter masala makhani restaurant",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "ASC195",
+    "display_name": "Paneer Curry",
+    "source_name": "Paneer curry",
+    "state": "cooked",
+    "search_rank": 28,
+    "search_aliases": "paneer masala gravy",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "ASC171",
+    "display_name": "Aloo Gobhi (Potato Cauliflower Sabzi)",
+    "source_name": "Potato cauliflower (Aloo gobhi)",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "aloo gobhi gobi sabzi potato cauliflower",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "BFP269",
+    "display_name": "Bhindi Sabzi (Okra Stir Fry)",
+    "source_name": "Okra/Lady's fingers fry (Bhindi sabzi/sabji/subji)",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "bhindi okra ladyfinger sabzi fry",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "ASC177",
+    "display_name": "Baingan Bharta (Roasted Eggplant Mash)",
+    "source_name": "Brinjal bhartha (Baingan ka bhartha)",
+    "state": "cooked",
+    "search_rank": 24,
+    "search_aliases": "baingan bhartha bharta eggplant brinjal",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "ASC190",
+    "display_name": "Aloo Matar (Pea Potato Curry)",
+    "source_name": "Pea potato curry (Aloo matar)",
+    "state": "cooked",
+    "search_rank": 24,
+    "search_aliases": "aloo matar potato peas sabzi",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "ASC173",
+    "display_name": "Pattagobhi Matar (Cabbage & Peas Sabzi)",
+    "source_name": "Cabbage and peas (Pattagobhi aur matar)",
+    "state": "cooked",
+    "search_rank": 26,
+    "search_aliases": "cabbage pattagobhi matar sabzi",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "ASC153",
+    "display_name": "Lauki Chana Dal (Bottle Gourd Lentil)",
+    "source_name": "Split bengal gram with bottle gourd (Channa dal with ghiya/lauki)",
+    "state": "cooked",
+    "search_rank": 26,
+    "search_aliases": "lauki ghiya dudhi bottle gourd chana",
+    "extra_units": {
+      "katori (150g)": 150
+    }
+  },
+  {
+    "food_code": "BFP443",
+    "display_name": "Mint Coriander Tomato Chutney",
+    "source_name": "Mint tomato chutney (Pudinay aur tamatar ki chutney)",
+    "state": "cooked",
+    "search_rank": 28,
+    "search_aliases": "chutney pudina coriander hari green",
+    "extra_units": {
+      "tbsp (15g)": 15
+    }
+  },
+  {
+    "food_code": "M001",
+    "display_name": "Whole Egg, Raw (Chicken)",
+    "source_name": "Egg, poultry, whole, raw",
+    "state": "raw",
+    "search_rank": 10,
+    "search_aliases": "egg anda raw poultry whole",
+    "extra_units": {
+      "egg (50g)": 50
+    }
+  },
+  {
+    "food_code": "M002",
+    "display_name": "Egg White, Raw",
+    "source_name": "Egg, poultry, white, raw",
+    "state": "raw",
+    "search_rank": 12,
+    "search_aliases": "egg white safedi raw protein",
+    "extra_units": {
+      "egg white (33g)": 33
+    }
+  },
+  {
+    "food_code": "M004",
+    "display_name": "Boiled Egg, Whole",
+    "source_name": "Egg, poultry, whole, boiled",
+    "state": "cooked",
+    "search_rank": 15,
+    "search_aliases": "egg boiled ubla anda whole",
+    "extra_units": {
+      "egg (50g)": 50
+    }
+  },
+  {
+    "food_code": "M005",
+    "display_name": "Boiled Egg White",
+    "source_name": "Egg, poultry, white, boiled",
+    "state": "cooked",
+    "search_rank": 15,
+    "search_aliases": "egg white boiled protein",
+    "extra_units": {
+      "egg white (33g)": 33
+    }
+  },
+  {
+    "food_code": "M007",
+    "display_name": "Egg Omelette (Plain)",
+    "source_name": "Egg, poultry, omlet",
+    "state": "cooked",
+    "search_rank": 20,
+    "search_aliases": "egg omelette omlet",
+    "extra_units": {
+      "omelette (2 eggs 100g)": 100,
+      "1 egg omelette (55g)": 55
+    }
+  },
+  {
+    "food_code": "ASC059",
+    "display_name": "Egg Bhurji (Indian Scrambled Eggs)",
+    "source_name": "Scrambled egg (Ande ki bhurji)",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "egg bhurji scrambled ande ki bhurji",
+    "extra_units": {
+      "plate (120g)": 120,
+      "1 egg serving (60g)": 60
+    }
+  },
+  {
+    "food_code": "N003",
+    "display_name": "Chicken Breast, Raw Skinless",
+    "source_name": "Chicken, poultry, breast, skinless",
+    "state": "raw",
+    "search_rank": 10,
+    "search_aliases": "chicken breast boneless skinless raw protein",
+    "extra_units": {
+      "serving (100g)": 100,
+      "piece (150g)": 150
+    }
+  },
+  {
+    "food_code": "N002",
+    "display_name": "Chicken Thigh, Raw Skinless",
+    "source_name": "Chicken, poultry, thigh, skinless",
+    "state": "raw",
+    "search_rank": 14,
+    "search_aliases": "chicken thigh leg skinless raw",
+    "extra_units": {
+      "piece (120g)": 120
+    }
+  },
+  {
+    "food_code": "ASC240",
+    "display_name": "Chicken Curry (Homestyle)",
+    "source_name": "Chicken curry",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "chicken curry tari masala gravy homestyle",
+    "extra_units": {
+      "katori (150g)": 150,
+      "bowl (250g)": 250
+    }
+  },
+  {
+    "food_code": "ASC241",
+    "display_name": "Tandoori Chicken",
+    "source_name": "Tandoori chicken",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "chicken tandoori grilled roasted protein",
+    "extra_units": {
+      "piece (150g)": 150,
+      "quarter (250g)": 250
+    }
+  },
+  {
+    "food_code": "ASC242",
+    "display_name": "Butter Chicken (Murgh Makhani)",
+    "source_name": "Butter chicken",
+    "state": "cooked",
+    "search_rank": 24,
+    "search_aliases": "chicken butter chicken makhani curry restaurant",
+    "extra_units": {
+      "katori (150g)": 150,
+      "bowl (250g)": 250
+    }
+  },
+  {
+    "food_code": "BFP212",
+    "display_name": "Roasted / Grilled Chicken",
+    "source_name": "Roast chicken",
+    "state": "cooked",
+    "search_rank": 20,
+    "search_aliases": "chicken grilled roast breast",
+    "extra_units": {
+      "serving (150g)": 150
+    }
+  },
+  {
+    "food_code": "OSR067",
+    "display_name": "Lemon Chicken (High Protein)",
+    "source_name": "Lemon chicken",
+    "state": "cooked",
+    "search_rank": 26,
+    "search_aliases": "chicken lemon grilled pan",
+    "extra_units": {
+      "plate (180g)": 180
+    }
+  },
+  {
+    "food_code": "ASC244",
+    "display_name": "Chilli Chicken",
+    "source_name": "Chilli chicken",
+    "state": "cooked",
+    "search_rank": 28,
+    "search_aliases": "chicken chilli indo chinese",
+    "extra_units": {
+      "bowl (200g)": 200
+    }
+  },
+  {
+    "food_code": "S006",
+    "display_name": "Rohu Fish, Raw",
+    "source_name": "Rohu (Labeo rohita)",
+    "state": "raw",
+    "search_rank": 14,
+    "search_aliases": "fish rohu rui machli macchi raw",
+    "extra_units": {
+      "piece (100g)": 100
+    }
+  },
+  {
+    "food_code": "S002",
+    "display_name": "Catla Fish, Raw",
+    "source_name": "Catla (Catla catla)",
+    "state": "raw",
+    "search_rank": 16,
+    "search_aliases": "fish catla katla machli raw",
+    "extra_units": {
+      "piece (100g)": 100
+    }
+  },
+  {
+    "food_code": "ASC252",
+    "display_name": "Tandoori / Grilled Fish",
+    "source_name": "Tandoori fish",
+    "state": "cooked",
+    "search_rank": 24,
+    "search_aliases": "fish tandoori grilled tikka",
+    "extra_units": {
+      "piece (100g)": 100
+    }
+  },
+  {
+    "food_code": "N023",
+    "display_name": "Mutton / Goat Meat, Lean Raw",
+    "source_name": "Goat meat (lean)",
+    "state": "raw",
+    "search_rank": 16,
+    "search_aliases": "mutton goat gosht lamb raw",
+    "extra_units": {
+      "serving (100g)": 100
+    }
+  },
+  {
+    "food_code": "ASC001",
+    "display_name": "Indian Chai (Milk Tea / Garam Chai)",
+    "source_name": "Hot tea (Garam Chai)",
+    "state": "cooked",
+    "search_rank": 16,
+    "search_aliases": "chai tea milk garam chai kadak",
+    "extra_units": {
+      "tea cup (150ml)": 150,
+      "mug (250ml)": 250
+    }
+  },
+  {
+    "food_code": "ASC002",
+    "display_name": "Instant Milk Coffee",
+    "source_name": "Instant coffee",
+    "state": "cooked",
+    "search_rank": 20,
+    "search_aliases": "coffee instant milk bru nescafe",
+    "extra_units": {
+      "cup (150ml)": 150,
+      "mug (250ml)": 250
+    }
+  },
+  {
+    "food_code": "ASC015",
+    "display_name": "Cold Coffee (with Ice Cream)",
+    "source_name": "Cold coffee with ice cream",
+    "state": "cooked",
+    "search_rank": 28,
+    "search_aliases": "coffee cold coffee shake",
+    "extra_units": {
+      "glass (250ml)": 250
+    }
+  },
+  {
+    "food_code": "V510",
+    "display_name": "Black Tea (Unsweetened / Lal Chai)",
+    "source_name": "Tea, black, infusion, average",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "tea black chai unsweetened",
+    "extra_units": {
+      "cup (150ml)": 150
+    }
+  },
+  {
+    "food_code": "V511",
+    "display_name": "Green Tea (Unsweetened)",
+    "source_name": "Tea, green, infusion",
+    "state": "cooked",
+    "search_rank": 22,
+    "search_aliases": "green tea herbal unsweetened",
+    "extra_units": {
+      "cup (200ml)": 200
+    }
+  },
+  {
+    "food_code": "K002",
+    "display_name": "Fresh Coconut Water (Nariyal Pani)",
+    "source_name": "Coconut Water (Cocos nucifera)",
+    "state": "raw",
+    "search_rank": 16,
+    "search_aliases": "coconut water nariyal pani tender",
+    "extra_units": {
+      "glass (250ml)": 250
+    }
+  },
+  {
+    "food_code": "E012",
+    "display_name": "Banana, Robusta (Kela)",
+    "source_name": "Banana, ripe, robusta (Musa x paradisiaca)",
+    "state": "raw",
+    "search_rank": 12,
+    "search_aliases": "banana kela fruit robusta",
+    "extra_units": {
+      "banana (115g)": 115,
+      "small banana (80g)": 80
+    }
+  },
+  {
+    "food_code": "E001",
+    "display_name": "Apple, Indian (Seb)",
+    "source_name": "Apple, big (Malus domestica)",
+    "state": "raw",
+    "search_rank": 14,
+    "search_aliases": "apple seb fruit",
+    "extra_units": {
+      "medium apple (150g)": 150
+    }
+  },
+  {
+    "food_code": "E040",
+    "display_name": "Mango, Ripe (Aam)",
+    "source_name": "Mango, ripe, neelam (Mangifera indica)",
+    "state": "raw",
+    "search_rank": 14,
+    "search_aliases": "mango aam fruit alphonso neelam",
+    "extra_units": {
+      "cup diced (165g)": 165,
+      "medium mango (200g)": 200
+    }
+  },
+  {
+    "food_code": "E055",
+    "display_name": "Pomegranate Seeds (Anar)",
+    "source_name": "Pomegranate, maroon seeds (Punica granatum)",
+    "state": "raw",
+    "search_rank": 16,
+    "search_aliases": "pomegranate anar seeds fruit",
+    "extra_units": {
+      "katori (100g)": 100
+    }
+  },
+  {
+    "food_code": "E021",
+    "display_name": "Amla (Indian Gooseberry)",
+    "source_name": "Goosberry (Emblica officinalis)",
+    "state": "raw",
+    "search_rank": 18,
+    "search_aliases": "amla gooseberry fruit",
+    "extra_units": {
+      "piece (25g)": 25
+    }
+  },
+  {
+    "food_code": "H001",
+    "display_name": "Almonds (Badam)",
+    "source_name": "Almond (Prunus amygdalus)",
+    "state": "raw",
+    "search_rank": 12,
+    "search_aliases": "almond badam nuts",
+    "extra_units": {
+      "10 almonds (12g)": 12,
+      "handful (28g)": 28
+    }
+  },
+  {
+    "food_code": "H005",
+    "display_name": "Cashew Nuts (Kaju)",
+    "source_name": "Cashew nut (Anacardium occidentale)",
+    "state": "raw",
+    "search_rank": 14,
+    "search_aliases": "cashew kaju nuts",
+    "extra_units": {
+      "10 cashews (15g)": 15,
+      "handful (28g)": 28
+    }
+  },
+  {
+    "food_code": "H021",
+    "display_name": "Walnuts (Akhrot)",
+    "source_name": "Walnut (Juglans regia)",
+    "state": "raw",
+    "search_rank": 14,
+    "search_aliases": "walnut akhrot nuts",
+    "extra_units": {
+      "handful (28g)": 28
+    }
+  },
+  {
+    "food_code": "B505",
+    "display_name": "Roasted Peanuts (Mungfali)",
+    "source_name": "Peanuts, dry roasted",
+    "state": "packaged",
+    "search_rank": 14,
+    "search_aliases": "peanut moongfali mungfali singdana roasted",
+    "extra_units": {
+      "handful (30g)": 30,
+      "katori (60g)": 60
+    }
+  },
+  {
+    "food_code": "H506",
+    "display_name": "Chia Seeds",
+    "source_name": "Chia seeds",
+    "state": "raw",
+    "search_rank": 16,
+    "search_aliases": "chia seeds omega",
+    "extra_units": {
+      "tbsp (12g)": 12
+    }
+  },
+  {
+    "food_code": "I001",
+    "display_name": "Cane Jaggery (Gud)",
+    "source_name": "Jaggery, cane (Saccharum officinarum)",
+    "state": "raw",
+    "search_rank": 14,
+    "search_aliases": "jaggery gud gur sweetener",
+    "extra_units": {
+      "tbsp (15g)": 15,
+      "piece (20g)": 20
+    }
+  },
+  {
+    "food_code": "I004",
+    "display_name": "Honey (Shahad)",
+    "source_name": "Honey",
+    "state": "raw",
+    "search_rank": 16,
+    "search_aliases": "honey shahad",
+    "extra_units": {
+      "tsp (7g)": 7,
+      "tbsp (21g)": 21
+    }
+  }
+]

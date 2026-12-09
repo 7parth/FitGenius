@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { CatalogMealForm } from '@/components/nutrition/CatalogMealForm'
+import RubberSegment from '@/components/ui/RubberSegment'
 import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight, QrCode, Sparkles, Utensils } from 'lucide-react'
@@ -580,13 +581,23 @@ export default function NutritionPage() {
               </button>
             </div>
 
-            {!editingMeal && <div className="flex gap-2" aria-label="Meal entry method">
-              {(['catalog', 'manual'] as const).map(mode =>
-                <button key={mode} type="button" aria-pressed={mealMode === mode} onClick={() => setMealMode(mode)}
-                  className="rounded-full border border-white/10 px-3 py-1.5 text-xs aria-pressed:bg-sky-300/15 aria-pressed:text-sky-300">
-                  {mode === 'catalog' ? 'Food catalog' : 'Manual entry'}
-                </button>)}
-            </div>}
+            {!editingMeal && (
+              <RubberSegment
+                items={[
+                  { value: 'catalog', label: 'Food catalog' },
+                  { value: 'manual', label: 'Manual entry' },
+                ]}
+                value={mealMode}
+                onChange={(value) => setMealMode(value as 'catalog' | 'manual')}
+                aria-label="Meal entry method"
+                size="sm"
+                radius={18}
+                trackColor="#1C212E"
+                thumbColor="#93D5FF"
+                textColor="#AAB4C6"
+                activeTextColor="#0D1724"
+              />
+            )}
             {mealMode === 'catalog' ? <CatalogMealForm meal={editingMeal} date={selectedDate} initialSlot={mealType}
               onSaved={() => { setMealModalOpen(false); resetMealForm(); toast.success(editingMeal ? 'Meal updated.' : 'Meal logged.') }} /> :
             <form onSubmit={handleMealSubmit} className="space-y-4">

@@ -28,26 +28,27 @@ export default function FoodSourcesPage() {
           </p>
         </section>
         <section>
-          <h2 className="text-lg font-semibold text-white">Open Food Facts</h2>
+          <h2 className="text-lg font-semibold text-white">Open Food Facts (Indian Market Brands)</h2>
           <p>
-            The barcode lookup uses community-contributed product information from Open Food Facts. Check
-            the packaging for your product and serving size.
+            Packaged Indian market products and barcode lookups use verified product entries from
+            Open Food Facts contributors. Check the wrapper for batch or flavor changes.
           </p>
           <a className="text-sky-300" href="https://world.openfoodfacts.org/terms-of-use">
-            Open Food Facts contributors · Open Database License
+            Open Food Facts contributors · Open Database License (ODbL)
           </a>
         </section>
         <section>
-          <h2 className="text-lg font-semibold text-white">Indian food coverage</h2>
+          <h2 className="text-lg font-semibold text-white">Indian Nutrient Databank (INDB)</h2>
           <p>
-            Use a USDA match or create a private recipe. Inclusion of Indian Nutrient Databank and
-            ICMR–NIN Indian Food Composition Tables 2017 records is pending reuse permission.
+            Everyday Indian staples and cooked recipes come from Anuvaad’s compiled Indian Nutrient
+            Databank (INDB 2024), incorporating ICMR–NIN Indian Food Composition Tables 2017 and
+            standard household Indian portions for academic food tracking.
           </p>
           <a
             className="text-sky-300"
             href="https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-"
           >
-            Indian Nutrient Databank
+            Indian Nutrient Databank (INDB) · Anuvaad / ICMR–NIN IFCT
           </a>
         </section>
         <p className="border-t border-white/10 pt-4">

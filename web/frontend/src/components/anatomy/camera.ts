@@ -44,5 +44,11 @@ export function anatomyCamera(canvas: HTMLCanvasElement) {
   orbit.addEventListener('start', () => {
     progress = 1
   })
-  return { camera, orbit, go, tick, center }
+  function rotateBy(angle: number) {
+    progress = 1
+    destination.copy(camera.position).sub(orbit.target).applyAxisAngle(camera.up, angle)
+    camera.position.copy(orbit.target).add(destination)
+    orbit.update()
+  }
+  return { camera, orbit, go, tick, center, rotateBy }
 }

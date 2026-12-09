@@ -35,6 +35,8 @@ class Settings(BaseSettings):
     GROQ_API_KEY: str = ""
     GROQ_MODEL: str = "qwen/qwen3.8-27b"
     GROQ_VISION_MODEL: str = "qwen/qwen3.8-27b"
+    GROQ_TTS_MODEL: str = "canopylabs/orpheus-v1-english"
+    GROQ_TTS_VOICE: str = "troy"
 
     # OpenAI fallback — server-side ONLY, never expose to frontend
     OPENAI_API_KEY: str = ""
@@ -55,6 +57,7 @@ class Settings(BaseSettings):
     RATE_LIMIT_LOGIN: str = "10/minute"
     RATE_LIMIT_ACCOUNT_DELETE: str = "5/minute"
     POSE_REVIEW_RATE_LIMIT: str = "10/minute"
+    POSE_VOICE_RATE_LIMIT: str = "24/minute"
 
     # ML model path
     ML_MODEL_PATH: str = "models/recommendation_model.pkl"

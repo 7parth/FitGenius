@@ -921,3 +921,172 @@ test('muscle atlas loads the bilateral anatomy and isolates a deep exercise targ
   await page.getByRole('tab', { name: 'front' }).click()
   await expect(picker.locator('option')).toHaveCount(219)
 })
+
+test('sidebar BranchedMenu navigates sections, updates aria-current, and preserves desktop collapse', async ({ page }, testInfo) => {
+  await signIn(page)
+  await mockEmptyBackend(page)
+  await page.route('**/api/wearables/data**', (route) => route.fulfill({ status: 200, json: [] }))
+  await page.route('**/api/progress/records**', (route) => route.fulfill({ status: 200, json: [] }))
+  await page.route('**/api/nutrition/logs**', (route) => route.fulfill({ status: 200, json: [] }))
+  await page.route('**/api/nutrition/history**', (route) =>
+    route.fulfill({ status: 200, json: { days: 7, end_date: '2026-12-09', target_calories: 2200, points: [] } }),
+  )
+  await page.route('**/api/nutrition/water**', (route) => route.fulfill({ status: 200, json: [] }))
+
+  await page.goto('/dashboard')
+
+  const isMobile = testInfo.project.name === 'Mobile Chrome'
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Open menu' }).click()
+  }
+
+  const branchedNav = page.getByRole('navigation', { name: 'Workspace navigation' })
+  await expect(branchedNav).toBeVisible()
+  await expect(branchedNav.getByRole('button', { name: 'Dashboard' })).toHaveAttribute('aria-current', 'true')
+
+  const trainingSection = branchedNav.getByRole('button', { name: 'Training & community' })
+  await expect(trainingSection).toHaveAttribute('aria-expanded', 'true')
+  await trainingSection.click()
+  await expect(trainingSection).toHaveAttribute('aria-expanded', 'false')
+  await trainingSection.click()
+  await expect(trainingSection).toHaveAttribute('aria-expanded', 'true')
+
+  await branchedNav.getByRole('button', { name: 'Nutrition' }).click()
+  await expect(page).toHaveURL(/\/nutrition$/)
+
+  if (isMobile) {
+    await page.getByRole('button', { name: 'Open menu' }).click()
+  }
+  await expect(branchedNav.getByRole('button', { name: 'Nutrition' })).toHaveAttribute('aria-current', 'true')
+  await expect(branchedNav.getByRole('button', { name: 'Dashboard' })).not.toHaveAttribute('aria-current', 'true')
+
+  if (!isMobile) {
+    await page.getByRole('button', { name: 'Collapse sidebar' }).click()
+    await expect(page.getByRole('navigation', { name: 'Main navigation' })).toBeVisible()
+    await page.getByRole('button', { name: 'Expand sidebar' }).click()
+    await expect(branchedNav).toBeVisible()
+  }
+})
+
+test('coach VoicePill dictates speech, stops on tap, and aborts cleanly on slide-to-cancel', async ({ page }) => {
+  await page.addInitScript(() => {
+    const state = {
+      startedCount: 0,
+      stoppedCount: 0,
+      abortedCount: 0,
+      instance: null as {
+        onstart?: () => void
+        onend?: () => void
+        onerror?: (e: { error: string }) => void
+        onresult?: (e: { resultIndex: number; results: { isFinal: boolean; 0: { transcript: string } }[] }) => void
+      } | null,
+      emitFinal(text: string) {
+        this.instance?.onresult?.({
+          resultIndex: 0,
+          results: [{ isFinal: true, 0: { transcript: text } }],
+        })
+      },
+    }
+
+    class MockSpeechRecognition {
+      lang = 'en-US'
+      continuous = false
+      interimResults = true
+      maxAlternatives = 1
+      onstart: (() => void) | null = null
+      onend: (() => void) | null = null
+      onerror: ((e: { error: string }) => void) | null = null
+      onresult: ((e: { resultIndex: number; results: { isFinal: boolean; 0: { transcript: string } }[] }) => void) | null = null
+
+      start() {
+        state.startedCount += 1
+        state.instance = this
+        this.onstart?.()
+      }
+
+      stop() {
+        state.stoppedCount += 1
+        this.onend?.()
+      }
+
+      abort() {
+        state.abortedCount += 1
+        this.onerror?.({ error: 'aborted' })
+        this.onend?.()
+      }
+    }
+
+    ;(window as unknown as Record<string, unknown>).__mockSpeech = state
+    ;(window as unknown as Record<string, unknown>).SpeechRecognition = MockSpeechRecognition
+  })
+
+  await signIn(page)
+  await mockEmptyBackend(page)
+  await page.route('**/api/progress/records', (route) => route.fulfill({ json: [] }))
+  await page.route('**/api/nutrition/logs/recent', (route) => route.fulfill({ json: [] }))
+  await page.route('**/api/nutrition/today**', (route) =>
+    route.fulfill({ json: { total_calories: 900, total_water_ml: 700, goal: { target_calories: 1800, target_water_ml: 2000 } } }),
+  )
+  await page.route('**/api/profile/me', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(profile) }),
+  )
+  await page.route('**/api/coach/engine', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({ framework: 'LangChain', provider: 'groq', model: 'openai/gpt-oss-120b', active: true, status: 'healthy', description: 'Groq' }),
+    }),
+  )
+  await page.route('**/api/coach/conversations', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) }),
+  )
+  await page.route('**/api/wearables/data**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) }),
+  )
+  await page.route('**/api/workouts/history**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [], total: 0, page: 1, page_size: 3, pages: 0 }) }),
+  )
+
+  await page.goto('/coach')
+
+  const dictateBtn = page.getByRole('button', { name: 'Dictate' })
+  await expect(dictateBtn).toBeVisible()
+  await expect(dictateBtn).toHaveAttribute('aria-pressed', 'false')
+  await expect(dictateBtn).toHaveAttribute('data-state', 'idle')
+
+  await dictateBtn.click()
+  await expect(dictateBtn).toHaveAttribute('aria-pressed', 'true')
+  await expect(dictateBtn).toHaveAttribute('data-state', 'listening')
+  await expect(page.locator('.coach-promptbar textarea.prompt-bar__input')).toHaveAttribute('placeholder', 'Listening…')
+
+  await page.evaluate(() => {
+    ;(window as unknown as { __mockSpeech: { emitFinal: (t: string) => void } }).__mockSpeech.emitFinal(
+      'Plan a 20 minute core workout',
+    )
+  })
+  await expect(page.locator('.coach-promptbar textarea.prompt-bar__input')).toHaveValue('Plan a 20 minute core workout')
+
+  await dictateBtn.click()
+  await expect(dictateBtn).toHaveAttribute('aria-pressed', 'false')
+  await expect(dictateBtn).toHaveAttribute('data-state', 'idle')
+
+  // Slide left >= cancelDistance (64px) cancels and aborts without error toast
+  const box = (await dictateBtn.boundingBox())!
+  const cx = box.x + box.width / 2
+  const cy = box.y + box.height / 2
+  await page.mouse.move(cx, cy)
+  await page.mouse.down()
+  await page.mouse.move(cx - 80, cy, { steps: 6 })
+  await page.mouse.up()
+
+  await expect(dictateBtn).toHaveAttribute('aria-pressed', 'false')
+  await expect(dictateBtn).toHaveAttribute('data-state', 'idle')
+  await expect(page.getByText('Recognition was aborted.')).toHaveCount(0)
+
+  const counts = await page.evaluate(
+    () => (window as unknown as { __mockSpeech: { startedCount: number; stoppedCount: number; abortedCount: number } }).__mockSpeech,
+  )
+  expect(counts.startedCount).toBe(2)
+  expect(counts.stoppedCount).toBe(1)
+  expect(counts.abortedCount).toBe(1)
+})

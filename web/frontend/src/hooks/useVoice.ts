@@ -59,8 +59,9 @@ export interface UseVoiceReturn {
   isSpeaking: boolean
   transcript: string
   interimTranscript: string
-  startListening: () => void
+  startListening: () => boolean
   stopListening: () => void
+  abortListening: () => void
   speak: (text: string, opts?: { rate?: number; pitch?: number; volume?: number }) => void
   cancelSpeech: () => void
   toggleListening: () => void
@@ -81,20 +82,21 @@ export function useVoice(options: UseVoiceOptions = {}): UseVoiceReturn {
   const [transcript, setTranscript] = useState('')
   const [interimTranscript, setInterimTranscript] = useState('')
   const recognitionRef = useRef<SpeechRecognitionInstance | null>(null)
+  const abortedRef = useRef(false)
 
   const isSupported =
     typeof window !== 'undefined' &&
     !!(window.SpeechRecognition ?? window.webkitSpeechRecognition)
 
-  const startListening = useCallback(() => {
+  const startListening = useCallback((): boolean => {
     if (!isSupported) {
       onError?.('Speech recognition is not supported in this browser.')
-      return
+      return false
     }
-    if (isListening) return
+    if (isListening) return true
 
     const Constructor = window.SpeechRecognition ?? window.webkitSpeechRecognition
-    if (!Constructor) return
+    if (!Constructor) return false
 
     const rec = new Constructor()
     rec.lang = lang
@@ -102,6 +104,7 @@ export function useVoice(options: UseVoiceOptions = {}): UseVoiceReturn {
     rec.interimResults = interimResults
     rec.maxAlternatives = 1
     recognitionRef.current = rec
+    abortedRef.current = false
 
     rec.onstart = () => {
       setIsListening(true)
@@ -131,6 +134,12 @@ export function useVoice(options: UseVoiceOptions = {}): UseVoiceReturn {
     }
 
     rec.onerror = (event: SpeechRecognitionErrorEvent) => {
+      if (event.error === 'aborted' && abortedRef.current) {
+        abortedRef.current = false
+        setIsListening(false)
+        setInterimTranscript('')
+        return
+      }
       const msgs: Record<string, string> = {
         'not-allowed': 'Microphone access denied. Please allow microphone permissions.',
         'no-speech': 'No speech detected. Please try again.',
@@ -143,15 +152,31 @@ export function useVoice(options: UseVoiceOptions = {}): UseVoiceReturn {
     }
 
     rec.onend = () => {
+      abortedRef.current = false
       setIsListening(false)
       setInterimTranscript('')
     }
 
-    try { rec.start() } catch { setIsListening(false) }
+    try {
+      setIsListening(true)
+      rec.start()
+      return true
+    } catch {
+      setIsListening(false)
+      return false
+    }
   }, [isSupported, isListening, lang, continuous, interimResults, onResult, onError])
 
   const stopListening = useCallback(() => {
+    abortedRef.current = false
     recognitionRef.current?.stop()
+    setIsListening(false)
+  }, [])
+
+  const abortListening = useCallback(() => {
+    abortedRef.current = true
+    recognitionRef.current?.abort()
+    setInterimTranscript('')
     setIsListening(false)
   }, [])
 
@@ -188,6 +213,6 @@ export function useVoice(options: UseVoiceOptions = {}): UseVoiceReturn {
 
   return {
     isListening, isSupported, isSpeaking, transcript, interimTranscript,
-    startListening, stopListening, speak, cancelSpeech, toggleListening,
+    startListening, stopListening, abortListening, speak, cancelSpeech, toggleListening,
   }
 }

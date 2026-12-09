@@ -1,4 +1,5 @@
 import { Sparkles, X } from 'lucide-react'
+import RubberSegment from '@/components/ui/RubberSegment'
 import { MEAL_SLOTS, type MealIdea, type MealSlot, type NutritionGoal } from './types'
 
 const IDEA_FILTERS = ['All', 'High protein', 'Low carb', '≤20 min'] as const
@@ -213,27 +214,19 @@ export function NutritionDetailsModal({
 
             {ideas.length > 0 && (
               <>
-                <div
-                  className="flex flex-wrap gap-1.5"
-                  role="group"
+                <RubberSegment
+                  items={[...IDEA_FILTERS]}
+                  value={ideaFilter}
+                  onChange={(value) => onChangeIdeaFilter(value as IdeaFilter)}
                   aria-label="Filter recipe ideas"
-                >
-                  {IDEA_FILTERS.map((f) => (
-                    <button
-                      key={f}
-                      type="button"
-                      onClick={() => onChangeIdeaFilter(f)}
-                      aria-pressed={ideaFilter === f}
-                      className={`px-3 py-1 rounded-full text-xs font-medium transition-colors ${
-                        ideaFilter === f
-                          ? 'bg-[#93D5FF] text-[#0B0D14]'
-                          : 'bg-white/[0.06] text-[#9CA3AF] hover:text-white'
-                      }`}
-                    >
-                      {f}
-                    </button>
-                  ))}
-                </div>
+                  size="sm"
+                  radius={18}
+                  equalSlots={false}
+                  trackColor="#1C212E"
+                  thumbColor="#93D5FF"
+                  textColor="#AAB4C6"
+                  activeTextColor="#0D1724"
+                />
 
                 {ideasRationale && (
                   <p className="text-xs text-[#9CA3AF]">{ideasRationale}</p>

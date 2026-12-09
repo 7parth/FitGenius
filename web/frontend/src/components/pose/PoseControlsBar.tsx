@@ -78,8 +78,8 @@ export function PoseControlsBar({
         disabled={!voiceSupported}
         title={
           !voiceSupported
-            ? 'Speech synthesis is not available in this browser'
-            : 'Speak technique cues through your speakers'
+            ? 'Audio playback is not available in this browser'
+            : 'Speak technique cues with Groq Orpheus'
         }
         aria-pressed={voiceActive}
         className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[11px] border px-2.5 py-2 text-[11.5px] font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 ${

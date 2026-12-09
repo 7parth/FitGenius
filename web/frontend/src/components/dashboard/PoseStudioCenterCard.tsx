@@ -2,6 +2,7 @@ import { Suspense, lazy, useState } from 'react'
 import { Link } from 'react-router-dom'
 import type { PoseModelKey } from '@/lib/pose'
 import type { RecommendedExercise } from './ActivityNutritionColumn'
+import RubberSegment from '@/components/ui/RubberSegment'
 
 const EmbeddedPoseChecker = lazy(() => import('@/components/pose/EmbeddedPoseChecker'))
 
@@ -88,35 +89,22 @@ export function PoseStudioCenterCard({ latestPose, recommendedExercises }: PoseS
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
           <span className="sr-only">Pose Tracker Studio</span>
-          <div
-            role="tablist"
+          <RubberSegment
+            items={(['front', 'side', 'back'] as const).map((tab) => ({ value: tab, label: tab }))}
+            value={view}
+            onChange={(tab) => {
+              setLiveMode(false)
+              setView(tab as BodyView)
+              setRevision((n) => n + 1)
+            }}
             aria-label="Anatomical view"
-            className="inline-flex items-center p-1 rounded-full bg-[#222735]/90 border border-white/[0.06]"
-          >
-            {(['front', 'side', 'back'] as const).map((tab) => {
-              const selected = !liveMode && view === tab
-              return (
-                <button
-                  key={tab}
-                  type="button"
-                  role="tab"
-                  aria-selected={selected}
-                  onClick={() => {
-                    setLiveMode(false)
-                    setView(tab)
-                    setRevision((n) => n + 1)
-                  }}
-                  className={`px-3.5 py-1 rounded-full text-[12px] capitalize transition-all ${
-                    selected
-                      ? 'bg-[#93D5FF] text-[#0D131E] font-semibold shadow-sm'
-                      : 'text-[#A2ACBE] hover:text-white'
-                  }`}
-                >
-                  {tab}
-                </button>
-              )
-            })}
-          </div>
+            size="sm"
+            radius={20}
+            trackColor="#222735"
+            thumbColor="#93D5FF"
+            textColor="#A2ACBE"
+            activeTextColor="#0D1724"
+          />
         </div>
 
         <button

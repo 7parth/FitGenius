@@ -1,6 +1,6 @@
 from decimal import Decimal
 
-from sqlalchemy import JSON, CheckConstraint, ForeignKey, Numeric, String, Text, UniqueConstraint
+from sqlalchemy import JSON, CheckConstraint, ForeignKey, Integer, Numeric, String, Text, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from .base import Base, TimestampMixin, UUIDMixin
@@ -16,6 +16,8 @@ class Food(Base, UUIDMixin, TimestampMixin):
     )
     name: Mapped[str] = mapped_column(Text)
     name_normalized: Mapped[str] = mapped_column(Text)
+    search_aliases: Mapped[str] = mapped_column(Text, default="", server_default="")
+    search_rank: Mapped[int] = mapped_column(Integer, default=100, server_default="100")
     source: Mapped[str] = mapped_column(String(12))
     source_id: Mapped[str] = mapped_column(String(64))
     release: Mapped[str | None]

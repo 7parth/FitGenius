@@ -13,6 +13,7 @@ import {
 } from 'recharts'
 import { nutritionApi } from '@/lib/api'
 import { getLocalIsoDate } from '@/lib/utils'
+import RubberSegment from '@/components/ui/RubberSegment'
 import type { NutritionHistoryPoint, NutritionHistoryResponse } from './types'
 
 type TrendWindow = 7 | 30 | 90
@@ -150,30 +151,21 @@ export function CalorieTrendCard({
           </div>
         </div>
 
-        <div
-          role="group"
+        <RubberSegment
+          items={FILTER_OPTIONS.map((option) => ({
+            value: String(option.days),
+            label: option.label,
+          }))}
+          value={String(days)}
+          onChange={(value) => setDays(Number(value) as TrendWindow)}
           aria-label="Calorie trend timeframe"
-          className="inline-flex items-center gap-1 rounded-full bg-white/[0.05] border border-white/[0.08] p-1"
-        >
-          {FILTER_OPTIONS.map((opt) => {
-            const active = days === opt.days
-            return (
-              <button
-                key={opt.days}
-                type="button"
-                aria-pressed={active}
-                onClick={() => setDays(opt.days)}
-                className={`px-3 py-1 rounded-full text-xs font-semibold transition-all ${
-                  active
-                    ? 'bg-[#93D5FF] text-[#0B0D14] shadow-sm'
-                    : 'text-[#9CA3AF] hover:text-white'
-                }`}
-              >
-                {opt.label}
-              </button>
-            )
-          })}
-        </div>
+          size="sm"
+          radius={18}
+          trackColor="#1C212E"
+          thumbColor="#93D5FF"
+          textColor="#AAB4C6"
+          activeTextColor="#0D1724"
+        />
       </div>
 
       <div className="relative flex-1 min-h-[240px] w-full">

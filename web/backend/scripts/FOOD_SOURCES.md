@@ -38,6 +38,16 @@ Each archive commits in one transaction. Concurrent imports serialize. Matching 
 
 ## Other sources
 
-**Indian Nutrient Databank and ICMR–NIN.** Vijayakumar, Dubasi, Awasthi and Jaacks compiled INDB using multiple sources, including Longvah, Ananthan, Bhaskarachary and Venkaiah, *Indian Food Composition Tables 2017*, National Institute of Nutrition, Hyderabad. The authors direct users to request underlying IFCT tables separately. IFCT 2017 requires prior written permission for electronic reproduction to create a product. Indian recipe and household-unit imports are deferred pending permission covering the files and their intended use. Regional coverage depends on USDA and user-created foods in this release. [INDB repository and provenance](https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-) · [IFCT copyright notice](https://nin.res.in/ebooks/IFCT2017_16122024.pdf#page=3)
+**Indian Nutrient Databank (INDB 2024) and ICMR–NIN.** Vijayakumar, Dubasi, Awasthi and Jaacks compiled INDB using multiple sources, including Longvah, Ananthan, Bhaskarachary and Venkaiah, *Indian Food Composition Tables 2017*, National Institute of Nutrition, Hyderabad. For academic/research builds, FitGenius loads curated Indian staples and everyday cooked recipes from the pinned Anuvaad INDB 2024 release (`indb_sources.json` + `indb_curated.json`) into `source = 'indb'`. Commercial redistribution requires prior written permission from ICMR–NIN for IFCT 2017 content. [INDB repository and provenance](https://github.com/lindsayjaacks/Indian-Nutrient-Databank-INDB-) · [IFCT copyright notice](https://nin.res.in/ebooks/IFCT2017_16122024.pdf#page=3)
 
-**Open Food Facts.** The existing barcode lookup uses community-contributed product data. The database is licensed under ODbL with attribution and share-alike terms. A future packaged-food catalog requires a separate decision on database combination and redistribution. USDA Branded Foods are also outside the two pinned generic releases. [Open Food Facts terms](https://world.openfoodfacts.org/terms-of-use) · [Database reuse guidance](https://support.openfoodfacts.org/help/en-gb/12-api-data-reuse/94-are-there-conditions-to-use-the-api)
+```sh
+python -m scripts.load_indb --dry-run
+python -m scripts.load_indb
+```
+
+**Open Food Facts (India Market Pack).** Packaged Indian market brand SKUs (`source = 'off'`) and barcode lookups use community-contributed Open Food Facts records (`off_india_sources.json` + `off_india_catalog.json`), licensed under ODbL with attribution. [Open Food Facts terms](https://world.openfoodfacts.org/terms-of-use) · [Database reuse guidance](https://support.openfoodfacts.org/help/en-gb/12-api-data-reuse/94-are-there-conditions-to-use-the-api)
+
+```sh
+python -m scripts.load_off_india --dry-run
+python -m scripts.load_off_india
+```

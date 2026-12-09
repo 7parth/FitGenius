@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { RotateCcw, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, RotateCcw, X } from 'lucide-react'
 import { mountAtlas } from './scene'
 import { describe, roleFor, type Muscle } from './muscles'
 import type { BodyView } from './camera'
@@ -17,7 +17,7 @@ export default function AnatomyViewer({
   choices: string[]
   onExercise: (name: string) => void
 }) {
-  const canvas = useRef<HTMLCanvasElement>(null)
+  const surface = useRef<HTMLDivElement>(null)
   const scene = useRef<ReturnType<typeof mountAtlas>>()
   const [parts, setParts] = useState<Muscle[]>([])
   const [picked, pick] = useState<Muscle>()
@@ -30,8 +30,16 @@ export default function AnatomyViewer({
     setParts([])
     pick(undefined)
     setHover(undefined)
+    // A released WebGL context belongs to its canvas. Strict Mode and Retry
+    // can mount the next renderer before the old context-loss event arrives.
+    const canvas = document.createElement('canvas')
+    canvas.setAttribute('aria-label', 'Interactive 3D muscle atlas')
+    canvas.tabIndex = 0
+    canvas.setAttribute('aria-keyshortcuts', 'ArrowLeft ArrowRight')
+    canvas.className = 'block h-full w-full touch-none cursor-grab active:cursor-grabbing'
+    surface.current!.appendChild(canvas)
     try {
-      scene.current = mountAtlas(canvas.current!, {
+      scene.current = mountAtlas(canvas, {
         ready: setParts,
         fail: () => fail(true),
         hover: setHover,
@@ -46,6 +54,7 @@ export default function AnatomyViewer({
     return () => {
       scene.current?.dispose()
       scene.current = undefined
+      canvas.remove()
     }
   }, [attempt])
   useEffect(() => scene.current?.orient(view), [view, revision, attempt])
@@ -85,6 +94,24 @@ export default function AnatomyViewer({
         </select>
         <button
           type="button"
+          aria-label="Rotate figure left"
+          title="Rotate figure left"
+          onClick={() => scene.current?.rotate(-Math.PI / 6)}
+          className="p-1 text-sky-200"
+        >
+          <ChevronLeft size={17} />
+        </button>
+        <button
+          type="button"
+          aria-label="Rotate figure right"
+          title="Rotate figure right"
+          onClick={() => scene.current?.rotate(Math.PI / 6)}
+          className="p-1 text-sky-200"
+        >
+          <ChevronRight size={17} />
+        </button>
+        <button
+          type="button"
           aria-label="Reset camera"
           title="Reset camera"
           onClick={() => scene.current?.orient(view)}
@@ -95,11 +122,7 @@ export default function AnatomyViewer({
       </div>
       <div className="relative flex flex-1 min-h-0">
         <div className="relative min-w-0 flex-1">
-          <canvas
-            ref={canvas}
-            aria-label="Interactive 3D muscle atlas"
-            className="block h-full w-full touch-none"
-          />
+          <div ref={surface} className="h-full w-full" />
           {hover && (
             <span className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-slate-950/90 px-2 py-1 text-xs text-cyan-200">
               {hover.label} · {hover.side}
@@ -155,7 +178,7 @@ export default function AnatomyViewer({
       </div>
       <div className="flex justify-between gap-2 text-[10px] text-slate-400">
         <span>
-          {exercise ? 'Exercise targets · estimated' : 'Drag to rotate · Pinch or scroll to zoom'}
+          Drag, swipe horizontally or use ← → to rotate
         </span>
         <a href="/anatomy/ATTRIBUTION.txt" target="_blank" rel="noreferrer" className="underline">
           Atlas credits

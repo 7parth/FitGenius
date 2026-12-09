@@ -4,7 +4,7 @@ import { Accessibility, Monitor, Type, Save } from 'lucide-react'
 import { api, getErrorMessage } from '@/lib/api'
 import { useAccessibilityStore } from '@/store/accessibilityStore'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
-import { cn } from '@/lib/utils'
+import RubberSegment from '@/components/ui/RubberSegment'
 
 export default function AccessibilitySettingsPage() {
   const qc = useQueryClient()
@@ -73,25 +73,25 @@ export default function AccessibilitySettingsPage() {
           <h2 id="text-heading" className="font-semibold text-white flex items-center gap-2">
             <Type className="w-4 h-4 text-primary-400" aria-hidden="true" /> Text Size
           </h2>
-          <div className="grid grid-cols-4 gap-3" role="group" aria-label="Text size preference">
-            {(['sm', 'md', 'lg', 'xl'] as const).map(size => (
-              <button
-                key={size}
-                type="button"
-                onClick={() => setValue('font_size_preference', size)}
-                aria-pressed={watch('font_size_preference') === size}
-                className={cn(
-                  'rounded-xl border py-3 font-medium transition-all',
-                  watch('font_size_preference') === size
-                    ? 'border-primary-500 bg-primary-500/10 text-primary-300'
-                    : 'border-surface-600 bg-surface-700 text-gray-400 hover:border-gray-500'
-                )}
-                style={{ fontSize: size === 'sm' ? 12 : size === 'md' ? 14 : size === 'lg' ? 16 : 18 }}
-              >
-                {size.toUpperCase()}
-              </button>
-            ))}
-          </div>
+          <RubberSegment
+            items={(['sm', 'md', 'lg', 'xl'] as const).map((size) => ({
+              value: size,
+              label: (
+                <span style={{ fontSize: size === 'sm' ? 12 : size === 'md' ? 14 : size === 'lg' ? 16 : 18 }}>
+                  {size.toUpperCase()}
+                </span>
+              ),
+            }))}
+            value={watch('font_size_preference') ?? 'md'}
+            onChange={(value) => setValue('font_size_preference', value as 'sm' | 'md' | 'lg' | 'xl')}
+            aria-label="Text size preference"
+            size="sm"
+            radius={12}
+            trackColor="#1C212E"
+            thumbColor="#93D5FF"
+            textColor="#AAB4C6"
+            activeTextColor="#0D1724"
+          />
           <p className="text-xs text-gray-500">
             Sample:{' '}
             <span style={{ fontSize: watch('font_size_preference') === 'xl' ? 18 : watch('font_size_preference') === 'lg' ? 16 : 14 }}>

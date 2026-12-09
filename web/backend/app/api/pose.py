@@ -1,7 +1,9 @@
 import base64
+import logging
 from datetime import UTC, datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request
+import httpx
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, Field
 from sqlalchemy import func
 from sqlalchemy.orm import Session
@@ -17,6 +19,7 @@ from app.schemas.pose_review import SetReviewRequest, SetReviewResponse
 from app.services.pose_review_service import get_set_review
 
 router = APIRouter()
+logger = logging.getLogger(__name__)
 
 
 class PoseSessionRecord(BaseModel):
@@ -37,6 +40,63 @@ class PoseSessionResponse(BaseModel):
     feedback: str | None
     recorded_at: str
     session_id: str | None = None
+
+
+class PoseVoiceRequest(BaseModel):
+    text: str = Field(min_length=1, max_length=200)
+
+
+@router.post("/voice", response_class=Response)
+@limiter.limit(settings.POSE_VOICE_RATE_LIMIT)
+async def speak_pose_cue(
+    request: Request,
+    body: PoseVoiceRequest,
+    current_user: User = Depends(get_current_active_user),
+):
+    """Generate a short English coaching cue with the configured Groq voice."""
+    text = body.text.strip()
+    if not text:
+        raise HTTPException(status_code=422, detail="Voice cue text cannot be blank")
+    if not settings.GROQ_API_KEY:
+        raise HTTPException(status_code=503, detail="Pose voice service is not configured")
+
+    try:
+        async with httpx.AsyncClient(timeout=12.0) as client:
+            result = await client.post(
+                "https://api.groq.com/openai/v1/audio/speech",
+                headers={"Authorization": f"Bearer {settings.GROQ_API_KEY}"},
+                json={
+                    "model": settings.GROQ_TTS_MODEL,
+                    "voice": settings.GROQ_TTS_VOICE,
+                    "input": text,
+                    "response_format": "wav",
+                },
+            )
+            if not result.is_success:
+                message = "upstream returned an error"
+                try:
+                    payload = result.json()
+                    error = payload.get("error", {}) if isinstance(payload, dict) else {}
+                    if isinstance(error, dict) and isinstance(error.get("message"), str):
+                        message = " ".join(error["message"].split())[:300]
+                except ValueError:
+                    pass
+                logger.error("Groq pose TTS failed: status=%s detail=%s", result.status_code, message)
+                raise HTTPException(status_code=502, detail="Pose voice service is unavailable")
+    except httpx.TimeoutException as exc:
+        logger.warning("Groq pose TTS request timed out")
+        raise HTTPException(status_code=504, detail="Pose voice service timed out") from exc
+    except httpx.HTTPError as exc:
+        logger.error("Groq pose TTS transport failed: %s", type(exc).__name__)
+        raise HTTPException(status_code=502, detail="Pose voice service is unavailable") from exc
+
+    if not result.content:
+        raise HTTPException(status_code=502, detail="Pose voice service returned empty audio")
+    return Response(
+        content=result.content,
+        media_type="audio/wav",
+        headers={"Cache-Control": "no-store"},
+    )
 
 
 @router.post("/sessions/record", response_model=PoseSessionResponse, status_code=201)

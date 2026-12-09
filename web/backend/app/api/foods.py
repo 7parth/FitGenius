@@ -2,7 +2,7 @@ from decimal import Decimal
 from uuid import uuid4
 
 from fastapi import APIRouter, Depends, HTTPException
-from sqlalchemy import case, func, select
+from sqlalchemy import and_, case, func, or_, select
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
@@ -29,26 +29,45 @@ def search(body: Search, user: User = Depends(get_current_active_user), db: Sess
         .subquery()
     )
     stmt = visible_foods(user.id).outerjoin(usage, usage.c.food_id == Food.id)
-    for term in terms.split():
-        stmt = stmt.where(Food.name_normalized.contains(term, autoescape=True))
+    tokens = terms.split()
+    for term in tokens:
+        stmt = stmt.where(
+            or_(
+                Food.name_normalized.contains(term, autoescape=True),
+                Food.search_aliases.contains(term, autoescape=True),
+                Food.state == term,
+            )
+        )
     if body.source:
         stmt = stmt.where(Food.source == body.source)
     if body.category:
         stmt = stmt.where(Food.category == body.category)
-    relevance = case((Food.name_normalized == terms, 0), (Food.name_normalized.startswith(terms), 1), else_=2)
-    indian = bool(
-        set(terms.split())
-        & {"dal", "daal", "roti", "chapati", "idli", "dosa", "sabzi", "paneer", "poha", "biryani"}
-    )
-    stmt = stmt.order_by(relevance)
-    if indian:
-        stmt = stmt.order_by(case((Food.source == "indb", 0), else_=1))
-    stmt = stmt.order_by(
-        usage.c.recent.desc().nullslast(),
-        usage.c.uses.desc().nullslast(),
-        Food.name_normalized,
-        Food.id,
-    )
+
+    if tokens:
+        exact_rank = case((Food.name_normalized == terms, 0), else_=1)
+        padded_name = " " + Food.name_normalized + " "
+        all_words_in_name = and_(*(padded_name.contains(f" {t} ", autoescape=True) for t in tokens))
+        all_in_name = and_(*(Food.name_normalized.contains(t, autoescape=True) for t in tokens))
+        word_match_rank = case((all_words_in_name, 0), (all_in_name, 1), else_=2)
+        prefix_rank = case((Food.name_normalized.startswith(terms), 0), else_=1)
+        stmt = stmt.order_by(
+            exact_rank,
+            usage.c.recent.desc().nullslast(),
+            usage.c.uses.desc().nullslast(),
+            word_match_rank,
+            Food.search_rank.asc(),
+            prefix_rank,
+            Food.name_normalized,
+            Food.id,
+        )
+    else:
+        stmt = stmt.order_by(
+            usage.c.recent.desc().nullslast(),
+            usage.c.uses.desc().nullslast(),
+            Food.search_rank.asc(),
+            Food.name_normalized,
+            Food.id,
+        )
     foods = db.scalars(stmt.offset(body.offset).limit(body.limit + 1)).all()
     return {
         "items": [food_summary(food) for food in foods[: body.limit]],

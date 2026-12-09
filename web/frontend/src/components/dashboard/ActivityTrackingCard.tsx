@@ -11,6 +11,7 @@ import {
 } from 'recharts'
 import { api } from '@/lib/api'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import RubberSegment from '@/components/ui/RubberSegment'
 
 type Timeframe = '7d' | '30d' | '90d'
 type ActivityMetric = 'duration' | 'calories' | 'volume'
@@ -110,39 +111,31 @@ export function ActivityTrackingCard({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <div className="inline-flex items-center p-0.5 rounded-full bg-[#1C212E] border border-white/[0.06]">
-            {METRIC_OPTIONS.map((opt) => (
-              <button
-                key={opt.key}
-                type="button"
-                onClick={() => setMetric(opt.key)}
-                className={`px-2.5 py-1 rounded-full text-[11.5px] font-medium transition-colors ${
-                  metric === opt.key
-                    ? 'bg-white/[0.12] text-white font-semibold'
-                    : 'text-[#8E98AB] hover:text-white'
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
-          </div>
+          <RubberSegment
+            items={METRIC_OPTIONS.map((option) => ({ value: option.key, label: option.label }))}
+            value={metric}
+            onChange={(value) => setMetric(value as ActivityMetric)}
+            aria-label="Activity metric"
+            size="sm"
+            radius={18}
+            trackColor="#1C212E"
+            thumbColor="#93D5FF"
+            textColor="#AAB4C6"
+            activeTextColor="#0D1724"
+          />
 
-          <div className="inline-flex items-center p-0.5 rounded-full bg-[#1C212E] border border-white/[0.06]">
-            {TIMEFRAMES.map((tf) => (
-              <button
-                key={tf.key}
-                type="button"
-                onClick={() => setPeriod(tf.key)}
-                className={`px-3 py-1 rounded-full text-[11.5px] font-semibold transition-all ${
-                  period === tf.key
-                    ? 'bg-[#93D5FF] text-[#0D131E]'
-                    : 'text-[#8E98AB] hover:text-white'
-                }`}
-              >
-                {tf.label}
-              </button>
-            ))}
-          </div>
+          <RubberSegment
+            items={TIMEFRAMES.map((timeframe) => ({ value: timeframe.key, label: timeframe.label }))}
+            value={period}
+            onChange={(value) => setPeriod(value as Timeframe)}
+            aria-label="Activity timeframe"
+            size="sm"
+            radius={18}
+            trackColor="#1C212E"
+            thumbColor="#93D5FF"
+            textColor="#AAB4C6"
+            activeTextColor="#0D1724"
+          />
         </div>
       </div>
 

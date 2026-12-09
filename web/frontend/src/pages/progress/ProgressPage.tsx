@@ -17,6 +17,7 @@ import {
 import { api } from '@/lib/api'
 import { getLocalIsoDate } from '@/lib/utils'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import RubberSegment from '@/components/ui/RubberSegment'
 
 const PERIODS = ['7d', '30d', '90d', '1y'] as const
 const METRICS = [
@@ -181,22 +182,18 @@ export default function ProgressPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="inline-flex items-center p-1 rounded-xl bg-surface-container-low border border-outline-variant/30">
-            {PERIODS.map((p) => (
-              <button
-                key={p}
-                type="button"
-                onClick={() => setPeriod(p)}
-                className={`px-3 py-1.5 rounded-lg text-label-sm uppercase font-semibold transition-all ${
-                  period === p
-                    ? 'bg-primary text-on-primary'
-                    : 'text-on-surface-variant hover:text-on-surface'
-                }`}
-              >
-                {p}
-              </button>
-            ))}
-          </div>
+          <RubberSegment
+            items={[...PERIODS]}
+            value={period}
+            onChange={(value) => setPeriod(value as Period)}
+            aria-label="Progress timeframe"
+            size="sm"
+            radius={12}
+            trackColor="#1C212E"
+            thumbColor="#93D5FF"
+            textColor="#AAB4C6"
+            activeTextColor="#0D1724"
+          />
 
           <button
             type="button"
@@ -266,22 +263,25 @@ export default function ProgressPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap gap-1.5 bg-surface-container p-1 rounded-xl border border-outline-variant/25">
-            {METRICS.map((m) => (
-              <button
-                key={m.key}
-                type="button"
-                onClick={() => setMetric(m.key)}
-                className={`px-3 py-1.5 rounded-lg text-label-sm font-medium transition-all ${
-                  metric === m.key
-                    ? 'bg-primary text-on-primary font-semibold'
-                    : 'text-on-surface-variant hover:text-on-surface'
-                }`}
-              >
-                {m.label}
-              </button>
-            ))}
-          </div>
+          <RubberSegment
+            items={METRICS.map((item) => ({
+              value: item.key,
+              label: (
+                <span title={item.label}>
+                  {item.key === 'duration' ? 'Time' : item.key === 'calories' ? 'Calories' : item.key === 'volume' ? 'Volume' : 'Sessions'}
+                </span>
+              ),
+            }))}
+            value={metric}
+            onChange={(value) => setMetric(value as Metric)}
+            aria-label="Progress chart metric"
+            size="sm"
+            radius={12}
+            trackColor="#1C212E"
+            thumbColor="#93D5FF"
+            textColor="#AAB4C6"
+            activeTextColor="#0D1724"
+          />
         </div>
 
         <div className="h-72 w-full">

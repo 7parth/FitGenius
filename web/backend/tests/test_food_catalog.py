@@ -179,3 +179,157 @@ def test_loader_dry_run_repeat_and_correction(db, tmp_path):
     assert db.scalars(select(FoodUnit)).one().grams_per_unit == Decimal("62.5")
     with pytest.raises(ValueError, match="checksum_mismatch"):
         verify(path, "wrong")
+
+
+def test_indian_search_progression_aliases_and_word_boundary(client, db, auth_headers):
+    from app.services.food_nutrients import normalize_name
+
+    def seed_food(**kwargs):
+        item = Food(
+            name=kwargs["name"],
+            name_normalized=normalize_name(kwargs["name"]),
+            search_aliases=normalize_name(kwargs.get("aliases", "")),
+            search_rank=kwargs.get("search_rank", 100),
+            source=kwargs.get("source", "usda"),
+            source_id=kwargs["source_id"],
+            state=kwargs.get("state", "unspecified"),
+            category=kwargs.get("category"),
+            kcal=Decimal("150"),
+            protein_g=Decimal("4"),
+            carbs_g=Decimal("25"),
+            fat_g=Decimal("3"),
+            micronutrients={},
+        )
+        db.add(item)
+        return item
+
+    seed_food(
+        name="Crackers, rice", source="usda", source_id="u-1", state="packaged", search_rank=100
+    )
+    seed_food(
+        name="White Rice, Raw (Plain)",
+        source="indb",
+        source_id="i-raw",
+        state="raw",
+        search_rank=10,
+        aliases="chawal",
+    )
+    seed_food(
+        name="Cooked White Rice (Boiled)",
+        source="indb",
+        source_id="i-ck",
+        state="cooked",
+        search_rank=14,
+        aliases="chawal uble",
+    )
+    seed_food(
+        name="Fried Rice (Veg / Chinese Style)",
+        source="indb",
+        source_id="i-fr",
+        state="cooked",
+        search_rank=17,
+        aliases="chawal",
+    )
+    seed_food(
+        name="Chicken, broiler, rotisserie",
+        source="usda",
+        source_id="u-2",
+        state="cooked",
+        search_rank=100,
+    )
+    seed_food(
+        name="Chapati / Tawa Roti",
+        source="indb",
+        source_id="i-roti",
+        state="cooked",
+        search_rank=15,
+        aliases="roti fulka",
+    )
+    seed_food(
+        name="Mother Dairy Dahi",
+        source="off",
+        source_id="8901648010913",
+        state="packaged",
+        search_rank=16,
+        aliases="curd yogurt",
+    )
+    db.commit()
+
+    rice_res = client.post(
+        FOODS + "/search", json={"query": "rice", "limit": 10}, headers=auth_headers
+    ).json()
+    assert [f["name"] for f in rice_res["items"]] == [
+        "White Rice, Raw (Plain)",
+        "Cooked White Rice (Boiled)",
+        "Fried Rice (Veg / Chinese Style)",
+        "Crackers, rice",
+    ]
+
+    roti_res = client.post(
+        FOODS + "/search", json={"query": "roti", "limit": 5}, headers=auth_headers
+    ).json()
+    assert roti_res["items"][0]["name"] == "Chapati / Tawa Roti"
+
+    chawal_res = client.post(
+        FOODS + "/search", json={"query": "chawal", "limit": 5}, headers=auth_headers
+    ).json()
+    assert [f["source"] for f in chawal_res["items"]] == ["indb", "indb", "indb"]
+
+    curd_res = client.post(FOODS + "/search", json={"query": "curd", "limit": 5}, headers=auth_headers).json()
+    assert curd_res["items"][0]["name"] == "Mother Dairy Dahi"
+
+
+def test_indb_and_off_india_loaders_dry_run_and_idempotency(db, tmp_path):
+    from scripts.load_indb import import_indb
+    from scripts.load_off_india import SOURCES as OFF_SOURCES
+    from scripts.load_off_india import import_off_india
+    from scripts.load_off_india import verify as verify_off
+
+    off_catalog = tmp_path / "off.json"
+    off_catalog.write_text(
+        """[
+          {
+            "source_id": "8901262260152",
+            "name": "Amul Slim 'n' Trim Skim Milk",
+            "brand": "Amul",
+            "category": "Indian Market (Amul)",
+            "state": "packaged",
+            "search_rank": 14,
+            "search_aliases": "amul milk doodh",
+            "kcal": 46,
+            "protein_g": 3.2,
+            "carbs_g": 5.0,
+            "fat_g": 1.5,
+            "units": {"glass (250ml)": 250}
+          },
+          {
+            "source_id": "bad-row",
+            "name": "Invalid Sugar Bomb",
+            "kcal": 500,
+            "protein_g": 120,
+            "carbs_g": 0,
+            "fat_g": 0
+          }
+        ]"""
+    )
+    dry = import_off_india(None, off_catalog, OFF_SOURCES["off_india"]["release"], dry_run=True)
+    assert dry == {"eligible": 1, "skipped_impossible_value": 1}
+    assert db.scalar(select(func.count()).select_from(Food)) == 0
+
+    for _ in range(2):
+        res = import_off_india(db, off_catalog, OFF_SOURCES["off_india"]["release"])
+        assert res["loaded"] == 1
+        db.commit()
+    item = db.scalars(select(Food).where(Food.source == "off")).one()
+    assert item.search_rank == 14
+    assert item.units[0].unit_name == "glass (250ml)"
+
+    with pytest.raises(ValueError, match="checksum_mismatch"):
+        verify_off(off_catalog, "wrong-sha")
+
+    # Verify INDB curated loader on a real archive if present locally in data/indian/
+    from pathlib import Path
+    local_xlsx = Path(__file__).resolve().parent.parent / "data" / "indian" / "ANUVAAD_INDB_2024.xlsx"
+    if local_xlsx.exists():
+        indb_dry = import_indb(None, local_xlsx, "INDB Test", mode="curated", dry_run=True)
+        assert indb_dry["eligible"] >= 140
