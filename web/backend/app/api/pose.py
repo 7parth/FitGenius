@@ -3,6 +3,7 @@ from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from pydantic import BaseModel, Field
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -152,7 +153,7 @@ async def get_pose_history(
             WorkoutSession.user_id == current_user.id,
             ExercisePerformance.pose_score.isnot(None),
         )
-        .order_by(WorkoutSession.completed_at.desc())
+        .order_by(func.coalesce(WorkoutSession.completed_at, WorkoutSession.started_at).desc())
         .offset((page - 1) * page_size)
         .limit(page_size)
         .all()

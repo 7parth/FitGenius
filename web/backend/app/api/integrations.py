@@ -25,8 +25,9 @@ from app.core.database import get_db
 from app.core.deps import get_current_active_user
 from app.core.hevy_state import InMemoryStateStore, get_state_store
 from app.models.hevy import HevyConnection
-from app.services.hevy_client import HevyClient
-from app.services.hevy_token_manager import encrypt_token
+from app.services.hevy_client import HevyAPIError, HevyAuthError, HevyClient, HevyRateLimitError
+from app.services.hevy_sync_service import sync_hevy_workouts
+from app.services.hevy_token_manager import encrypt_token, token_encryption_configured
 
 router = APIRouter()
 
@@ -55,7 +56,10 @@ class HevyStatusResponse(BaseModel):
 
 
 async def get_http_client() -> httpx.AsyncClient:
-    async with httpx.AsyncClient(timeout=10.0) as client:
+    async with httpx.AsyncClient(
+        timeout=httpx.Timeout(connect=10.0, read=30.0, write=30.0, pool=10.0),
+        limits=httpx.Limits(max_connections=10, max_keepalive_connections=5, keepalive_expiry=15.0),
+    ) as client:
         yield client
 
 
@@ -74,6 +78,9 @@ async def hevy_connect(
     existing = db.query(HevyConnection).filter(HevyConnection.user_id == current_user.id).first()
     if existing:
         raise HTTPException(status_code=409, detail="Hevy account already connected")
+
+    if not token_encryption_configured():
+        raise HTTPException(status_code=503, detail="Hevy token encryption is not configured correctly.")
 
     state_token = state_store.create_state(current_user.id)
 
@@ -116,6 +123,9 @@ async def hevy_callback(
     user_id = state_store.consume_state(state)
     if user_id is None:
         return RedirectResponse(url=f"{base_url}?hevy=error&reason=invalid_state")
+
+    if not token_encryption_configured():
+        return RedirectResponse(url=f"{base_url}?hevy=error&reason=Hevy+token+encryption+is+misconfigured")
 
     # Exchange authorization code for tokens
     token_resp = await http_client.post(
@@ -224,9 +234,6 @@ async def hevy_disconnect(
     return {"disconnected": True}
 
 
-from app.services.hevy_sync_service import sync_hevy_workouts  # noqa: E402
-
-
 class HevySyncResponse(BaseModel):
     imported: int
     skipped: int
@@ -245,11 +252,33 @@ async def hevy_sync(
     if not conn:
         raise HTTPException(status_code=404, detail="Hevy account not connected")
 
-    result = await sync_hevy_workouts(
-        user_id=current_user.id,
-        db=db,
-        http_client=http_client,
-    )
+    try:
+        result = await sync_hevy_workouts(
+            user_id=current_user.id,
+            db=db,
+            http_client=http_client,
+            conn=conn,
+        )
+    except HevyAuthError as exc:
+        raise HTTPException(
+            status_code=401,
+            detail="Hevy authorization expired or revoked. Please reconnect Hevy.",
+        ) from exc
+    except RuntimeError as exc:
+        raise HTTPException(status_code=401, detail=str(exc)) from exc
+    except HevyRateLimitError as exc:
+        raise HTTPException(
+            status_code=429,
+            detail=f"Hevy rate limit reached. Please retry after {exc.retry_after}s.",
+            headers={"Retry-After": str(exc.retry_after)},
+        ) from exc
+    except HevyAPIError as exc:
+        status_code = 504 if exc.status_code == 0 else 502
+        raise HTTPException(
+            status_code=status_code,
+            detail=f"Unable to reach Hevy API cleanly ({exc}). Please try again.",
+        ) from exc
+
     msg = f"Sync complete: {result['imported']} imported, {result['skipped']} already synced"
     if result["errors"]:
         msg += f", {result['errors']} errors"

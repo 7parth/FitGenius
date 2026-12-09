@@ -1,3 +1,4 @@
+import { refreshWorkoutProgress } from '@/lib/refreshWorkoutProgress'
 import { useState, useEffect, useRef } from 'react'
 import { useParams, useNavigate, Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
@@ -78,6 +79,7 @@ export default function WorkoutPlayerPage() {
   const completeMutation = useMutation({
     mutationFn: () => api.post(`/workouts/sessions/${sessionId}/complete`).then((r) => r.data),
     onSuccess: () => {
+      refreshWorkoutProgress(qc)
       toast.success('Workout complete! Loading summary...')
       navigate(`/workout/summary/${sessionId}`, { replace: true })
     },

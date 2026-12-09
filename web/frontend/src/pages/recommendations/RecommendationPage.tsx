@@ -1,4 +1,6 @@
 import { useState } from 'react'
+import { BookOpen, ChevronDown, Clock3, Dumbbell, Play, RefreshCw, SlidersHorizontal, Video } from 'lucide-react'
+import coachArt from '@/assets/coach/hero.jpg'
 import { Link, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation } from '@tanstack/react-query'
 import { api, getErrorMessage } from '@/lib/api'
@@ -128,71 +130,36 @@ export default function RecommendationPage() {
     )
   }
 
-  const activeStage = recommendation?.stage ?? 'rule_based'
-  const fatigueLevel = recommendation?.payload?.adjustments?.fatigue_level as string | undefined
-  const fatigueColor =
-    fatigueLevel === 'RECOVERY'
-      ? 'bg-error-container text-on-error-container'
-      : fatigueLevel === 'REDUCED'
-      ? 'bg-warning-container text-on-warning-container'
-      : 'bg-secondary-container text-on-secondary-container'
+  const goalLabel = GOALS.find(item => item.value === goal)?.label
+  const stage = STAGES.find(item => item.key === recommendation?.stage)?.label
+  const adjustments = recommendation?.payload?.adjustments
+  const panel = 'rounded-2xl border border-white/[0.08] bg-[#181d27]'
+  const action = 'inline-flex items-center justify-center gap-2 rounded-lg px-3 py-2 text-sm font-medium text-[#a9dcff] hover:bg-white/[0.06] disabled:opacity-50'
 
   return (
-    <div className="space-y-6 pb-12">
-      {/* Header */}
-      <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <p className="text-label-sm uppercase tracking-wider text-primary font-semibold">
-            Workouts &amp; AI Planner
-          </p>
-          <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface mt-1">
-            Your Workout Plan
-          </h1>
-          <p className="text-body-md text-on-surface-variant mt-1">
-            Configure your training focus, equipment, and duration, or filter for pose-supported exercises.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setPoseOnlyFilter((v) => !v)}
-            aria-pressed={poseOnlyFilter}
-            className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-xl border text-label-lg font-medium transition-all ${
-              poseOnlyFilter
-                ? 'bg-primary-container text-on-primary-container border-primary/40'
-                : 'bg-surface-container-low text-on-surface-variant border-outline-variant/30 hover:text-on-surface'
-            }`}
-          >
-            <span className="material-symbols-outlined text-base" aria-hidden="true">
-              accessibility_new
-            </span>
-            <span>Pose-supported only</span>
+    <div className="mx-auto max-w-5xl space-y-5 pb-6">
+      <header className="relative isolate overflow-hidden rounded-2xl border border-sky-200/10 bg-[#101924] px-5 py-7 sm:px-8 sm:py-9">
+        <img src={coachArt} alt="" className="pointer-events-none absolute inset-y-0 right-0 -z-10 h-full w-[42%] object-cover object-left opacity-40 [mask-image:linear-gradient(to_right,transparent,black_38%)]" />
+        <h1 className="text-3xl font-semibold tracking-tight text-white sm:text-4xl">Your Workout Plan</h1>
+        <p className="mt-2 capitalize text-slate-300">{goalLabel} · {fitnessLevel}</p>
+        <div className="mt-6 flex flex-wrap items-center gap-x-5 gap-y-3">
+          <button type="button" disabled={startMutation.isPending || isFetching || !exercises.length}
+            onClick={() => startMutation.mutate()} className="inline-flex items-center gap-2 rounded-xl bg-sky-300 px-5 py-2.5 font-semibold text-slate-950 hover:bg-sky-200 disabled:opacity-50">
+            <Play size={16} />{startMutation.isPending ? 'Starting…' : 'Start Workout'}
           </button>
-
-          <Link
-            to="/exercises"
-            className="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/30 text-on-surface text-label-lg font-medium"
-          >
-            <span className="material-symbols-outlined text-base" aria-hidden="true">menu_book</span>
-            <span>Browse All Exercises</span>
-          </Link>
+          <span className="inline-flex items-center gap-2 text-sm text-slate-200"><Clock3 size={16} />{recommendation?.payload?.estimated_duration_minutes ?? duration} min</span>
+          <span className="inline-flex items-center gap-2 text-sm text-slate-200"><Dumbbell size={16} />{isLoading ? 'Loading exercises…' : `${exercises.length} exercises`}</span>
         </div>
       </header>
 
-      <div className="flex flex-col lg:flex-row gap-6 items-start">
-        {/* Left Preferences & Filter Card */}
-        <section
-          aria-label="Workout preferences"
-          className="w-full lg:w-[370px] shrink-0 rounded-2xl bg-surface-container-low border border-outline-variant/30 p-6 space-y-5 shadow-lg"
-        >
-          <div>
-            <h2 className="font-headline text-title-lg text-on-surface">Generate Personalized Plan</h2>
-            <p className="text-body-sm text-on-surface-variant mt-0.5">
-              Adjusted automatically from your recovery telemetry and accessibility settings.
-            </p>
-          </div>
-
+      <details className={`group ${panel}`}>
+        <summary className="flex cursor-pointer list-none items-center gap-3 px-5 py-4 sm:px-6">
+          <SlidersHorizontal size={18} className="text-sky-300" />
+          <span className="font-semibold">Workout preferences</span>
+          <span className="ml-auto hidden text-sm text-slate-400 sm:inline">{selectedMuscles.length} muscle groups · {availableEquipment.length} equipment options</span>
+          <ChevronDown size={17} className="ml-auto transition-transform group-open:rotate-180 sm:ml-0" />
+        </summary>
+        <div className="grid gap-6 border-t border-white/[0.07] p-5 sm:grid-cols-2 sm:p-6">
           {/* Primary Goal */}
           <div className="space-y-2">
             <span className="text-label-sm uppercase tracking-wider text-on-surface-variant font-medium block">
@@ -203,6 +170,7 @@ export default function RecommendationPage() {
                 <button
                   key={g.value}
                   type="button"
+                  aria-pressed={goal === g.value}
                   onClick={() => setGoal(g.value)}
                   className={`flex flex-col items-start px-3 py-2.5 rounded-xl border text-left transition-all ${
                     goal === g.value
@@ -307,97 +275,71 @@ export default function RecommendationPage() {
             </div>
           </div>
 
-          <button
-            type="button"
-            onClick={() => refetch()}
-            disabled={isFetching}
-            className="w-full py-3 px-4 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-primary/35 text-primary font-semibold text-label-lg flex items-center justify-center gap-2 transition-all disabled:opacity-60"
-          >
-            <span
-              className={`material-symbols-outlined text-lg ${isFetching ? 'animate-spin' : ''}`}
-              aria-hidden="true"
-            >
-              sync
-            </span>
-            <span>{isFetching ? 'Generating Plan…' : 'Regenerate Plan'}</span>
-          </button>
-        </section>
 
-        {/* Right Plan Output */}
-        <section className="flex-1 w-full flex flex-col gap-5">
-          {/* Plan Summary Card */}
-          <article className="rounded-2xl bg-surface-container-low border border-outline-variant/30 p-6 space-y-5 shadow-lg">
-            <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-              <div className="space-y-2">
-                {/* Stage Pills */}
-                <div className="flex flex-wrap items-center gap-1.5">
-                  {STAGES.map((st) => (
-                    <span
-                      key={st.key}
-                      className={`px-2.5 py-0.5 rounded-full text-label-sm font-medium ${
-                        activeStage === st.key
-                          ? 'bg-primary-container text-on-primary-container border border-primary/35 font-semibold'
-                          : 'bg-surface-container text-on-surface-variant opacity-60'
-                      }`}
-                    >
-                      {st.label}
-                    </span>
-                  ))}
-                  {fatigueLevel && (
-                    <span className={`px-2.5 py-0.5 rounded-full text-label-sm font-semibold ${fatigueColor}`}>
-                      Fatigue: {fatigueLevel}
-                    </span>
-                  )}
-                </div>
+        </div>
+      </details>
 
-                <h2 className="font-headline text-headline-md text-on-surface">
-                  Personalized workout plan
-                </h2>
-                <p className="text-body-md text-on-surface-variant">
-                  {recommendation?.payload?.rationale || 'Your adaptive exercise plan tailored to your goals and profile.'}
-                </p>
-              </div>
-
-              <button
-                type="button"
-                onClick={() => startMutation.mutate()}
-                disabled={startMutation.isPending || isFetching || !exercises.length}
-                className="shrink-0 px-6 py-3.5 rounded-xl bg-primary text-on-primary font-bold text-label-lg hover:brightness-110 active:scale-95 transition-all shadow-[0_0_20px_rgba(0,240,255,0.28)] inline-flex items-center justify-center gap-2 disabled:opacity-50"
-              >
-                <span className="material-symbols-outlined text-xl" aria-hidden="true">play_circle</span>
-                <span>{startMutation.isPending ? 'Starting…' : 'Start Workout'}</span>
+      <section className={panel} aria-labelledby="exercise-lineup">
+        <header className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.07] px-5 py-4 sm:px-6">
+          <h2 id="exercise-lineup" className="text-lg font-semibold">Exercise lineup</h2>
+          <div className="flex flex-wrap items-center gap-2">
+            <label className="flex cursor-pointer items-center gap-2 text-sm text-slate-300">
+              <input type="checkbox" className="accent-sky-300" checked={poseOnlyFilter} onChange={e => setPoseOnlyFilter(e.target.checked)} />
+              Pose-supported only
+            </label>
+            <button className={action} disabled={isFetching} onClick={() => void refetch()}><RefreshCw size={15} className={isFetching ? 'animate-spin' : ''} />{isFetching ? 'Generating…' : 'Regenerate Plan'}</button>
+          </div>
+        </header>
+          {isLoading ? (
+            <div className="p-12 flex justify-center" role="status"><LoadingSpinner size="lg" /></div>
+          ) : isError ? (
+            <div className="rounded-2xl border border-on-error/30 bg-error-container/40 p-6 text-sm text-on-error-container" role="alert">
+              <p>Unable to generate a workout plan: {getErrorMessage(error)}</p>
+              <button type="button" onClick={() => refetch()} className="mt-3 underline font-semibold">
+                Try again
               </button>
             </div>
-
-            {/* Summary KPI Strip */}
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 border-t border-outline-variant/25 tabular-nums">
-              <SummaryCell
-                label="Estimated Time"
-                value={`${recommendation?.payload?.estimated_duration_minutes ?? duration} min`}
-              />
-              <SummaryCell label="Exercises" value={`${exercises.length} movements`} />
-              <SummaryCell
-                label="Intensity Scale"
-                value={
-                  recommendation?.payload?.adjustments?.intensity_modifier != null
-                    ? `${Math.round(recommendation.payload.adjustments.intensity_modifier * 100)}%`
-                    : '100%'
-                }
-              />
-              <SummaryCell
-                label="Confidence"
-                value={
-                  recommendation?.confidence_score != null
-                    ? `${Math.round(recommendation.confidence_score * 100)}%`
-                    : '—'
-                }
-              />
+          ) : exercises.length === 0 ? (
+            <div className="rounded-2xl border border-outline-variant/30 bg-surface-container-low p-6 text-body-md text-on-surface-variant" role="status">
+              No eligible exercises match your current preferences{poseOnlyFilter ? ' with Pose-supported filter enabled' : ''}. Try adjusting your equipment or filter toggle.
             </div>
+          ) : (
 
+            <ol className="divide-y divide-white/[0.06] px-5 sm:px-6">
+              {exercises.map((ex, idx) => (
+                <li key={ex.exercise_id || idx} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
+                  <span className="font-mono text-xs text-sky-300" aria-hidden="true">{String(idx + 1).padStart(2, '0')}</span>
+                  <div className="min-w-0 flex-1">
+                    <h3 className="font-semibold text-slate-100">{ex.name}</h3>
+                    <p className="mt-1 text-xs capitalize text-slate-400">{ex.category} · {ex.difficulty}</p>
+                  </div>
+                  {ex.supports_pose_analysis && <Link className={action} to="/workout/pose"><Video size={15} />Pose</Link>}
+                  <div className="w-full pl-8 text-sm tabular-nums text-slate-200 sm:w-32 sm:pl-0 sm:text-right">
+                    {ex.sets} × {ex.reps != null ? `${ex.reps} reps` : `${ex.duration_seconds ?? 30}s`}
+                    <span className="ml-3 text-xs text-slate-400 sm:ml-0 sm:mt-1 sm:block">{ex.rest_seconds ?? 60}s rest</span>
+                  </div>
+                </li>
+              ))}
+            </ol>
+          )}
+        <footer className="border-t border-white/[0.07] px-4 py-2"><Link className={action} to="/exercises"><BookOpen size={15} />Browse All Exercises</Link></footer>
+      </section>
+      {recommendation && <details className={`group ${panel}`}>
+        <summary className="flex cursor-pointer list-none items-center justify-between px-5 py-4 font-medium sm:px-6">
+          Plan insights &amp; feedback <ChevronDown size={17} className="transition-transform group-open:rotate-180" />
+        </summary>
+        <div className="space-y-4 border-t border-white/[0.07] px-5 py-5 sm:px-6">
+          {recommendation.payload?.rationale && <p className="text-sm leading-relaxed text-slate-300">{recommendation.payload.rationale}</p>}
+          <p className="text-xs text-slate-400">{[
+            stage,
+            adjustments?.fatigue_level && `Recovery: ${adjustments.fatigue_level}`,
+            adjustments?.intensity_modifier != null && `Intensity: ${Math.round(adjustments.intensity_modifier * 100)}%`,
+            recommendation.confidence_score != null && `Confidence: ${Math.round(recommendation.confidence_score * 100)}%`,
+          ].filter(Boolean).join(' · ')}</p>
             {/* Feedback Bar */}
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <p className="text-body-sm text-on-surface-variant">
-                Difficulty Calibration Feedback
+                How does this plan feel?
               </p>
               <div className="flex items-center gap-2">
                 <button
@@ -428,86 +370,9 @@ export default function RecommendationPage() {
                 </button>
               </div>
             </div>
-          </article>
 
-          {/* Exercise List */}
-          {isLoading ? (
-            <div className="p-12 flex justify-center" role="status"><LoadingSpinner size="lg" /></div>
-          ) : isError ? (
-            <div className="rounded-2xl border border-on-error/30 bg-error-container/40 p-6 text-sm text-on-error-container" role="alert">
-              <p>Unable to generate a workout plan: {getErrorMessage(error)}</p>
-              <button type="button" onClick={() => refetch()} className="mt-3 underline font-semibold">
-                Try again
-              </button>
-            </div>
-          ) : exercises.length === 0 ? (
-            <div className="rounded-2xl border border-outline-variant/30 bg-surface-container-low p-6 text-body-md text-on-surface-variant" role="status">
-              No eligible exercises match your current preferences{poseOnlyFilter ? ' with Pose-supported filter enabled' : ''}. Try adjusting your equipment or filter toggle.
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {exercises.map((ex, idx) => (
-                <article
-                  key={ex.exercise_id || idx}
-                  className="rounded-2xl bg-surface-container-low border border-outline-variant/30 hover:border-primary/40 p-5 flex flex-col justify-between gap-4 transition-all"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="flex items-center gap-3 min-w-0">
-                      <span className="w-8 h-8 rounded-xl bg-primary-container text-on-primary-container font-mono font-bold text-xs flex items-center justify-center shrink-0">
-                        {String(idx + 1).padStart(2, '0')}
-                      </span>
-                      <div className="min-w-0">
-                        <h3 className="font-headline text-title-md text-on-surface truncate">
-                          {ex.name}
-                        </h3>
-                        <p className="text-label-sm text-on-surface-variant capitalize">
-                          {ex.category} · <span className="text-secondary">{ex.difficulty}</span>
-                        </p>
-                      </div>
-                    </div>
-
-                    {ex.supports_pose_analysis && (
-                      <Link
-                        to="/workout/pose"
-                        className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-primary-container text-on-primary-container text-label-sm font-medium hover:brightness-110"
-                      >
-                        <span className="material-symbols-outlined text-xs" aria-hidden="true">videocam</span>
-                        <span>Pose</span>
-                      </Link>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2 text-center tabular-nums">
-                    <div className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/20">
-                      <span className="text-[10px] uppercase text-on-surface-variant block">Sets × Target</span>
-                      <span className="text-body-md font-semibold text-on-surface">
-                        {ex.sets} × {ex.reps ? `${ex.reps}` : `${ex.duration_seconds || 30}s`}
-                      </span>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/20">
-                      <span className="text-[10px] uppercase text-on-surface-variant block">Rest</span>
-                      <span className="text-body-md font-semibold text-primary">{ex.rest_seconds ?? 60}s</span>
-                    </div>
-                    <div className="p-2.5 rounded-xl bg-surface-container border border-outline-variant/20">
-                      <span className="text-[10px] uppercase text-on-surface-variant block">Focus</span>
-                      <span className="text-body-md font-semibold text-tertiary capitalize">{ex.category}</span>
-                    </div>
-                  </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </section>
-      </div>
-    </div>
-  )
-}
-
-function SummaryCell({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="rounded-xl bg-surface-container border border-outline-variant/20 p-3">
-      <p className="text-label-sm text-on-surface-variant uppercase">{label}</p>
-      <p className="text-title-md text-on-surface mt-0.5">{value}</p>
+        </div>
+      </details>}
     </div>
   )
 }

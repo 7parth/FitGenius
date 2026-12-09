@@ -14,13 +14,17 @@ interface NutritionDetailsModalProps {
   waterMl: number
   dietPref: string
   targetIdeaMeal: MealSlot
+  ideaCravings: string
   ideaFilter: IdeaFilter
   ideas: MealIdea[]
   ideasRationale: string
+  ideasEngine?: string
+  ideasModel?: string | null
   ideasLoading: boolean
   loggingMeal: boolean
   onClose: () => void
   onChangeTargetIdeaMeal: (slot: MealSlot) => void
+  onChangeIdeaCravings: (cravings: string) => void
   onChangeIdeaFilter: (filter: IdeaFilter) => void
   onGenerateIdeas: () => void
   onLogIdea: (idea: MealIdea) => void
@@ -36,13 +40,17 @@ export function NutritionDetailsModal({
   waterMl,
   dietPref,
   targetIdeaMeal,
+  ideaCravings,
   ideaFilter,
   ideas,
   ideasRationale,
+  ideasEngine,
+  ideasModel,
   ideasLoading,
   loggingMeal,
   onClose,
   onChangeTargetIdeaMeal,
+  onChangeIdeaCravings,
   onChangeIdeaFilter,
   onGenerateIdeas,
   onLogIdea,
@@ -132,11 +140,28 @@ export function NutritionDetailsModal({
           <div className="rounded-2xl bg-white/[0.03] border border-white/[0.08] p-5 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h3 className="font-display text-base font-semibold text-white">
-                  AI Recipe Ideas
-                </h3>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="font-display text-base font-semibold text-white">
+                    AI Recipe Ideas
+                  </h3>
+                  {ideasEngine && (
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider ${
+                        ideasEngine === 'groq' || ideasEngine === 'openai'
+                          ? 'bg-[#93D5FF]/15 text-[#93D5FF] border border-[#93D5FF]/25'
+                          : 'bg-white/[0.06] text-[#9CA3AF]'
+                      }`}
+                    >
+                      {ideasEngine === 'groq'
+                        ? `Groq${ideasModel ? ` · ${ideasModel}` : ''}`
+                        : ideasEngine === 'openai'
+                        ? `OpenAI${ideasModel ? ` · ${ideasModel}` : ''}`
+                        : 'Offline Fallback'}
+                    </span>
+                  )}
+                </div>
                 <p className="text-xs text-[#9CA3AF] mt-0.5">
-                  Tailored suggestions aligned with your macro targets.
+                  Tailored to your remaining macros, {dietPref.replace(/_/g, ' ')} diet, and cravings.
                 </p>
               </div>
 
@@ -160,9 +185,30 @@ export function NutritionDetailsModal({
                   className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-xl bg-[#93D5FF] text-[#0B0D14] text-xs font-semibold hover:brightness-105 disabled:opacity-60 transition-all"
                 >
                   <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
-                  <span>{ideasLoading ? 'Finding…' : 'Get ideas'}</span>
+                  <span>{ideasLoading ? 'Generating…' : ideas.length > 0 ? 'Refresh ideas' : 'Get ideas'}</span>
                 </button>
               </div>
+            </div>
+
+            <div>
+              <label htmlFor="ai-cravings-input" className="sr-only">
+                Optional recipe preferences or cravings
+              </label>
+              <input
+                id="ai-cravings-input"
+                type="text"
+                maxLength={200}
+                value={ideaCravings}
+                onChange={(e) => onChangeIdeaCravings(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !ideasLoading) {
+                    e.preventDefault()
+                    onGenerateIdeas()
+                  }
+                }}
+                placeholder="Optional: e.g. high protein, spicy paneer, 15-min prep, no dairy"
+                className="w-full rounded-xl bg-[#0D111A] border border-white/[0.1] px-3.5 py-2 text-xs text-white placeholder:text-[#6B7280] focus:border-[#93D5FF] focus:outline-none"
+              />
             </div>
 
             {ideas.length > 0 && (

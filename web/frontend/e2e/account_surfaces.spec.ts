@@ -597,12 +597,22 @@ test('pose tracker displays camera angle, CANT CHECK before start, and zero-rep 
 
   await page.goto('/workout/pose')
   await expect(page.getByRole('heading', { name: 'Pose Tracker' })).toBeVisible()
+  await expect(page.getByText('Ready to track your form?')).toBeVisible()
   await expect(page.getByText('Camera setup before starting')).toBeVisible()
   await expect(page.getByText('Side or 45° angle — head to ankles visible').first()).toBeVisible()
   await expect(page.getByText("CAN'T CHECK")).toBeVisible()
+  await expect(page.getByText('Tracked Joint')).toBeVisible()
+  await expect(page.getByText('Count / Good depth')).toBeVisible()
+  await expect(page.getByText('Tracking status')).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Recent Pose Sets' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Tracking Tips' })).toBeVisible()
 
   await page.getByLabel('Select exercise').selectOption('push_up')
   await expect(page.getByText('Side view — head, hips, knees, and wrists visible').first()).toBeVisible()
+
+  // Toggle collapsible developer telemetry panel
+  await page.getByRole('button', { name: /Debug:/i }).click()
+  await expect(page.getByRole('region', { name: 'Developer pose debug overlay' })).toBeVisible()
 
   await page.getByRole('button', { name: 'Save Set 1' }).click()
   await expect(page.getByText(/No reps were counted in this set/i)).toBeVisible()
@@ -728,4 +738,138 @@ test('stitch screens render live dashboard, progress, and wearable recovery surf
   await page.getByLabel('Recovery (0-100)').fill('91')
   await page.getByRole('button', { name: 'Save Wearable Reading' }).click()
   await expect(page.getByText('91%').first()).toBeVisible()
+})
+
+test('dashboard sends local target_date, renders live water & XP, and refetches on focus', async ({ page }) => {
+  await signIn(page)
+  await mockEmptyBackend(page)
+
+  let nutritionCalls = 0
+  let capturedTargetDate: string | null = null
+  let wearableCalls = 0
+
+  await page.route('**/api/profile/me', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(profile) }),
+  )
+  await page.route('**/api/progress/summary', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        total_sessions: 3,
+        total_duration_minutes: 120,
+        total_volume_kg: 4500,
+        total_calories: 900,
+        avg_session_duration_minutes: 40,
+        sessions_this_week: 2,
+        sessions_this_month: 3,
+        current_streak_days: 2,
+      }),
+    }),
+  )
+  await page.route('**/api/progress/history**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ metric: 'calories', period: '7d', data: [] }) }),
+  )
+  await page.route('**/api/workouts/history**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ items: [] }) }),
+  )
+  await page.route('**/api/recommendations/latest', (route) =>
+    route.fulfill({ status: 404, contentType: 'application/json', body: JSON.stringify({ detail: 'Not found' }) }),
+  )
+  await page.route('**/api/pose/sessions/history**', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify([]) }),
+  )
+  await page.route('**/api/gamification/summary', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        total_points: 100,
+        weekly_points: 100,
+        points_to_next_level: 400,
+        xp_toward_next_level: 100,
+        level: 1,
+        current_streak_days: 2,
+        longest_streak_days: 2,
+        last_workout_date: null,
+        recent_achievements: [],
+      }),
+    }),
+  )
+  await page.route('**/api/nutrition/today**', (route) => {
+    nutritionCalls += 1
+    const reqUrl = new URL(route.request().url())
+    capturedTargetDate = reqUrl.searchParams.get('target_date')
+    const isUpdated = nutritionCalls > 1
+    return route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        log_date: capturedTargetDate ?? '2026-12-09',
+        total_calories: isUpdated ? 1400 : 632,
+        total_protein_g: isUpdated ? 110 : 45,
+        total_carbs_g: isUpdated ? 140 : 62,
+        total_fat_g: isUpdated ? 42 : 18,
+        total_water_ml: isUpdated ? 2400 : 1500,
+        goal: {
+          target_calories: 2200,
+          target_protein_g: 150,
+          target_carbs_g: 220,
+          target_fat_g: 70,
+          target_water_ml: 3000,
+          dietary_preference: 'anything',
+        },
+        logs: [],
+        water_logs: [],
+      }),
+    })
+  })
+  await page.route('**/api/wearables/data**', (route) => {
+    wearableCalls += 1
+    const rows =
+      wearableCalls > 1
+        ? [{ id: 'w-live', resting_heart_rate: 58, avg_heart_rate: 66, max_heart_rate: 124, hrv_ms: 72, sleep_hours: 7.5, recovery_score: 88, fatigue_level: 'NORMAL' }]
+        : []
+    return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(rows) })
+  })
+  await page.route('**/api/wearables/fatigue', (route) =>
+    route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ fatigue_level: 'NORMAL', recommendation_note: 'Recovered.' }) }),
+  )
+
+  const expectedLocalDate = await page.evaluate(() => {
+    const dt = new Date()
+    const y = dt.getFullYear()
+    const m = String(dt.getMonth() + 1).padStart(2, '0')
+    const d = String(dt.getDate()).padStart(2, '0')
+    return `${y}-${m}-${d}`
+  })
+
+  await page.route('**/api/nutrition/history**', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        days: 7,
+        end_date: expectedLocalDate,
+        target_calories: 2200,
+        points: [
+          { date: '2026-12-08', calories: 1052, protein_g: 103, carbs_g: 70, fat_g: 38, water_ml: 0, meal_count: 3 },
+          { date: expectedLocalDate, calories: 0, protein_g: 0, carbs_g: 0, fat_g: 0, water_ml: 0, meal_count: 0 },
+        ],
+      }),
+    }),
+  )
+
+  await page.goto('/dashboard')
+  await expect(page.getByText('632 kcal').first()).toBeVisible()
+  await expect(page.getByText('1.5 / 3.0 L')).toBeVisible()
+  await expect(page.getByText('100 XP · 400 XP to go')).toBeVisible()
+  expect(capturedTargetDate).toBe(expectedLocalDate)
+
+  // Focusing the window immediately refetches live metrics without 5-minute staleness
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+  await expect(page.getByText('1,400 kcal').first()).toBeVisible()
+  await expect(page.getByText('2.4 / 3.0 L')).toBeVisible()
+  await expect(page.getByText('88%').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: /Live\s*·|Syncing/i })).toBeVisible()
 })

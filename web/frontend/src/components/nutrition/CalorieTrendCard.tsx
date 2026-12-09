@@ -12,6 +12,7 @@ import {
   YAxis,
 } from 'recharts'
 import { nutritionApi } from '@/lib/api'
+import { getLocalIsoDate } from '@/lib/utils'
 import type { NutritionHistoryPoint, NutritionHistoryResponse } from './types'
 
 type TrendWindow = 7 | 30 | 90
@@ -43,7 +44,7 @@ function buildFallbackSeries(endDateIso: string, days: TrendWindow): ChartRow[] 
   for (let i = days - 1; i >= 0; i -= 1) {
     const dt = new Date(anchor)
     dt.setDate(anchor.getDate() - i)
-    const iso = dt.toISOString().slice(0, 10)
+    const iso = getLocalIsoDate(dt)
     rows.push({
       date: iso,
       label:

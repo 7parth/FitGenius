@@ -68,7 +68,7 @@ export function ActivityTrackingCard({
 
   const rawPoints = history?.data ?? []
   const chartData = rawPoints.map((pt) => {
-    const dt = new Date(pt.date)
+    const dt = pt.date.length === 10 ? new Date(`${pt.date}T00:00:00`) : new Date(pt.date)
     const label = Number.isNaN(dt.getTime())
       ? pt.date
       : period === '7d'

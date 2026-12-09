@@ -3,6 +3,9 @@ import { Link } from 'react-router-dom'
 interface HealthMetricsColumnProps {
   caloriesConsumed: number
   caloriesGoal: number
+  dateLabel?: string
+  waterMl?: number
+  waterGoalMl?: number
   wearable?: {
     resting_heart_rate?: number | null
     avg_heart_rate?: number | null
@@ -18,6 +21,9 @@ interface HealthMetricsColumnProps {
 export function HealthMetricsColumn({
   caloriesConsumed,
   caloriesGoal,
+  dateLabel,
+  waterMl = 0,
+  waterGoalMl = 3000,
   wearable,
   fatigueLevel,
   wearableDisclaimer,
@@ -50,7 +56,9 @@ export function HealthMetricsColumn({
       >
         <div className="space-y-1 min-w-0">
           <h2 className="font-display text-lg font-bold tracking-tight">Calories</h2>
-          <p className="text-[12px] font-medium text-[#111622]/70">Consumed</p>
+          <p className="text-[12px] font-medium text-[#111622]/70">
+            Consumed{dateLabel ? ` · ${dateLabel}` : ''}
+          </p>
           <p className="font-display text-2xl font-extrabold tabular-nums leading-tight">
             {Math.round(caloriesConsumed).toLocaleString()} <span className="text-sm font-semibold">kcal</span>
           </p>
@@ -219,7 +227,7 @@ export function HealthMetricsColumn({
           </div>
         </div>
 
-        {/* Honest Water Intake Status Strip */}
+        {/* Live Water Intake Status Strip */}
         <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#181512]/12 text-[11.5px]">
           <span className="inline-flex items-center gap-1 font-semibold">
             <span className="material-symbols-outlined text-sm" aria-hidden="true">
@@ -227,7 +235,11 @@ export function HealthMetricsColumn({
             </span>
             Water intake
           </span>
-          <span className="font-medium text-[#181512]/75">Not tracked yet</span>
+          <span className="font-semibold tabular-nums text-[#181512]">
+            {waterMl > 0
+              ? `${(waterMl / 1000).toFixed(1)} / ${(Math.max(500, waterGoalMl) / 1000).toFixed(1)} L`
+              : `0.0 / ${(Math.max(500, waterGoalMl) / 1000).toFixed(1)} L`}
+          </span>
         </div>
 
         {wearableDisclaimer && (

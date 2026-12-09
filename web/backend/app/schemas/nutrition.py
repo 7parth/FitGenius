@@ -134,6 +134,8 @@ class NutritionHistoryResponse(BaseModel):
 class MealRecommendationRequest(BaseModel):
     target_meal: MealType | None = MealType.lunch
     max_calories: int | None = Field(600, ge=100, le=2000)
+    target_date: date | None = None
+    cravings: str | None = Field(None, max_length=200)
 
 
 class MealIdea(BaseModel):
@@ -152,3 +154,5 @@ class MealIdea(BaseModel):
 class MealRecommendationResponse(BaseModel):
     recommendations: list[MealIdea]
     rationale: str
+    engine: str = "fallback"
+    model: str | None = None

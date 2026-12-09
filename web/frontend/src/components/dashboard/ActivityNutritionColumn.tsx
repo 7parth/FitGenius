@@ -57,6 +57,8 @@ interface ActivityNutritionColumnProps {
     fat: number
     fatGoal: number
     logs: NutritionLogPoint[]
+    dateLabel?: string
+    lastLoggedSummary?: { date: string; calories: number } | null
   }
 }
 
@@ -80,9 +82,11 @@ function buildSparklinePoints(
   const hasValues = slotTotals.some((v) => v > 0)
   const normalized = hasValues
     ? slotTotals.map((v) => Math.max(0.12, Math.min(0.92, v / Math.max(1, goal * 0.45))))
-    : [0.16, 0.14, 0.18, 0.12, 0.15]
+    : [0.06, 0.06, 0.06, 0.06, 0.06]
 
-  const series = [0.14, ...normalized, normalized[normalized.length - 1] * 0.85]
+  const series = hasValues
+    ? [0.14, ...normalized, normalized[normalized.length - 1] * 0.85]
+    : [0.06, ...normalized, 0.06]
   const width = 140
   const height = 42
   const coords = series.map((val, idx) => ({
@@ -346,11 +350,31 @@ export function ActivityNutritionColumn({
       {/* Nutrition Today 2x2 Sparkline Grid */}
       <section aria-label="Nutrition macro overview" className="space-y-2.5">
         <div className="flex items-center justify-between px-1">
-          <h2 className="text-[13px] font-semibold text-[#B7C0D1]">Nutrition Today</h2>
+          <div className="flex items-center gap-2">
+            <h2 className="text-[13px] font-semibold text-[#B7C0D1]">Nutrition Today</h2>
+            {nutrition.dateLabel && (
+              <span className="text-[11px] font-medium text-[#7F899E] tabular-nums">
+                · {nutrition.dateLabel}
+              </span>
+            )}
+          </div>
           <Link to="/nutrition" className="text-[12px] font-medium text-[#93D5FF] hover:underline">
             Open planner →
           </Link>
         </div>
+
+        {nutrition.calories === 0 && nutrition.lastLoggedSummary && (
+          <Link
+            to="/nutrition"
+            className="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-white/[0.03] border border-white/[0.06] text-[11.5px] text-[#9BA5B8] hover:text-white transition-colors"
+          >
+            <span>No meals logged yet today</span>
+            <span className="text-[#93D5FF] font-medium tabular-nums">
+              Last log {nutrition.lastLoggedSummary.date}:{' '}
+              {Math.round(nutrition.lastLoggedSummary.calories).toLocaleString()} kcal →
+            </span>
+          </Link>
+        )}
 
         <div className="grid grid-cols-2 gap-3.5">
           {macroCards.map((card) => (

@@ -2,13 +2,15 @@ from collections import defaultdict
 from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Depends, Query
+from sqlalchemy import func
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
 from app.core.deps import get_current_active_user
+from app.models.exercise import Exercise
 from app.models.gamification import UserGamification
 from app.models.user import User
-from app.models.workout import SessionStatus, WorkoutSession, WorkoutSessionExercise
+from app.models.workout import ExercisePerformance, SessionStatus, WorkoutSession, WorkoutSessionExercise
 from app.schemas.progress import (
     ActivityCalendarDay,
     ActivityCalendarResponse,
@@ -23,12 +25,17 @@ router = APIRouter()
 
 
 @router.get("/summary", response_model=ProgressSummaryResponse)
-async def get_progress_summary(
+def get_progress_summary(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
     sessions = (
-        db.query(WorkoutSession)
+        db.query(
+            WorkoutSession.completed_at,
+            WorkoutSession.duration_seconds,
+            WorkoutSession.total_volume_kg,
+            WorkoutSession.total_calories,
+        )
         .filter(
             WorkoutSession.user_id == current_user.id,
             WorkoutSession.status == SessionStatus.completed,
@@ -67,7 +74,7 @@ async def get_progress_summary(
 
 
 @router.get("/history", response_model=ProgressHistoryResponse)
-async def get_progress_history(
+def get_progress_history(
     metric: str = Query("volume", pattern="^(volume|duration|calories|sessions)$"),
     period: str = Query("30d", pattern="^(7d|30d|90d|1y)$"),
     current_user: User = Depends(get_current_active_user),
@@ -77,11 +84,19 @@ async def get_progress_history(
     since = datetime.now(UTC) - timedelta(days=period_days)
 
     sessions = (
-        db.query(WorkoutSession)
+        db.query(
+            WorkoutSession.completed_at,
+            WorkoutSession.duration_seconds,
+            WorkoutSession.total_volume_kg,
+            WorkoutSession.total_calories,
+        )
         .filter(
             WorkoutSession.user_id == current_user.id,
             WorkoutSession.status == SessionStatus.completed,
         )
+        # ISO strings retain the source timezone. Narrow by date first, then
+        # compare exact instants below so offsets near the cutoff still work.
+        .filter(WorkoutSession.completed_at >= (since - timedelta(days=1)).date().isoformat())
         .all()
     )
     sessions = [s for s in sessions if s.completed_at and datetime.fromisoformat(s.completed_at) >= since]
@@ -103,13 +118,11 @@ async def get_progress_history(
 
 
 @router.get("/exercise/{exercise_id}", response_model=ExerciseProgressResponse)
-async def get_exercise_progress(
+def get_exercise_progress(
     exercise_id: str,
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
-    from app.models.exercise import Exercise
-
     exercise = db.query(Exercise).filter(Exercise.id == exercise_id).first()
     if not exercise:
         from fastapi import HTTPException
@@ -154,52 +167,51 @@ async def get_exercise_progress(
 
 
 @router.get("/records", response_model=list[PersonalRecord])
-async def get_personal_records(
+def get_personal_records(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
-    from app.models.exercise import Exercise
-
-    session_exercises = (
-        db.query(WorkoutSessionExercise)
-        .join(WorkoutSession)
-        .filter(
-            WorkoutSession.user_id == current_user.id,
-            WorkoutSession.status == SessionStatus.completed,
+    # Resolve the heaviest set and its session date together, in one round trip.
+    weight = func.nullif(ExercisePerformance.weight_kg, 0)
+    ranked = (
+        db.query(
+            WorkoutSessionExercise.exercise_id,
+            weight.label("weight"),
+            WorkoutSession.completed_at,
+            func.row_number()
+            .over(
+                partition_by=WorkoutSessionExercise.exercise_id,
+                order_by=(weight.desc().nulls_last(), WorkoutSession.completed_at.asc()),
+            )
+            .label("rank"),
         )
+        .select_from(WorkoutSession)
+        .join(WorkoutSessionExercise, WorkoutSessionExercise.session_id == WorkoutSession.id)
+        .join(ExercisePerformance, ExercisePerformance.session_exercise_id == WorkoutSessionExercise.id)
+        .filter(WorkoutSession.user_id == current_user.id, WorkoutSession.status == SessionStatus.completed)
+        .subquery()
+    )
+    rows = (
+        db.query(Exercise.id, Exercise.name, ranked.c.weight, ranked.c.completed_at)
+        .join(ranked, ranked.c.exercise_id == Exercise.id)
+        .filter(ranked.c.rank == 1)
+        .order_by(Exercise.name, Exercise.id)
         .all()
     )
-
-    records: dict[str, dict] = {}
-    for se in session_exercises:
-        for perf in se.performances:
-            ex_id = se.exercise_id
-            if ex_id not in records:
-                records[ex_id] = {"weight": None, "reps": None, "at": None}
-            if perf.weight_kg and (
-                records[ex_id]["weight"] is None or perf.weight_kg > records[ex_id]["weight"]
-            ):
-                records[ex_id]["weight"] = perf.weight_kg
-                records[ex_id]["at"] = se.session.completed_at
-
-    result = []
-    for ex_id, data in records.items():
-        ex = db.query(Exercise).filter(Exercise.id == ex_id).first()
-        if ex:
-            result.append(
-                PersonalRecord(
-                    exercise_id=ex_id,
-                    exercise_name=ex.name,
-                    record_weight_kg=data["weight"],
-                    record_reps=data["reps"],
-                    achieved_at=data["at"] or "",
-                )
-            )
-    return result
+    return [
+        PersonalRecord(
+            exercise_id=row.id,
+            exercise_name=row.name,
+            record_weight_kg=row.weight,
+            record_reps=None,
+            achieved_at=(row.completed_at or "") if row.weight is not None else "",
+        )
+        for row in rows
+    ]
 
 
 @router.get("/activity-calendar", response_model=ActivityCalendarResponse)
-async def get_activity_calendar(
+def get_activity_calendar(
     year: int = Query(None),
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
@@ -207,19 +219,18 @@ async def get_activity_calendar(
     if not year:
         year = datetime.now(UTC).year
 
-    sessions = (
-        db.query(WorkoutSession)
+    day = func.substr(WorkoutSession.completed_at, 1, 10)
+    day_counts = (
+        db.query(day, func.count())
         .filter(
             WorkoutSession.user_id == current_user.id,
             WorkoutSession.status == SessionStatus.completed,
+            WorkoutSession.completed_at.like(f"{year:04d}-%"),
         )
+        .group_by(day)
+        .order_by(day)
         .all()
     )
-
-    day_counts: dict[str, int] = defaultdict(int)
-    for s in sessions:
-        if s.completed_at and s.completed_at[:4] == str(year):
-            day_counts[s.completed_at[:10]] += 1
 
     data = [
         ActivityCalendarDay(
@@ -227,6 +238,6 @@ async def get_activity_calendar(
             count=count,
             intensity=min(4, count),
         )
-        for date, count in day_counts.items()
+        for date, count in day_counts
     ]
     return ActivityCalendarResponse(year=year, data=data)

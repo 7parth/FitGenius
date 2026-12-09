@@ -1,5 +1,10 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import {
+  LIVE_DASHBOARD_QUERY_OPTIONS,
+  useLiveDashboardDefaults,
+  useLocalIsoDate,
+} from '@/lib/useLocalIsoDate'
 import { api, getErrorMessage, nutritionApi } from '@/lib/api'
 import { useAuthStore } from '@/store/authStore'
 import { toast } from '@/components/ui/Toast'
@@ -17,16 +22,20 @@ export default function DashboardPage() {
   const { user } = useAuthStore()
   const navigate = useNavigate()
   const qc = useQueryClient()
+  const todayIso = useLocalIsoDate()
+  useLiveDashboardDefaults(qc)
 
   const progress = useQuery({
     queryKey: ['progress-summary'],
     queryFn: () => api.get('/progress/summary').then((r) => r.data),
+    ...LIVE_DASHBOARD_QUERY_OPTIONS,
   })
 
   const recentWorkouts = useQuery<{ items?: RecentWorkoutSummary[] }>({
     queryKey: ['workout-history', 'dashboard'],
     queryFn: () =>
       api.get('/workouts/history', { params: { page: 1, page_size: 1 } }).then((r) => r.data).catch(() => ({ items: [] })),
+    ...LIVE_DASHBOARD_QUERY_OPTIONS,
   })
 
   const latestPlan = useQuery({
@@ -43,33 +52,45 @@ export default function DashboardPage() {
         throw err
       }
     },
+    ...LIVE_DASHBOARD_QUERY_OPTIONS,
   })
 
   const nutritionToday = useQuery({
-    queryKey: ['nutrition-today'],
-    queryFn: () => nutritionApi.getTodaySummary(),
+    queryKey: ['nutrition-today', todayIso],
+    queryFn: () => nutritionApi.getTodaySummary(todayIso),
+    ...LIVE_DASHBOARD_QUERY_OPTIONS,
+  })
+
+  const nutritionHistory = useQuery({
+    queryKey: ['nutrition-history', 'dashboard', todayIso],
+    queryFn: () => nutritionApi.getHistory(7, todayIso).catch(() => null),
+    ...LIVE_DASHBOARD_QUERY_OPTIONS,
   })
 
   const gamification = useQuery({
     queryKey: ['gamification-summary'],
     queryFn: () => api.get('/gamification/summary').then((r) => r.data),
+    ...LIVE_DASHBOARD_QUERY_OPTIONS,
   })
 
   const wearablesLatest = useQuery({
     queryKey: ['wearable-data', 'dashboard'],
     queryFn: () =>
       api.get('/wearables/data', { params: { page: 1, page_size: 1 } }).then((r) => r.data),
+    ...LIVE_DASHBOARD_QUERY_OPTIONS,
   })
 
   const fatigue = useQuery({
     queryKey: ['wearable-fatigue'],
     queryFn: () => api.get('/wearables/fatigue').then((r) => r.data).catch(() => null),
+    ...LIVE_DASHBOARD_QUERY_OPTIONS,
   })
 
   const poseHistory = useQuery({
     queryKey: ['pose-history', 'dashboard'],
     queryFn: () =>
       api.get('/pose/sessions/history', { params: { page: 1, page_size: 3 } }).then((r) => r.data).catch(() => []),
+    ...LIVE_DASHBOARD_QUERY_OPTIONS,
   })
 
   const generateRecommendation = useMutation({
@@ -110,6 +131,41 @@ export default function DashboardPage() {
   const xpNext = gamification.data?.points_to_next_level ?? 0
   const xpLevel = gamification.data?.level ?? 1
 
+  const todayDateLabel = new Date(`${todayIso}T00:00:00`).toLocaleDateString('en-US', {
+    month: 'short',
+    day: 'numeric',
+  })
+  const historyPoints: { date: string; calories: number }[] = nutritionHistory.data?.points ?? []
+  const lastNonZeroPoint = [...historyPoints]
+    .reverse()
+    .find((pt) => pt.date !== todayIso && pt.calories > 0)
+  const lastLoggedSummary = lastNonZeroPoint
+    ? {
+        date: new Date(`${lastNonZeroPoint.date}T00:00:00`).toLocaleDateString('en-US', {
+          month: 'short',
+          day: 'numeric',
+        }),
+        calories: lastNonZeroPoint.calories,
+      }
+    : null
+
+  const isSyncing =
+    progress.isFetching ||
+    nutritionToday.isFetching ||
+    wearablesLatest.isFetching ||
+    gamification.isFetching ||
+    poseHistory.isFetching
+  const latestSyncMs = Math.max(
+    progress.dataUpdatedAt || 0,
+    nutritionToday.dataUpdatedAt || 0,
+    wearablesLatest.dataUpdatedAt || 0,
+    gamification.dataUpdatedAt || 0,
+  )
+  const syncTimeLabel =
+    latestSyncMs > 0
+      ? new Date(latestSyncMs).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      : null
+
   return (
     <div className="space-y-5 pb-6">
       {/* Greeting & Quick Actions Bar */}
@@ -140,6 +196,28 @@ export default function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
+          <button
+            type="button"
+            onClick={() => void qc.invalidateQueries()}
+            title="Refresh live dashboard data"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-full bg-white/[0.04] hover:bg-white/[0.09] border border-white/[0.08] text-[12px] text-[#B7C0D1] hover:text-white transition-all tabular-nums"
+          >
+            <span
+              className={`w-2 h-2 rounded-full ${
+                isSyncing ? 'bg-amber-300 animate-pulse' : 'bg-emerald-400'
+              }`}
+              aria-hidden="true"
+            />
+            <span>{isSyncing ? 'Syncing…' : syncTimeLabel ? `Live · ${syncTimeLabel}` : 'Live'}</span>
+            <span
+              className={`material-symbols-outlined text-sm text-[#93D5FF] ${
+                isSyncing ? 'animate-spin' : ''
+              }`}
+              aria-hidden="true"
+            >
+              refresh
+            </span>
+          </button>
           <Link
             to="/workout/pose"
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.09] text-white text-[13px] font-medium transition-all"
@@ -188,6 +266,8 @@ export default function DashboardPage() {
               fat,
               fatGoal,
               logs: nutritionToday.data?.logs ?? [],
+              dateLabel: todayDateLabel,
+              lastLoggedSummary,
             }}
           />
         </div>
@@ -203,6 +283,9 @@ export default function DashboardPage() {
           <HealthMetricsColumn
             caloriesConsumed={calConsumed}
             caloriesGoal={calGoal}
+            dateLabel={todayDateLabel}
+            waterMl={Math.round(nutritionToday.data?.total_water_ml ?? 0)}
+            waterGoalMl={Math.round(nutritionToday.data?.goal?.target_water_ml ?? 3000)}
             wearable={latestWearable}
             fatigueLevel={fatigue.data?.fatigue_level}
             wearableDisclaimer={fatigue.data?.disclaimer}

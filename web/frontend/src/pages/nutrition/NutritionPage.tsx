@@ -4,6 +4,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight, QrCode, Sparkles, Utensils } from 'lucide-react'
 import { getErrorMessage, nutritionApi } from '@/lib/api'
+import { getLocalIsoDate, shiftLocalIsoDate } from '@/lib/utils'
 import { toast } from '@/components/ui/Toast'
 import { TodayCaloriesCard } from '@/components/nutrition/TodayCaloriesCard'
 import { MacrosBreakdownCard } from '@/components/nutrition/MacrosBreakdownCard'
@@ -29,19 +30,9 @@ import {
   type NutritionGoalType,
 } from '@/components/nutrition/types'
 
-function todayIsoDate(): string {
-  return new Date().toISOString().slice(0, 10)
-}
-
-function shiftIsoDate(iso: string, deltaDays: number): string {
-  const dt = new Date(`${iso}T00:00:00`)
-  dt.setDate(dt.getDate() + deltaDays)
-  return dt.toISOString().slice(0, 10)
-}
-
 export default function NutritionPage() {
   const qc = useQueryClient()
-  const [selectedDate, setSelectedDate] = useState(todayIsoDate())
+  const [selectedDate, setSelectedDate] = useState(() => getLocalIsoDate())
 
   // Modal visibility state
   const [mealMode, setMealMode] = useState<'catalog' | 'manual'>('catalog')
@@ -72,8 +63,11 @@ export default function NutritionPage() {
   // AI Recipe ideas state
   const [ideaFilter, setIdeaFilter] = useState<IdeaFilter>('All')
   const [targetIdeaMeal, setTargetIdeaMeal] = useState<MealSlot>('lunch')
+  const [ideaCravings, setIdeaCravings] = useState('')
   const [ideas, setIdeas] = useState<MealIdea[]>([])
   const [ideasRationale, setIdeasRationale] = useState('')
+  const [ideasEngine, setIdeasEngine] = useState<string | undefined>(undefined)
+  const [ideasModel, setIdeasModel] = useState<string | null | undefined>(undefined)
 
   // Barcode lookup state
   const [barcodeInput, setBarcodeInput] = useState('')
@@ -255,10 +249,19 @@ export default function NutritionPage() {
   })
 
   const ideasMutation = useMutation({
-    mutationFn: () => nutritionApi.getAiRecommendations(targetIdeaMeal, 700),
+    mutationFn: () => {
+      const rem = Math.round((summaryQuery.data?.goal?.target_calories ?? 2200) - (summaryQuery.data?.total_calories ?? 0))
+      const dynamicCap = Math.min(1200, Math.max(350, rem > 150 ? rem : 700))
+      return nutritionApi.getAiRecommendations(targetIdeaMeal, dynamicCap, {
+        target_date: selectedDate,
+        cravings: ideaCravings,
+      })
+    },
     onSuccess: (res) => {
       setIdeas(res.recommendations ?? [])
       setIdeasRationale(res.rationale ?? '')
+      setIdeasEngine(res.engine)
+      setIdeasModel(res.model)
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   })
@@ -372,7 +375,7 @@ export default function NutritionPage() {
           <div className="inline-flex items-center rounded-full bg-white/[0.04] border border-white/[0.09] px-1 py-1">
             <button
               type="button"
-              onClick={() => setSelectedDate((d) => shiftIsoDate(d, -1))}
+              onClick={() => setSelectedDate((d) => shiftLocalIsoDate(d, -1))}
               aria-label="Previous day"
               className="p-1.5 rounded-full text-[#9CA3AF] hover:text-white hover:bg-white/[0.08] transition-colors"
             >
@@ -387,7 +390,7 @@ export default function NutritionPage() {
             />
             <button
               type="button"
-              onClick={() => setSelectedDate((d) => shiftIsoDate(d, 1))}
+              onClick={() => setSelectedDate((d) => shiftLocalIsoDate(d, 1))}
               aria-label="Next day"
               className="p-1.5 rounded-full text-[#9CA3AF] hover:text-white hover:bg-white/[0.08] transition-colors"
             >
@@ -1055,13 +1058,17 @@ export default function NutritionPage() {
         waterMl={totalWaterMl}
         dietPref={dietPref}
         targetIdeaMeal={targetIdeaMeal}
+        ideaCravings={ideaCravings}
         ideaFilter={ideaFilter}
         ideas={ideas}
         ideasRationale={ideasRationale}
+        ideasEngine={ideasEngine}
+        ideasModel={ideasModel}
         ideasLoading={ideasMutation.isPending}
         loggingMeal={logMealMutation.isPending}
         onClose={() => setDetailsModalOpen(false)}
         onChangeTargetIdeaMeal={setTargetIdeaMeal}
+        onChangeIdeaCravings={setIdeaCravings}
         onChangeIdeaFilter={setIdeaFilter}
         onGenerateIdeas={() => ideasMutation.mutate()}
         onLogIdea={(idea) =>

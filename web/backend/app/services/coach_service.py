@@ -108,9 +108,7 @@ async def get_coach_reply(
                         or {}
                     )
                     prompt_tokens = usage.get("input_tokens") or usage.get("prompt_tokens") or 0
-                    completion_tokens = (
-                        usage.get("output_tokens") or usage.get("completion_tokens") or 0
-                    )
+                    completion_tokens = usage.get("output_tokens") or usage.get("completion_tokens") or 0
 
                     engine_info = {
                         "provider": "Groq LPU (LangChain)",

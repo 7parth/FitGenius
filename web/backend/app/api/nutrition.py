@@ -11,7 +11,6 @@ from app.core.database import get_db
 from app.core.deps import get_current_active_user
 from app.models.nutrition import (
     DietaryPreference,
-    MealType,
     NutritionGoalType,
     NutritionLog,
     UserNutritionGoal,
@@ -22,7 +21,6 @@ from app.models.user import User
 from app.schemas.food import PortionLog
 from app.schemas.nutrition import (
     DailyNutritionSummary,
-    MealIdea,
     MealRecommendationRequest,
     MealRecommendationResponse,
     NutritionGoalCreateUpdate,
@@ -38,6 +36,7 @@ from app.schemas.nutrition import (
     WaterTotalUpdate,
 )
 from app.services.food_catalog import set_portion
+from app.services.nutrition_ai_service import get_ai_meal_ideas
 
 router = APIRouter()
 router.include_router(foods_router)
@@ -378,111 +377,11 @@ def delete_water_log(
 
 
 @router.post("/ai-recommend", response_model=MealRecommendationResponse)
-def get_ai_meal_recommendations(
+async def get_ai_meal_recommendations(
     body: MealRecommendationRequest,
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):
-    """Generate AI-curated meal ideas matching user goals & dietary preferences."""
+    """Generate LLM-powered personalized meal ideas matching user macros & dietary preferences."""
     goal = _get_or_create_goal(current_user, db)
-    pref = goal.dietary_preference
-
-    # Curated fallbacks matching dietary preferences
-    ideas = [
-        MealIdea(
-            title="Grilled Chicken & Quinoa Energy Bowl",
-            description=(
-                "Lean chicken breast served over fluffy quinoa, avocado slices, roasted sweet "
-                "potato, and steamed broccoli."
-            ),
-            meal_type=body.target_meal or MealType.lunch,
-            calories=520,
-            protein_g=45.0,
-            carbs_g=52.0,
-            fat_g=14.0,
-            prep_time_minutes=20,
-            ingredients=[
-                "Chicken breast (200g)",
-                "Quinoa (1/2 cup)",
-                "Avocado (1/2)",
-                "Broccoli",
-                "Olive oil",
-            ],
-            dietary_tags=["high_protein", "gluten_free", "clean_eating"],
-        ),
-        MealIdea(
-            title="Greek Yogurt & Wild Berry Protein Parfait",
-            description=(
-                "0% Fat Greek Yogurt layered with chia seeds, fresh blueberries, walnuts, "
-                "and a drizzle of raw honey."
-            ),
-            meal_type=body.target_meal or MealType.breakfast,
-            calories=340,
-            protein_g=28.0,
-            carbs_g=38.0,
-            fat_g=8.0,
-            prep_time_minutes=5,
-            ingredients=[
-                "Greek yogurt (250g)",
-                "Chia seeds (1 tbsp)",
-                "Blueberries (100g)",
-                "Walnuts (15g)",
-                "Honey",
-            ],
-            dietary_tags=["vegetarian", "high_protein", "quick_prep"],
-        ),
-        MealIdea(
-            title="Tofu & Edamame Sesame Crunch Salad",
-            description=(
-                "Crispy baked tofu cubes over mixed baby greens, edamame beans, shredded "
-                "carrots, and a light sesame-ginger dressing."
-            ),
-            meal_type=body.target_meal or MealType.lunch,
-            calories=410,
-            protein_g=32.0,
-            carbs_g=30.0,
-            fat_g=18.0,
-            prep_time_minutes=15,
-            ingredients=[
-                "Extra-firm tofu (200g)",
-                "Edamame (100g)",
-                "Baby spinach",
-                "Carrots",
-                "Sesame dressing",
-            ],
-            dietary_tags=["vegan", "vegetarian", "high_fiber"],
-        ),
-        MealIdea(
-            title="Wild Salmon with Garlic Asparagus",
-            description=(
-                "Pan-seared Atlantic salmon fillet served alongside lemon-garlic roasted "
-                "asparagus and brown rice."
-            ),
-            meal_type=body.target_meal or MealType.dinner,
-            calories=580,
-            protein_g=42.0,
-            carbs_g=35.0,
-            fat_g=26.0,
-            prep_time_minutes=25,
-            ingredients=[
-                "Salmon fillet (180g)",
-                "Asparagus (150g)",
-                "Brown rice (1/2 cup)",
-                "Garlic",
-                "Lemon",
-            ],
-            dietary_tags=["high_protein", "omega3_rich", "keto_friendly"],
-        ),
-    ]
-
-    # Filter based on calorie constraint if provided
-    if body.max_calories:
-        ideas = [i for i in ideas if i.calories <= body.max_calories + 50] or ideas
-
-    return MealRecommendationResponse(
-        recommendations=ideas,
-        rationale=(
-            f"Recommended for your target goal ({goal.target_protein_g}g protein/day) "
-            f"and dietary preference '{pref}'."
-        ),
-    )
+    return await get_ai_meal_ideas(current_user, goal, body, db)

@@ -110,14 +110,22 @@ def _update_streak(gam: UserGamification, today: str) -> None:
 def _update_level(gam: UserGamification) -> None:
     for level, threshold in enumerate(_LEVEL_THRESHOLDS):
         if gam.total_points < threshold:
-            gam.level = max(1, level - 1)
+            gam.level = max(1, level)
             break
     else:
         gam.level = len(_LEVEL_THRESHOLDS)
 
     # XP toward next level
     current_threshold = _LEVEL_THRESHOLDS[min(gam.level - 1, len(_LEVEL_THRESHOLDS) - 1)]
-    gam.xp_toward_next_level = gam.total_points - current_threshold
+    gam.xp_toward_next_level = max(0, gam.total_points - current_threshold)
+
+
+def compute_points_to_next_level(total_points: int) -> int:
+    """Return remaining XP required to reach the next level threshold."""
+    for threshold in _LEVEL_THRESHOLDS:
+        if threshold > total_points:
+            return threshold - total_points
+    return 0
 
 
 def _leaderboard_from_db(current_user_id: str, limit: int, db: Session) -> LeaderboardResponse:

@@ -393,3 +393,231 @@ class TestTokenManager:
 
         db.refresh(conn)
         assert decrypt_token(conn.encrypted_access_token) == "refreshed-access-token"
+
+
+def test_sync_with_injected_http_client(client, db, registered_user, auth_headers, monkeypatch):
+    """A plain HTTP client must use the Hevy URL and bearer token on every page."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "HEVY_API_BASE", "https://hevy.test/")
+    _make_hevy_connection(db, registered_user["user"]["id"])
+    pages = []
+
+    def upstream(request: httpx.Request):
+        assert request.url.scheme == "https"
+        assert request.url.host == "hevy.test"
+        assert request.url.path == "/v1/workouts"
+        assert request.headers["Authorization"] == "Bearer access-token-value"
+        page = int(request.url.params["page"])
+        pages.append(page)
+        return httpx.Response(200, json={
+            "page_count": 2,
+            "workouts": [{"id": f"workout-{page}", "title": "Test workout", "exercises": []}],
+        })
+
+    async def transport():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(upstream)) as http_client:
+            yield http_client
+            assert "Authorization" not in http_client.headers
+
+    the_app.dependency_overrides[get_http_client] = transport
+    try:
+        for imported, skipped in [(2, 0), (0, 2)]:
+            response = client.post("/api/integrations/hevy/sync", headers=auth_headers)
+            assert response.status_code == 200
+            result = response.json()
+            assert (result["imported"], result["skipped"], result["errors"]) == (imported, skipped, 0)
+        assert pages == [1, 2, 1, 2]
+    finally:
+        the_app.dependency_overrides.pop(get_http_client, None)
+
+
+def test_sync_batches_exercises_and_reuses_placeholders(
+    client, db, registered_user, auth_headers, monkeypatch
+):
+    """Multi-page workouts with shared exercises import cleanly and remain idempotent."""
+    from app.core.config import settings
+    from app.models.exercise import Exercise
+    from app.models.workout import ExercisePerformance, WorkoutSession
+
+    monkeypatch.setattr(settings, "HEVY_API_BASE", "https://hevy.test")
+    monkeypatch.setattr("app.services.hevy_client.HevyClient.RETRY_BACKOFF_SECONDS", (0.0, 0.0))
+    _make_hevy_connection(db, registered_user["user"]["id"])
+
+    payload_by_page = {
+        1: {
+            "page_count": 3,
+            "workouts": [
+                {
+                    "id": "w-1",
+                    "title": "Push A",
+                    "start_time": "2026-12-01T10:00:00Z",
+                    "end_time": "2026-12-01T10:50:00Z",
+                    "exercises": [
+                        {
+                            "exercise_template_id": "tpl-bench",
+                            "title": "Barbell Bench Press Test",
+                            "sets": [
+                                {"index": 0, "reps": 8, "weight_kg": 80.0, "rpe": 8},
+                                {"index": 1, "reps": 8, "weight_kg": 80.0, "rpe": 8.5},
+                            ],
+                        }
+                    ],
+                }
+            ],
+        },
+        2: {
+            "page_count": 3,
+            "workouts": [
+                {
+                    "id": "w-2",
+                    "title": "Push B",
+                    "start_time": "2026-12-03T10:00:00Z",
+                    "end_time": "2026-12-03T10:45:00Z",
+                    "exercises": [
+                        {
+                            "exercise_template_id": "tpl-bench",
+                            "title": "Barbell Bench Press Test",
+                            "sets": [{"index": 0, "reps": 10, "weight_kg": 75.0}],
+                        }
+                    ],
+                }
+            ],
+        },
+        3: {
+            "page_count": 3,
+            "workouts": [
+                {
+                    "id": "w-3",
+                    "title": "Leg Day",
+                    "exercises": [
+                        {
+                            "exercise_template_id": "tpl-squat-new",
+                            "title": "Safety Bar Squat Test",
+                            "sets": [{"index": 0, "reps": 5, "weight_kg": 100.0}],
+                        }
+                    ],
+                }
+            ],
+        },
+    }
+
+    def upstream(request: httpx.Request):
+        page = int(request.url.params["page"])
+        return httpx.Response(200, json=payload_by_page[page])
+
+    async def transport():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(upstream)) as http_client:
+            yield http_client
+
+    the_app.dependency_overrides[get_http_client] = transport
+    try:
+        res1 = client.post("/api/integrations/hevy/sync", headers=auth_headers)
+        assert res1.status_code == 200
+        assert res1.json()["imported"] == 3
+        assert res1.json()["skipped"] == 0
+        assert res1.json()["errors"] == 0
+
+        # Bench template appeared in two workouts but must produce only 1 placeholder Exercise.
+        bench_rows = (
+            db.query(Exercise).filter(Exercise.hevy_exercise_template_id == "tpl-bench").all()
+        )
+        assert len(bench_rows) == 1
+
+        # Verify volumes & sets persisted properly
+        sessions = (
+            db.query(WorkoutSession)
+            .filter(WorkoutSession.user_id == registered_user["user"]["id"])
+            .all()
+        )
+        assert len(sessions) == 3
+        total_sets = db.query(ExercisePerformance).count()
+        assert total_sets == 4
+
+        # Second sync skips all 3 in O(1)
+        res2 = client.post("/api/integrations/hevy/sync", headers=auth_headers)
+        assert res2.status_code == 200
+        assert (res2.json()["imported"], res2.json()["skipped"]) == (0, 3)
+    finally:
+        the_app.dependency_overrides.pop(get_http_client, None)
+
+
+def test_sync_retries_write_timeout_and_recovers(
+    client, db, registered_user, auth_headers, monkeypatch
+):
+    """A transient WriteTimeout on Hevy API retries cleanly instead of crashing."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "HEVY_API_BASE", "https://hevy.test")
+    monkeypatch.setattr("app.services.hevy_client.HevyClient.RETRY_BACKOFF_SECONDS", (0.0, 0.0))
+    _make_hevy_connection(db, registered_user["user"]["id"])
+
+    calls = 0
+
+    def upstream(request: httpx.Request):
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            raise httpx.WriteTimeout("Simulated write stall", request=request)
+        assert request.headers.get("Connection") == "close"
+        return httpx.Response(
+            200,
+            json={
+                "page_count": 1,
+                "workouts": [{"id": "w-retry-ok", "title": "Recovered Workout", "exercises": []}],
+            },
+        )
+
+    async def transport():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(upstream)) as http_client:
+            yield http_client
+
+    the_app.dependency_overrides[get_http_client] = transport
+    try:
+        res = client.post("/api/integrations/hevy/sync", headers=auth_headers)
+        assert res.status_code == 200
+        assert res.json()["imported"] == 1
+        assert calls == 2
+    finally:
+        the_app.dependency_overrides.pop(get_http_client, None)
+
+
+def test_sync_returns_504_on_repeated_timeout_and_429_on_rate_limit(
+    client, db, registered_user, auth_headers, monkeypatch
+):
+    """Upstream timeouts map to 504 and 429 rate limits map cleanly to 429 (not 500)."""
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "HEVY_API_BASE", "https://hevy.test")
+    monkeypatch.setattr("app.services.hevy_client.HevyClient.RETRY_BACKOFF_SECONDS", (0.0, 0.0))
+    _make_hevy_connection(db, registered_user["user"]["id"])
+
+    def always_timeout(request: httpx.Request):
+        raise httpx.WriteTimeout("Persistent write stall", request=request)
+
+    async def timeout_transport():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(always_timeout)) as http_client:
+            yield http_client
+
+    the_app.dependency_overrides[get_http_client] = timeout_transport
+    try:
+        res_timeout = client.post("/api/integrations/hevy/sync", headers=auth_headers)
+        assert res_timeout.status_code == 504
+        assert "timed out" in res_timeout.json()["detail"].lower()
+    finally:
+        the_app.dependency_overrides.pop(get_http_client, None)
+
+    def rate_limited(request: httpx.Request):
+        return httpx.Response(429, headers={"Retry-After": "45"})
+
+    async def rate_limit_transport():
+        async with httpx.AsyncClient(transport=httpx.MockTransport(rate_limited)) as http_client:
+            yield http_client
+
+    the_app.dependency_overrides[get_http_client] = rate_limit_transport
+    try:
+        res_rate = client.post("/api/integrations/hevy/sync", headers=auth_headers)
+        assert res_rate.status_code == 429
+        assert res_rate.headers.get("retry-after") == "45"
+    finally:
+        the_app.dependency_overrides.pop(get_http_client, None)

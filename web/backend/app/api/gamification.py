@@ -22,7 +22,7 @@ from app.schemas.gamification import (
     UpdateChallengeProgressRequest,
     UserAchievementResponse,
 )
-from app.services.gamification_service import compute_leaderboard
+from app.services.gamification_service import compute_leaderboard, compute_points_to_next_level
 
 router = APIRouter()
 
@@ -54,6 +54,7 @@ async def get_gamification_summary(
         longest_streak_days=gam.longest_streak_days,
         level=gam.level,
         xp_toward_next_level=gam.xp_toward_next_level,
+        points_to_next_level=compute_points_to_next_level(gam.total_points),
         last_workout_date=gam.last_workout_date,
         recent_achievements=[UserAchievementResponse.model_validate(ua) for ua in recent],
     )

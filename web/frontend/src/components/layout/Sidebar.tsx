@@ -47,7 +47,8 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
   const progress = useQuery({
     queryKey: ['progress-summary'],
     queryFn: () => api.get('/progress/summary').then((r) => r.data).catch(() => null),
-    staleTime: 60_000,
+    staleTime: 15_000,
+    refetchOnWindowFocus: true,
   })
 
   useEffect(() => {

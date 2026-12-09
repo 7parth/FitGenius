@@ -12,7 +12,7 @@ router = APIRouter()
 
 
 @router.get("/data", response_model=list[WearableDataResponse])
-async def get_wearable_data(
+def get_wearable_data(
     page: int = Query(1, ge=1),
     page_size: int = Query(30, ge=1, le=100),
     current_user: User = Depends(get_current_active_user),
@@ -61,7 +61,7 @@ async def submit_wearable_data(
 
 
 @router.get("/fatigue", response_model=FatigueResponse)
-async def get_current_fatigue(
+def get_current_fatigue(
     current_user: User = Depends(get_current_active_user),
     db: Session = Depends(get_db),
 ):

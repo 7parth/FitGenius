@@ -90,3 +90,23 @@ export function badgeTierColor(tier: string): string {
 export function pluralize(count: number, singular: string, plural?: string): string {
   return count === 1 ? `${count} ${singular}` : `${count} ${plural || singular + 's'}`
 }
+
+/**
+ * Formats a Date into YYYY-MM-DD in the user's local calendar timezone
+ * (unlike `.toISOString().slice(0, 10)` which converts to UTC first).
+ */
+export function getLocalIsoDate(dt: Date = new Date()): string {
+  const year = dt.getFullYear()
+  const month = String(dt.getMonth() + 1).padStart(2, '0')
+  const day = String(dt.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+/**
+ * Shifts a YYYY-MM-DD calendar date by `deltaDays` in local time without UTC drift.
+ */
+export function shiftLocalIsoDate(iso: string, deltaDays: number): string {
+  const dt = new Date(`${iso}T00:00:00`)
+  dt.setDate(dt.getDate() + deltaDays)
+  return getLocalIsoDate(dt)
+}

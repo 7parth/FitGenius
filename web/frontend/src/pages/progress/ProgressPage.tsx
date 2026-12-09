@@ -15,6 +15,7 @@ import {
   ResponsiveContainer,
 } from 'recharts'
 import { api } from '@/lib/api'
+import { getLocalIsoDate } from '@/lib/utils'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 
 const PERIODS = ['7d', '30d', '90d', '1y'] as const
@@ -60,39 +61,49 @@ export default function ProgressPage() {
   const [period, setPeriod] = useState<Period>('30d')
   const [metric, setMetric] = useState<Metric>('volume')
 
-  const { data: summary, isLoading: summaryLoading } = useQuery({
+  const summaryQuery = useQuery({
     queryKey: ['progress-summary'],
     queryFn: () => api.get('/progress/summary').then((r) => r.data),
   })
+  const { data: summary, isLoading: summaryLoading } = summaryQuery
 
-  const { data: history, isLoading: historyLoading } = useQuery<{ data: HistoryPoint[] }>({
+  const historyQuery = useQuery<{ data: HistoryPoint[] }>({
     queryKey: ['progress-history', metric, period],
     queryFn: () =>
       api.get('/progress/history', { params: { metric, period } }).then((r) => r.data),
   })
+  const { data: history, isLoading: historyLoading } = historyQuery
 
-  const { data: records = [], isLoading: recordsLoading } = useQuery<PersonalRecordItem[]>({
+  const recordsQuery = useQuery<PersonalRecordItem[]>({
     queryKey: ['progress-records'],
     queryFn: () => api.get('/progress/records').then((r) => r.data),
   })
+  const { data: records = [], isLoading: recordsLoading } = recordsQuery
 
   const currentYear = new Date().getFullYear()
-  const { data: calendar } = useQuery<{ year: number; data: CalendarDay[] }>({
+  const calendarQuery = useQuery<{ year: number; data: CalendarDay[] }>({
     queryKey: ['progress-calendar', currentYear],
     queryFn: () =>
       api.get('/progress/activity-calendar', { params: { year: currentYear } }).then((r) => r.data),
   })
+  const { data: calendar } = calendarQuery
 
-  const { data: fatigue } = useQuery({
-    queryKey: ['fatigue'],
-    queryFn: () => api.get('/wearables/fatigue').then((r) => r.data).catch(() => null),
+  const fatigueQuery = useQuery({
+    queryKey: ['wearable-fatigue', 'header'],
+    staleTime: 60_000,
+    queryFn: () => api.get('/wearables/fatigue').then((r) => r.data),
   })
+  const { data: fatigue } = fatigueQuery
 
-  const { data: wearables = [] } = useQuery<WearableEntry[]>({
-    queryKey: ['wearable-data'],
-    queryFn: () => api.get('/wearables/data').then((r) => r.data).catch(() => []),
+  const wearablesQuery = useQuery<WearableEntry[]>({
+    queryKey: ['wearable-data', 'progress', 7],
+    queryFn: () => api.get('/wearables/data', { params: { page_size: 7 } }).then((r) => r.data),
   })
+  const { data: wearables = [] } = wearablesQuery
 
+  const queries = [summaryQuery, historyQuery, recordsQuery, calendarQuery, fatigueQuery, wearablesQuery]
+  const refreshing = queries.some(query => query.isFetching)
+  const loadFailed = queries.some(query => query.isError)
   const chartData = (history?.data ?? []).map((p) => ({
     date: p.date.includes('T')
       ? new Date(p.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
@@ -113,7 +124,7 @@ export default function ProgressPage() {
   const heatmapDays = Array.from({ length: 84 }, (_, idx) => {
     const dt = new Date()
     dt.setDate(dt.getDate() - (83 - idx))
-    const iso = dt.toISOString().slice(0, 10)
+    const iso = getLocalIsoDate(dt)
     const entry = calendarMap.get(iso)
     return {
       iso,
@@ -189,6 +200,14 @@ export default function ProgressPage() {
 
           <button
             type="button"
+            disabled={refreshing}
+            onClick={() => queries.forEach(query => void query.refetch())}
+            className="rounded-xl px-3 py-2 text-sm text-primary hover:bg-surface-container-high disabled:text-on-surface-variant"
+          >
+            {refreshing ? 'Updating…' : 'Refresh'}
+          </button>
+          <button
+            type="button"
             onClick={exportCsv}
             disabled={chartData.length === 0}
             className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/35 text-on-surface text-label-lg font-medium disabled:opacity-40"
@@ -200,6 +219,8 @@ export default function ProgressPage() {
           </button>
         </div>
       </header>
+
+      {loadFailed && <p role="alert" className="text-sm text-on-error">Some progress data could not be loaded. Use Refresh to try again.</p>}
 
       {/* Top 4 KPI Bento Cards */}
       <section aria-label="Lifetime training summary" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 tabular-nums">

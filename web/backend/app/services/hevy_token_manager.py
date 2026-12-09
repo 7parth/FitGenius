@@ -38,6 +38,14 @@ def _fernet() -> Fernet:
     return Fernet(key.encode())
 
 
+def token_encryption_configured() -> bool:
+    try:
+        _fernet()
+    except ValueError:
+        return False
+    return True
+
+
 def encrypt_token(plaintext: str) -> str:
     """Encrypt a token string; returns URL-safe base64 ciphertext."""
     return _fernet().encrypt(plaintext.encode()).decode()
@@ -62,6 +70,7 @@ async def get_valid_token(
     user_id: str,
     db: Session,
     http_client: httpx.AsyncClient | None = None,
+    conn: HevyConnection | None = None,
 ) -> str:
     """
     Return a valid Hevy access token for the user.
@@ -73,7 +82,8 @@ async def get_valid_token(
     - Raises ValueError if the user has no Hevy connection.
     - Raises RuntimeError if the refresh call fails.
     """
-    conn = db.query(HevyConnection).filter(HevyConnection.user_id == user_id).first()
+    if conn is None:
+        conn = db.query(HevyConnection).filter(HevyConnection.user_id == user_id).first()
     if conn is None:
         raise ValueError(f"No Hevy connection for user {user_id}")
 

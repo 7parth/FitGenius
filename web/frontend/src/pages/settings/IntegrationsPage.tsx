@@ -1,3 +1,4 @@
+import { refreshWorkoutProgress } from '@/lib/refreshWorkoutProgress'
 import { useEffect, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { api, getErrorMessage } from '@/lib/api'
@@ -104,7 +105,7 @@ export default function IntegrationsPage() {
     onSuccess: (data) => {
       toast.success(data.message)
       qc.invalidateQueries({ queryKey: ['hevy-status'] })
-      qc.invalidateQueries({ queryKey: ['workout-history'] })
+      refreshWorkoutProgress(qc)
     },
     onError: (err) => toast.error(getErrorMessage(err)),
   })

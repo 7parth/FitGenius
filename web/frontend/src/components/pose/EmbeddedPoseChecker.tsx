@@ -195,6 +195,7 @@ export default function EmbeddedPoseChecker({
       }),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ['pose-history'] })
+      void qc.invalidateQueries({ queryKey: ['workout-history'] })
       toast.success('Pose set saved to history.')
     },
     onError: () => toast.error('Could not save set — use full studio for detailed review.'),

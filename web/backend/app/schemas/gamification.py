@@ -28,6 +28,7 @@ class GamificationSummaryResponse(BaseModel):
     longest_streak_days: int
     level: int
     xp_toward_next_level: int
+    points_to_next_level: int = 0
     last_workout_date: str | None
     recent_achievements: list[UserAchievementResponse]
 

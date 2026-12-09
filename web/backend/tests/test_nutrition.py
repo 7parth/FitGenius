@@ -165,10 +165,121 @@ def test_update_goals_and_ai_recommend(client, auth_headers):
     assert goal_data["target_water_ml"] == 3500
     assert goal_data["goal_type"] == "lean_bulk"
 
-    # 2. Request AI meal recommendations
+    # 2. Request AI meal recommendations (offline fallback when API keys empty)
     rec_payload = {"target_meal": "lunch", "max_calories": 600}
     res_rec = client.post("/api/nutrition/ai-recommend", headers=auth_headers, json=rec_payload)
     assert res_rec.status_code == 200
     rec_data = res_rec.json()
     assert len(rec_data["recommendations"]) > 0
     assert "rationale" in rec_data
+    assert "DietaryPreference." not in rec_data["rationale"]
+    assert rec_data["engine"] == "fallback"
+
+
+def test_ai_recommend_uses_groq_llm_and_handles_think_blocks(
+    client, auth_headers, monkeypatch
+):
+    """When GROQ_API_KEY is configured, ai-recommend queries Groq and parses structured recipes."""
+    from types import SimpleNamespace
+    from unittest.mock import AsyncMock
+
+    from app.core.config import settings
+
+    monkeypatch.setattr(settings, "GROQ_API_KEY", "test-groq-key")
+    monkeypatch.setattr(settings, "GROQ_MODEL", "qwen/qwen3.8-27b")
+
+    # Log a meal first so daily consumed macros and excluded meal names enter prompt context
+    client.post(
+        "/api/nutrition/log",
+        headers=auth_headers,
+        json={
+            "name": "Morning Oatmeal",
+            "meal_type": "breakfast",
+            "calories": 400,
+            "protein_g": 20,
+            "carbs_g": 55,
+            "fat_g": 8,
+        },
+    )
+    client.put(
+        "/api/nutrition/goals",
+        headers=auth_headers,
+        json={"dietary_preference": "vegan", "target_calories": 2200, "target_protein_g": 150},
+    )
+
+    captured_messages = []
+
+    async def fake_create(**kwargs):
+        captured_messages.append(kwargs["messages"])
+        content = """<think>Analyzing vegan dinner with high protein...</think>
+```json
+{
+  "rationale": "High-protein plant-based dinners sized cleanly inside your remaining 1,800 kcal budget.",
+  "recommendations": [
+    {
+      "title": "Spicy Tempeh Stir-Fry & Edamame Rice",
+      "description": "Seared garlic tempeh tossed with steamed edamame, bell peppers, and jasmine rice.",
+      "meal_type": "dinner",
+      "calories": 560,
+      "protein_g": 42,
+      "carbs_g": 58,
+      "fat_g": 16,
+      "prep_time_minutes": 18,
+      "ingredients": ["Tempeh (180g)", "Edamame (100g)", "Jasmine rice (1 cup)"],
+      "dietary_tags": ["vegan", "high_protein", "quick_prep"]
+    }
+  ]
+}
+```"""
+        return SimpleNamespace(
+            choices=[SimpleNamespace(message=SimpleNamespace(content=content))]
+        )
+
+    fake_groq_module = SimpleNamespace(
+        AsyncGroq=lambda api_key: SimpleNamespace(
+            chat=SimpleNamespace(completions=SimpleNamespace(create=AsyncMock(side_effect=fake_create)))
+        )
+    )
+    monkeypatch.setitem(__import__("sys").modules, "groq", fake_groq_module)
+
+    res = client.post(
+        "/api/nutrition/ai-recommend",
+        headers=auth_headers,
+        json={
+            "target_meal": "dinner",
+            "max_calories": 650,
+            "cravings": "spicy garlic stir fry",
+        },
+    )
+    assert res.status_code == 200
+    body = res.json()
+    assert body["engine"] == "groq"
+    assert body["model"] == "qwen/qwen3.8-27b"
+    assert body["recommendations"][0]["title"] == "Spicy Tempeh Stir-Fry & Edamame Rice"
+    assert body["recommendations"][0]["protein_g"] == 42
+
+    # Prompt includes personalized dietary preference, consumed meal, and user craving
+    user_prompt = captured_messages[0][1]["content"]
+    assert "Dietary preference: vegan" in user_prompt
+    assert "Morning Oatmeal" in user_prompt
+    assert "spicy garlic stir fry" in user_prompt
+
+
+def test_ai_recommend_vegan_offline_fallback_excludes_meat_and_dairy(client, auth_headers):
+    client.put(
+        "/api/nutrition/goals",
+        headers=auth_headers,
+        json={"dietary_preference": "vegan"},
+    )
+    res = client.post(
+        "/api/nutrition/ai-recommend",
+        headers=auth_headers,
+        json={"target_meal": "dinner", "max_calories": 600},
+    )
+    assert res.status_code == 200
+    data = res.json()
+    assert data["engine"] == "fallback"
+    assert "vegan" in data["rationale"].lower()
+    assert "DietaryPreference." not in data["rationale"]
+    for meal in data["recommendations"]:
+        assert "vegan" in meal["dietary_tags"]

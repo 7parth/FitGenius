@@ -152,8 +152,19 @@ export const nutritionApi = {
     api.post('/nutrition/water', { amount_ml, ...(log_date ? { log_date } : {}) }).then((r) => r.data),
   setDailyWater: (total_water_ml: number, log_date?: string) =>
     api.put('/nutrition/water', { total_water_ml, ...(log_date ? { log_date } : {}) }).then((r) => r.data),
-  getAiRecommendations: (target_meal = 'lunch', max_calories = 600) =>
-    api.post('/nutrition/ai-recommend', { target_meal, max_calories }).then((r) => r.data),
+  getAiRecommendations: (
+    target_meal = 'lunch',
+    max_calories = 600,
+    options?: { target_date?: string; cravings?: string },
+  ) =>
+    api
+      .post('/nutrition/ai-recommend', {
+        target_meal,
+        max_calories,
+        ...(options?.target_date ? { target_date: options.target_date } : {}),
+        ...(options?.cravings?.trim() ? { cravings: options.cravings.trim() } : {}),
+      })
+      .then((r) => r.data),
 }
 
 export default api

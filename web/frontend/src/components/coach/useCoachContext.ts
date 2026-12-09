@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import type { UserProfile } from '@/types'
 import { api, nutritionApi } from '@/lib/api'
+import { getLocalIsoDate } from '@/lib/utils'
 import type { RecentWorkoutSummary } from '@/components/dashboard/ActivityNutritionColumn'
 
 interface Engine {
@@ -55,8 +56,8 @@ interface PersonalRecord {
 }
 
 export function useCoachContext() {
-  // Use the same log day and cache entry as the nutrition journal.
-  const day = new Date().toISOString().slice(0, 10)
+  // Use the same local calendar day and cache entry as the nutrition journal.
+  const day = getLocalIsoDate()
   const engine = useQuery({
     queryKey: ['coach-engine'],
     queryFn: () => api.get<Engine>('/coach/engine').then((r) => r.data),
