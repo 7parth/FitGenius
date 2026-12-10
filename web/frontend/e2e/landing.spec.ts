@@ -101,3 +101,17 @@ test('scroll alone advances and reverses the shared 3D stage', async ({ page }) 
   }
   expect(first.equals(await canvas.screenshot())).toBe(false)
 })
+
+test('closing chapter loads the contour terrain and keeps registration accessible', async ({page}) => {
+  await page.goto('/')
+  const terrain = page.locator('#join canvas.topography-canvas')
+  await expect(terrain).toHaveCount(0)
+  await page.locator('#join').scrollIntoViewIfNeeded()
+  await expect(terrain).toBeVisible()
+  await expect.poll(() => terrain.evaluate((node: HTMLCanvasElement) => {
+    const gl = node.getContext('webgl2')
+    return !!gl && !!gl.getParameter(gl.CURRENT_PROGRAM) && node.width > 1
+  })).toBe(true)
+  await page.getByRole('link', {name:'Create Your FitGenius Account'}).click()
+  await expect(page).toHaveURL(/register$/)
+})

@@ -351,3 +351,16 @@
     padding: 3rem 0;
   }
 }
+
+.bio #join {
+  position: relative;
+  isolation: isolate;
+}
+.bio .terrain-backdrop {
+  position: absolute;
+  inset: 22% -2% 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .68;
+  mask-image: linear-gradient(transparent, #0006 30%, black 80%);
+}

@@ -1,3 +1,4 @@
+import { TerrainBackdrop } from "./TerrainBackdrop";
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { Body } from "./Body";
@@ -89,6 +90,7 @@ export function Connected() {
         </div>
       </section>
       <section id="join">
+        <TerrainBackdrop />
         <div>
           <small>FitGenius</small>
           <h2>Your next chapter starts here.</h2>
