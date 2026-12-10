@@ -59,6 +59,7 @@ test('authenticated navigation', async ({page})=>{
 })
 
 test('atlas loads on request under delayed transfer and offers static view on failure', async ({page}) => {
+  await page.emulateMedia({reducedMotion:'reduce'})
   let requested = false
   await page.route('**/atlas.glb', async route => {
     requested = true
@@ -84,4 +85,19 @@ test('atlas loads on request under delayed transfer and offers static view on fa
   await expect(page.getByText(/3D anatomy unavailable/)).toBeVisible()
   await page.getByRole('button',{name:'Show static view'}).click()
   await expect(page.locator('#atlas .scan-body')).toBeVisible()
+})
+
+test('scroll alone advances and reverses the shared 3D stage', async ({ page }) => {
+  await page.emulateMedia({reducedMotion:'no-preference'})
+  await page.goto('/')
+  const stage=page.locator('.story-stage')
+  const canvas=stage.locator('canvas')
+  await expect(canvas).toHaveCSS('opacity','1',{timeout:20000})
+  const first=await canvas.screenshot()
+  for(const [id,label] of [['fuel','Energy distribution'],['join','Whole body'],['atlas','Muscle atlas']]){
+    await page.locator('#'+id).evaluate(el=>window.scrollTo(0,el.getBoundingClientRect().top+scrollY-innerHeight*.2))
+    await expect(stage).toContainText(label)
+    await expect(canvas).toBeInViewport()
+  }
+  expect(first.equals(await canvas.screenshot())).toBe(false)
 })

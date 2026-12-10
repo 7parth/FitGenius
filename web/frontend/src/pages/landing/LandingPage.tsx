@@ -1,3 +1,4 @@
+import { ScrollStory } from "./ScrollStory";
 import { useEffect } from "react";
 import { Connected } from "./Connected";
 import { Training, Nutrition } from "./Signals";
@@ -23,6 +24,7 @@ export default function LandingPage() {
         </nav>
       </header>
       <main id="main-content" tabIndex={-1}>
+        <ScrollStory />
         <section className="awakening">
           <div>
             <small>FitGenius / Body intelligence</small>

@@ -280,3 +280,74 @@
     display: none;
   }
 }
+
+.bio main {
+  position: relative;
+  display: flow-root;
+}
+.story-stage {
+  position: sticky;
+  top: 0;
+  float: right;
+  height: 100svh;
+  width: 47%;
+  z-index: 1;
+  pointer-events: none;
+}
+.story-field {
+  position: absolute;
+  inset: 7% 4% 7% 0;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, #142a38, transparent 70%);
+}
+.story-field canvas,
+.story-field > .scan-body {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.story-field span {
+  position: absolute;
+  bottom: 4%;
+  font: 12px monospace;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: #9cdace;
+}
+.bio main > section {
+  width: 48%;
+  margin-left: 4%;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 2rem;
+  min-height: 95svh;
+}
+.bio .awakening .scanner {
+  display: none;
+}
+@media (max-width: 720px) {
+  .story-stage {
+    float: none;
+    width: 100%;
+    height: 33svh;
+    background: #080c14;
+    z-index: 3;
+    border-bottom: 1px solid #263744;
+  }
+  .story-field {
+    inset: 0;
+  }
+  .story-field span {
+    left: 4%;
+  }
+  .bio main > section {
+    width: 92%;
+    min-height: 67svh;
+    scroll-margin-top: 33svh;
+    padding: 3rem 0;
+  }
+}
