@@ -1,0 +1,4 @@
+# Public landing page
+The committed React/Vite router redirects / to the dashboard. A local studio prototype replaces the redirect with a public page using pose presets, rice preparation samples and readiness controls. Its decorative training, nutrition, environment, review and reveal photos belong to onboarding too. Remove their landing references and retain the shared files.
+
+Build in order: establish the visual system, introduce the scanner and licensed atlas, add movement and nutrition controls, join coaching and recovery in a dashboard preview, then verify public and authenticated navigation. Keep /register, /login and the protected /dashboard routes. Use the existing Three.js atlas and React state for public demonstrations so visitors need neither an account nor camera permission. Verify the built client at desktop, tablet and phone sizes.
