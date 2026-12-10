@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import { Connected } from "./Connected";
 import { Training, Nutrition } from "./Signals";
 import { Body, Anatomy } from "./Body";
@@ -6,11 +7,11 @@ import { useAuthStore } from "@/store/authStore";
 import "./landing.css";
 export default function LandingPage() {
   const signedIn = useAuthStore((state) => state.isAuthenticated);
+  useEffect(() => {
+    document.getElementById(window.location.hash.slice(1))?.scrollIntoView();
+  }, []);
   return (
     <div className="bio">
-      <a className="skip" href="#story">
-        Skip to main content
-      </a>
       <header>
         <b>ϟ FitGenius</b>
         <nav>
@@ -21,7 +22,7 @@ export default function LandingPage() {
           </Link>
         </nav>
       </header>
-      <main id="story">
+      <main id="main-content" tabIndex={-1}>
         <section className="awakening">
           <div>
             <small>FitGenius / Body intelligence</small>
@@ -51,7 +52,7 @@ export default function LandingPage() {
       </main>
       <footer>
         <b>FitGenius</b>
-        <a href="#story">Back to top ↑</a>
+        <a href="#main-content">Back to top ↑</a>
       </footer>
     </div>
   );

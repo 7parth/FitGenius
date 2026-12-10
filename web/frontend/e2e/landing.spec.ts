@@ -1,0 +1,87 @@
+import { test, expect } from './fixtures'
+
+for (const width of [390, 820, 1440]) {
+  test('interactive public story at ' + width, async ({page}) => {
+    await page.setViewportSize({width, height: 900})
+    await page.emulateMedia({reducedMotion: 'reduce'})
+    const errors: string[] = []
+    page.on('pageerror', e => errors.push(e.message))
+    await page.goto('/')
+    await expect(page.locator('main section')).toHaveCount(7)
+    await page.keyboard.press('Tab')
+    await expect(page.getByText('Skip to main content')).toBeFocused()
+    await page.getByRole('link',{name:'Discover FitGenius'}).click()
+    await page.reload()
+    await expect(page.locator('#atlas')).toBeInViewport()
+    await page.getByRole('button',{name:'Push-up'}).click()
+    await expect(page.getByText(/Elbow angle/)).toBeVisible()
+    await page.getByLabel(/Protein target/).press('ArrowRight')
+    await expect(page.getByText(/Protein target · 111 g/)).toBeVisible()
+    await page.locator('#coach').getByRole('button',{name:'Recovery'}).click()
+    await expect(page.getByText('How can I track my recovery?')).toBeVisible()
+    await page.locator('#systems').getByRole('button',{name:'Nutrition'}).click()
+    await expect(page.locator('output')).toContainText('2 meals')
+    expect(await page.evaluate(()=>document.documentElement.scrollWidth <= innerWidth)).toBeTruthy()
+    await page.getByRole('link',{name:'Create Your FitGenius Account'}).click()
+    await expect(page).toHaveURL(/register$/)
+    await page.goBack()
+    await page.getByRole('link',{name:'Explore Dashboard'}).click()
+    await expect(page).toHaveURL(/login$/)
+    expect(errors).toEqual([])
+  })
+}
+test('authenticated navigation', async ({page})=>{
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      'fitgenius-auth',
+      JSON.stringify({
+        state: {
+          user: {
+            id: 'landing-user',
+            email: 'athlete@example.com',
+            display_name: 'Athlete',
+            role: 'user',
+            is_active: true,
+            is_verified: true,
+            created_at: '2026-11-01T00:00:00Z',
+            onboarding_completed: true,
+          },
+          accessToken: 'test-token',
+          refreshToken: 'test-refresh',
+          isAuthenticated: true,
+        },
+        version: 0,
+      }),
+    )
+  })
+  await page.goto('/')
+  await expect(page.getByRole('link', { name: 'Open dashboard' }).first()).toBeVisible()
+})
+
+test('atlas loads on request under delayed transfer and offers static view on failure', async ({page}) => {
+  let requested = false
+  await page.route('**/atlas.glb', async route => {
+    requested = true
+    await new Promise(resolve => setTimeout(resolve, 600))
+    await route.continue()
+  })
+  await page.goto('/')
+  expect(requested).toBe(false)
+  await page.getByRole('button',{name:'Explore 3D anatomy'}).click()
+  const muscles = page.getByLabel('Inspect a muscle')
+  await expect.poll(()=>muscles.locator('option').count(),{timeout:20000}).toBeGreaterThan(1)
+  await muscles.selectOption({index:1})
+  await expect(page.getByLabel('Muscle information', {exact:true})).toBeVisible()
+  expect(requested).toBe(true)
+  await page.addInitScript(()=>{
+    const original=HTMLCanvasElement.prototype.getContext
+    Object.defineProperty(HTMLCanvasElement.prototype,'getContext',{value:function(type:string,...args:unknown[]){
+      return type.includes('webgl') ? null : Reflect.apply(original,this,[type,...args])
+    }})
+  })
+  await page.reload()
+  await page.getByRole('button',{name:'Explore 3D anatomy'}).click()
+  await expect(page.getByText(/3D anatomy unavailable/)).toBeVisible()
+  await page.getByRole('button',{name:'Show static view'}).click()
+  await expect(page.locator('#atlas .scan-body')).toBeVisible()
+})

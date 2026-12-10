@@ -60,6 +60,8 @@ export function Anatomy() {
       </div>
       <div className="instrument">
         {open ? (
+          <>
+          <button onClick={() => setOpen(false)}>Show static view</button>
           <Suspense fallback={<p>Loading muscle atlas…</p>}>
             <Atlas
               view="front"
@@ -69,6 +71,7 @@ export function Anatomy() {
               onExercise={setExercise}
             />
           </Suspense>
+          </>
         ) : (
           <>
             <Body />
