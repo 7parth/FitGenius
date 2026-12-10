@@ -71,7 +71,7 @@ export async function createStory(
     if (i % 3 === 0)
       points[5] = [
         1.18 * Math.cos(theta),
-        0.57 * Math.sin(theta) + band * 0.33 - 0.33,
+        0.57 * Math.sin(theta) + ((i / 3) % 3 - 1) * 0.33,
         0.4 * Math.sin(theta),
       ];
     points.forEach((point, j) => frames[j].set(point, i * 3));
@@ -116,7 +116,8 @@ export async function createStory(
     camera.position.z = Math.max(5.1, 4.7 / camera.aspect);
     const index = Math.min(5, Math.floor(progress)),
       fraction = progress - index;
-    const mix = fraction * fraction * (3 - 2 * fraction);
+    // Let each silhouette settle briefly before the next morph begins.
+    const mix = T.MathUtils.smoothstep(fraction, 0.1, 0.9);
     const from = frames[index],
       to = frames[index + 1];
     for (let i = 0; i < pos.array.length; i++)
@@ -125,6 +126,8 @@ export async function createStory(
     cloud.rotation.y = 0.52 * Math.sin(progress * 1.4) + 0.22 * progress;
     if (progress > 2 && progress < 5)
       cloud.rotation.y *= 1 - Math.sin(((progress - 2) * Math.PI) / 3);
+    // Turn back toward the visitor as the last full-body view settles.
+    cloud.rotation.y *= 1 - T.MathUtils.smoothstep(progress, 5, 6);
     material.color.setHSL(0.48 + 0.045 * Math.sin(progress), 0.72, 0.67);
     renderer.render(scene, camera);
   }
