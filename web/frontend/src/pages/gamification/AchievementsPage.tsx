@@ -16,27 +16,27 @@ export default function AchievementsPage() {
   })
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between">
+    <div className="space-y-6 text-[#1C1B1B]">
+      <div className="flex items-center justify-between border-b border-[#E8E6DC] pb-4">
         <div>
-          <h1 className="text-2xl font-bold text-white">Achievements</h1>
-          <p className="text-gray-400 text-sm mt-1">
+          <h1 className="font-display text-3xl font-semibold text-[#141413]">Achievements</h1>
+          <p className="font-mono text-xs text-[#5E5F5C] mt-1">
             {earned.length} earned · {summary?.total_points ?? 0} total points
           </p>
         </div>
-        <div className="card px-4 py-2 text-center">
-          <p className="text-2xl font-bold text-primary-400">Lv.{summary?.level ?? 1}</p>
-          <p className="text-xs text-gray-500">Current level</p>
+        <div className="rounded-[6px] bg-[#141413] text-[#FAF9F5] px-4 py-2 text-center">
+          <p className="font-display text-2xl font-semibold text-[#D97757]">Lv.{summary?.level ?? 1}</p>
+          <p className="font-mono text-[11px] text-[#E3DACC]">Current level</p>
         </div>
       </div>
 
       {/* Streak banner */}
       {summary?.current_streak_days > 0 && (
-        <div className="card p-4 border-amber-500/30 bg-amber-500/5 flex items-center gap-4">
+        <div className="rounded-[6px] p-4 border border-[#C7C7C0] bg-[#E3DACC] flex items-center gap-4">
           <div className="text-3xl" aria-hidden="true">🔥</div>
           <div>
-            <p className="font-semibold text-white">{summary.current_streak_days}-day streak!</p>
-            <p className="text-xs text-gray-400">
+            <p className="font-semibold text-[#141413]">{summary.current_streak_days}-day streak!</p>
+            <p className="font-mono text-xs text-[#464742]">
               Longest ever: {summary.longest_streak_days} days · Keep it up!
             </p>
           </div>
@@ -47,9 +47,9 @@ export default function AchievementsPage() {
         <div className="flex justify-center py-10"><LoadingSpinner /></div>
       ) : earned.length === 0 ? (
         <div className="card p-12 text-center">
-          <Trophy className="w-12 h-12 text-gray-600 mx-auto mb-3" aria-hidden="true" />
-          <h3 className="font-semibold text-white mb-1">No achievements yet</h3>
-          <p className="text-sm text-gray-400">Complete workouts to start earning badges!</p>
+          <Trophy className="w-12 h-12 text-[#87867F] mx-auto mb-3" aria-hidden="true" />
+          <h3 className="font-display text-lg font-semibold text-[#141413] mb-1">No achievements yet</h3>
+          <p className="text-sm text-[#5E5F5C]">Complete workouts to start earning badges!</p>
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4" role="list">
@@ -60,29 +60,23 @@ export default function AchievementsPage() {
               <div
                 key={ach.id}
                 role="listitem"
-                className={cn(
-                  'card p-5 border transition-all',
-                  badgeTierColor(ach.tier).includes('amber') ? 'border-amber-600/30' :
-                  badgeTierColor(ach.tier).includes('gray') ? 'border-gray-500/30' :
-                  badgeTierColor(ach.tier).includes('yellow') ? 'border-yellow-400/30' :
-                  'border-cyan-400/30'
-                )}
+                className="card p-5 border border-[#E8E6DC] transition-colors"
               >
                 <div className="flex items-start gap-4">
-                  <div className={cn('w-12 h-12 rounded-full flex items-center justify-center text-xl flex-shrink-0 border', badgeTierColor(ach.tier))} aria-hidden="true">
+                  <div className={cn('w-12 h-12 rounded-[6px] flex items-center justify-center text-xl flex-shrink-0 border', badgeTierColor(ach.tier))} aria-hidden="true">
                     🏆
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
-                      <h3 className="font-semibold text-white truncate">{ach.name}</h3>
+                      <h3 className="font-semibold text-[#141413] truncate">{ach.name}</h3>
                       <span className={cn('badge text-xs border flex-shrink-0', badgeTierColor(ach.tier))}>
                         {ach.tier}
                       </span>
                     </div>
-                    <p className="text-sm text-gray-400 mt-1 leading-snug">{ach.description}</p>
+                    <p className="text-sm text-[#464742] mt-1 leading-snug">{ach.description}</p>
                     <div className="flex items-center justify-between mt-3">
-                      <span className="text-xs text-primary-400 font-medium">+{ach.points_value} pts</span>
-                      <span className="text-xs text-gray-600">
+                      <span className="font-mono text-xs text-[#9E472A] font-medium">+{ach.points_value} pts</span>
+                      <span className="font-mono text-xs text-[#5E5F5C]">
                         {new Date(ua.earned_at).toLocaleDateString()}
                       </span>
                     </div>

@@ -45,16 +45,16 @@ export default function ProfilePage() {
   if (isLoading) return <div className="flex justify-center py-16"><LoadingSpinner /></div>
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-white">Profile</h1>
-        <p className="text-gray-400 text-sm mt-1">{user?.email}</p>
+    <div className="max-w-2xl mx-auto space-y-6 text-[#1C1B1B]">
+      <div className="border-b border-[#E8E6DC] pb-4">
+        <h1 className="font-display text-3xl font-semibold text-[#141413]">Profile</h1>
+        <p className="font-mono text-xs text-[#5E5F5C] mt-1">{user?.email}</p>
       </div>
 
       {/* Basic info */}
       <section className="card p-6 space-y-4" aria-labelledby="basic-heading">
-        <h2 id="basic-heading" className="font-semibold text-white flex items-center gap-2">
-          <User className="w-4 h-4 text-primary-400" aria-hidden="true" /> Basic Information
+        <h2 id="basic-heading" className="font-display text-lg font-semibold text-[#141413] flex items-center gap-2">
+          <User className="w-4 h-4 text-[#9E472A]" aria-hidden="true" /> Basic Information
         </h2>
         <form
           onSubmit={handleSubmit((d) => basicMutation.mutate({ age: d.age || undefined, gender: d.gender || undefined, height_cm: d.height_cm || undefined, weight_kg: d.weight_kg || undefined }))}
@@ -63,7 +63,7 @@ export default function ProfilePage() {
           <div className="grid grid-cols-2 gap-4 mb-4">
             <Field label="Age" type="number" placeholder="25" {...register('age', { valueAsNumber: true })} />
             <div>
-              <label className="block text-sm text-gray-400 mb-1.5">Gender</label>
+              <label className="block text-sm text-[#464742] mb-1.5">Gender</label>
               <select {...register('gender')} className="input w-full">
                 <option value="">Prefer not to say</option>
                 <option value="male">Male</option>
@@ -78,14 +78,14 @@ export default function ProfilePage() {
           <button type="submit" disabled={basicMutation.isPending} className="btn-primary flex items-center gap-2 text-sm">
             <Save className="w-4 h-4" aria-hidden="true" /> {basicMutation.isPending ? 'Saving…' : 'Save'}
           </button>
-          {basicMutation.isSuccess && <p className="text-xs text-emerald-400 mt-2" role="status">Saved!</p>}
+          {basicMutation.isSuccess && <p className="text-xs text-[#2D6A4F] font-medium mt-2" role="status">Saved!</p>}
         </form>
       </section>
 
       {/* Fitness profile */}
       <section className="card p-6 space-y-4" aria-labelledby="fitness-heading">
-        <h2 id="fitness-heading" className="font-semibold text-white flex items-center gap-2">
-          <Target className="w-4 h-4 text-primary-400" aria-hidden="true" /> Fitness Profile
+        <h2 id="fitness-heading" className="font-display text-lg font-semibold text-[#141413] flex items-center gap-2">
+          <Target className="w-4 h-4 text-[#9E472A]" aria-hidden="true" /> Fitness Profile
         </h2>
         <form
           onSubmit={handleSubmit((d) => fitnessMutation.mutate({
@@ -99,7 +99,7 @@ export default function ProfilePage() {
         >
           <div className="grid grid-cols-2 gap-4 mb-4">
             <div>
-              <label className="block text-sm text-gray-400 mb-1.5">Fitness Level</label>
+              <label className="block text-sm text-[#464742] mb-1.5">Fitness Level</label>
               <select {...register('fitness_level')} className="input w-full">
                 <option value="beginner">Beginner</option>
                 <option value="intermediate">Intermediate</option>
@@ -107,7 +107,7 @@ export default function ProfilePage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1.5">Primary Goal</label>
+              <label className="block text-sm text-[#464742] mb-1.5">Primary Goal</label>
               <select {...register('primary_goal')} className="input w-full">
                 <option value="weight_loss">Weight Loss</option>
                 <option value="muscle_gain">Muscle Gain</option>
@@ -117,19 +117,19 @@ export default function ProfilePage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1.5">
-                Workouts/week: <span className="text-white">{watch('workout_frequency_per_week')}</span>
+              <label className="block text-sm text-[#464742] mb-1.5">
+                Workouts/week: <span className="font-mono text-[#141413] font-semibold">{watch('workout_frequency_per_week')}</span>
               </label>
-              <input type="range" min={1} max={7} {...register('workout_frequency_per_week', { valueAsNumber: true })} className="w-full accent-primary-500" />
+              <input type="range" min={1} max={7} {...register('workout_frequency_per_week', { valueAsNumber: true })} className="w-full accent-[#141413]" />
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1.5">
-                Session length: <span className="text-white">{watch('preferred_duration_minutes')} min</span>
+              <label className="block text-sm text-[#464742] mb-1.5">
+                Session length: <span className="font-mono text-[#141413] font-semibold">{watch('preferred_duration_minutes')} min</span>
               </label>
-              <input type="range" min={10} max={120} step={5} {...register('preferred_duration_minutes', { valueAsNumber: true })} className="w-full accent-primary-500" />
+              <input type="range" min={10} max={120} step={5} {...register('preferred_duration_minutes', { valueAsNumber: true })} className="w-full accent-[#141413]" />
             </div>
             <div>
-              <label className="block text-sm text-gray-400 mb-1.5">Location</label>
+              <label className="block text-sm text-[#464742] mb-1.5">Location</label>
               <select {...register('training_location')} className="input w-full">
                 <option value="home">Home</option>
                 <option value="gym">Gym</option>
@@ -141,17 +141,17 @@ export default function ProfilePage() {
           <button type="submit" disabled={fitnessMutation.isPending} className="btn-primary flex items-center gap-2 text-sm">
             <Save className="w-4 h-4" aria-hidden="true" /> {fitnessMutation.isPending ? 'Saving…' : 'Save'}
           </button>
-          {fitnessMutation.isSuccess && <p className="text-xs text-emerald-400 mt-2" role="status">Saved!</p>}
-          {fitnessMutation.isError && <p className="text-xs text-red-400 mt-2" role="alert">{getErrorMessage(fitnessMutation.error)}</p>}
+          {fitnessMutation.isSuccess && <p className="text-xs text-[#2D6A4F] font-medium mt-2" role="status">Saved!</p>}
+          {fitnessMutation.isError && <p className="text-xs text-[#BA1A1A] mt-2" role="alert">{getErrorMessage(fitnessMutation.error)}</p>}
         </form>
       </section>
 
       {/* Privacy & Data Export (GDPR) */}
       <section className="card p-6 space-y-4" aria-labelledby="privacy-heading">
-        <h2 id="privacy-heading" className="font-semibold text-white flex items-center gap-2">
-          <Download className="w-4 h-4 text-primary-400" aria-hidden="true" /> Privacy & Personal Data
+        <h2 id="privacy-heading" className="font-display text-lg font-semibold text-[#141413] flex items-center gap-2">
+          <Download className="w-4 h-4 text-[#9E472A]" aria-hidden="true" /> Privacy & Personal Data
         </h2>
-        <p className="text-xs text-gray-400 leading-relaxed">
+        <p className="text-xs text-[#464742] leading-relaxed">
           Download a complete machine-readable JSON archive of your account profile, workout history, wearable metrics, and accessibility preferences in compliance with GDPR privacy regulations.
         </p>
         <button
@@ -164,11 +164,11 @@ export default function ProfilePage() {
       </section>
 
       {/* Danger zone — irreversible account deletion */}
-      <section className="card p-6 space-y-4 border border-red-500/30" aria-labelledby="danger-heading">
-        <h2 id="danger-heading" className="font-semibold text-red-400 flex items-center gap-2">
-          <AlertTriangle className="w-4 h-4" aria-hidden="true" /> Delete Account
+      <section className="card p-6 space-y-4 border border-[#BA1A1A]/35" aria-labelledby="danger-heading">
+        <h2 id="danger-heading" className="font-display text-lg font-semibold text-[#93000A] flex items-center gap-2">
+          <AlertTriangle className="w-4 h-4 text-[#BA1A1A]" aria-hidden="true" /> Delete Account
         </h2>
-        <p className="text-xs text-gray-400 leading-relaxed">
+        <p className="text-xs text-[#464742] leading-relaxed">
           Permanently deletes your account together with your profile, workout history, nutrition logs,
           wearable data, notifications, and coach conversations. One non-identifying audit record is kept
           to show the deletion happened. This cannot be undone — export your data first if you want a copy.
@@ -182,7 +182,7 @@ export default function ProfilePage() {
           noValidate
         >
           <div>
-            <label htmlFor="delete-password" className="block text-sm text-gray-400 mb-1.5">
+            <label htmlFor="delete-password" className="block text-sm text-[#464742] mb-1.5">
               Current password
             </label>
             <input
@@ -195,25 +195,25 @@ export default function ProfilePage() {
               required
             />
           </div>
-          <label className="flex items-start gap-2 text-xs text-gray-400">
+          <label className="flex items-start gap-2 text-xs text-[#464742]">
             <input
               type="checkbox"
               checked={deleteConfirmed}
               onChange={(event) => setDeleteConfirmed(event.target.checked)}
-              className="mt-0.5 accent-red-500"
+              className="mt-0.5 accent-[#BA1A1A]"
             />
             <span>I understand this permanently deletes my account and all of my fitness data.</span>
           </label>
           <button
             type="submit"
             disabled={!deleteConfirmed || deletePassword.length === 0 || deleteMutation.isPending}
-            className="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-red-500/10 text-red-400 border border-red-500/40 hover:bg-red-500/20 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 text-sm px-4 py-2 rounded-[2px] bg-[#FFDAD6] text-[#93000A] border border-[#BA1A1A]/40 hover:bg-[#BA1A1A] hover:text-[#FFFFFF] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <Trash2 className="w-4 h-4" aria-hidden="true" />
             {deleteMutation.isPending ? 'Deleting…' : 'Delete my account permanently'}
           </button>
           {deleteMutation.isError && (
-            <p className="text-xs text-red-400" role="alert">{getErrorMessage(deleteMutation.error)}</p>
+            <p className="text-xs text-[#BA1A1A]" role="alert">{getErrorMessage(deleteMutation.error)}</p>
           )}
         </form>
       </section>
@@ -229,7 +229,7 @@ const Field = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputEl
     const inputId = id ?? generatedId
     return (
       <div>
-        <label htmlFor={inputId} className="block text-sm text-gray-400 mb-1.5">{label}</label>
+        <label htmlFor={inputId} className="block text-sm text-[#464742] mb-1.5">{label}</label>
         <input id={inputId} ref={ref} {...props} className="input w-full" />
       </div>
     )

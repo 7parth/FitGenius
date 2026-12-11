@@ -1,7 +1,6 @@
 import { useQuery } from '@tanstack/react-query'
 import type { UserProfile } from '@/types'
-import { api, nutritionApi } from '@/lib/api'
-import { getLocalIsoDate } from '@/lib/utils'
+import { api } from '@/lib/api'
 import type { RecentWorkoutSummary } from '@/components/dashboard/ActivityNutritionColumn'
 
 interface Engine {
@@ -29,35 +28,7 @@ interface Recovery {
   recorded_at: string | null
 }
 
-interface DailyNutrition {
-  total_calories: number
-  total_protein_g: number
-  total_water_ml?: number
-  goal: {
-    target_calories: number
-    target_protein_g: number
-    target_water_ml?: number
-  }
-}
-
-interface MealLog {
-  id: string
-  name: string
-  calories: number
-  created_at: string
-}
-
-interface PersonalRecord {
-  exercise_id: string
-  exercise_name: string
-  record_weight_kg: number | null
-  record_reps: number | null
-  achieved_at: string
-}
-
 export function useCoachContext() {
-  // Use the same local calendar day and cache entry as the nutrition journal.
-  const day = getLocalIsoDate()
   const engine = useQuery({
     queryKey: ['coach-engine'],
     queryFn: () => api.get<Engine>('/coach/engine').then((r) => r.data),
@@ -84,29 +55,13 @@ export function useCoachContext() {
         .get<{ items: RecentWorkoutSummary[] }>('/workouts/history', { params: { page: 1, page_size: 3 } })
         .then((r) => r.data.items),
   })
-  const nutrition = useQuery<DailyNutrition>({
-    queryKey: ['nutrition-today', day],
-    queryFn: () => nutritionApi.getTodaySummary(day),
-  })
-  const meals = useQuery({
-    queryKey: ['nutrition-recent-meals'],
-    queryFn: () => api.get<MealLog[]>('/nutrition/logs/recent').then((r) => r.data),
-    staleTime: 0,
-  })
-  const records = useQuery({
-    queryKey: ['progress-records'],
-    queryFn: () => api.get<PersonalRecord[]>('/progress/records').then((r) => r.data),
-  })
-  const queries = [engine, profile, wearable, recovery, training, nutrition, meals, records]
+  const queries = [engine, profile, wearable, recovery, training]
   return {
     engine,
     profile,
     wearable,
     recovery,
     training,
-    nutrition,
-    meals,
-    records,
     refreshing: queries.some((q) => q.isFetching),
     refresh: () => Promise.all(queries.map((q) => q.refetch({ throwOnError: true }))),
   }

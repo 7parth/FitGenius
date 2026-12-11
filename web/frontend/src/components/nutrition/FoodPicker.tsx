@@ -72,22 +72,22 @@ export function FoodPicker({ onSelect }: { onSelect: (food: FoodSummary) => void
           <option value="custom">Custom</option>
         </select>
       </div>
-      {results.isError && <p role="alert">{getErrorMessage(results.error)}</p>}
-      {results.isLoading && <p role="status">Searching…</p>}
+      {results.isError && <p role="alert" className="text-xs text-[#BA1A1A]">{getErrorMessage(results.error)}</p>}
+      {results.isLoading && <p role="status" className="text-xs text-[#5E5F5C]">Searching…</p>}
       {results.data?.items?.length === 0 && (
-        <p role="status">No matching foods. Try another name or create a food.</p>
+        <p role="status" className="text-xs text-[#5E5F5C]">No matching foods. Try another name or create a food.</p>
       )}
-      <ul className="max-h-52 overflow-y-auto divide-y divide-white/10">
+      <ul className="max-h-52 overflow-y-auto divide-y divide-[#E8E6DC]">
         {results.data?.items?.map((food) => (
           <li key={food.id}>
             <button
               type="button"
-              className="w-full py-2 text-left hover:text-sky-300"
+              className="w-full py-2 text-left hover:text-[#9E472A] transition-colors"
               onClick={() => onSelect(food)}
             >
-              <span className="block">{food.name}</span>
-              <span className="text-xs text-slate-400">
-                <span className="text-sky-300">{sources[food.source]}</span>
+              <span className="block font-medium text-[#141413]">{food.name}</span>
+              <span className="font-mono text-xs text-[#5E5F5C]">
+                <span className="text-[#9E472A]">{sources[food.source]}</span>
                 {' · '}
                 {food.state === 'unspecified' ? 'Preparation unspecified' : food.state}
                 {food.category && ' · ' + food.category}
@@ -97,11 +97,11 @@ export function FoodPicker({ onSelect }: { onSelect: (food: FoodSummary) => void
         ))}
       </ul>
       {(page > 0 || results.data?.has_more) && (
-        <div className="flex justify-between">
-          <button type="button" disabled={!page} onClick={() => setPage(page - 1)}>
+        <div className="flex justify-between text-xs font-medium text-[#141413]">
+          <button type="button" className="hover:underline disabled:text-[#87867F]" disabled={!page} onClick={() => setPage(page - 1)}>
             Previous
           </button>
-          <button type="button" disabled={!results.data?.has_more} onClick={() => setPage(page + 1)}>
+          <button type="button" className="hover:underline disabled:text-[#87867F]" disabled={!results.data?.has_more} onClick={() => setPage(page + 1)}>
             Next
           </button>
         </div>

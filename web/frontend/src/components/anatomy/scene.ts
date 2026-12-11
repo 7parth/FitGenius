@@ -63,8 +63,8 @@ export function mountAtlas(canvas: HTMLCanvasElement, events: Events) {
   const controller = new AbortController()
   const ray = new T.Raycaster(),
     pointer = new T.Vector2()
-  const cyan = new T.Color('#42cdec'),
-    blue = new T.Color('#367ca6')
+  const cyan = new T.Color('#D97757'),
+    blue = new T.Color('#1D3557')
   const target = new T.Color()
   let frame = 0,
     prev = 0,
@@ -103,7 +103,7 @@ export function mountAtlas(canvas: HTMLCanvasElement, events: Events) {
         mat.color.lerp(target, blend)
         moving = true
       }
-      mat.emissive.setHex(active ? 0x11465e : 0)
+      mat.emissive.setHex(active ? 0x3b180d : 0)
     }
     renderer.render(scene, rig.camera)
     if (moving) invalidate()

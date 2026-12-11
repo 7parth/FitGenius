@@ -159,18 +159,18 @@ export function CoachComposer({ input, setInput, busy, voice, send }: Props) {
             slideToCancel: true,
             cancelDistance: 64,
             reactive: 'simulated',
-            accentColor: '#83d8ff',
-            iconColor: '#a8b7cc',
-            background: '#1c2635',
+            accentColor: '#d97757',
+            iconColor: '#464742',
+            background: '#ebe7e6',
             disabled: busy || reading,
           }}
-          background="#141b25"
-          color="#edf4ff"
-          menuBackground="#202733"
-          sparkColor="#48c8ff"
+          background="#fdf8f7"
+          color="#1c1b1b"
+          menuBackground="#faf9f5"
+          sparkColor="#d97757"
           sparkBoost={0.7}
           width={900}
-          radius={18}
+          radius={6}
           maxRows={5}
           className="coach-promptbar"
         />

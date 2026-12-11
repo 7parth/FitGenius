@@ -73,18 +73,18 @@ export function CatalogMealForm({
       {!foodId ? (
         <>
           <FoodPicker onSelect={(item) => choose(item.id)} />
-          <div className="flex gap-4 border-t border-white/10 pt-3 text-sky-300">
-            <button onClick={() => setMode('food')}>Create food</button>
-            <button onClick={() => setMode('recipe')}>Create recipe</button>
+          <div className="flex gap-4 border-t border-[#E8E6DC] pt-3 text-[#9E472A] font-medium">
+            <button type="button" className="hover:underline" onClick={() => setMode('food')}>Create food</button>
+            <button type="button" className="hover:underline" onClick={() => setMode('recipe')}>Create recipe</button>
           </div>
         </>
       ) : (
         <>
-          <button type="button" onClick={() => choose('')} className="text-sky-300">
+          <button type="button" onClick={() => choose('')} className="text-[#9E472A] font-medium hover:underline">
             Choose another food
           </button>
-          {detail.isError && !snapshot && <p role="alert">{getErrorMessage(detail.error)}</p>}
-          {!food && detail.isFetching && <p role="status">Loading food…</p>}
+          {detail.isError && !snapshot && <p role="alert" className="text-[#BA1A1A]">{getErrorMessage(detail.error)}</p>}
+          {!food && detail.isFetching && <p role="status" className="text-[#5E5F5C]">Loading food…</p>}
           {food && (
             <form
               className="space-y-4"
@@ -94,16 +94,16 @@ export function CatalogMealForm({
               }}
             >
               <div>
-                <h3 className="font-semibold text-base">{food.name}</h3>
-                <p className="text-xs text-slate-400">
+                <h3 className="font-semibold text-base text-[#141413]">{food.name}</h3>
+                <p className="font-mono text-xs text-[#5E5F5C]">
                   {food.attribution} · {food.state}
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <label>
+                <label className="text-[#464742]">
                   Amount
                   <input
-                    className="input"
+                    className="input mt-1"
                     type="number"
                     step="any"
                     min="0.00000001"
@@ -112,19 +112,19 @@ export function CatalogMealForm({
                     onChange={(e) => setAmount(e.target.value)}
                   />
                 </label>
-                <label>
+                <label className="text-[#464742]">
                   Unit
-                  <select className="input" value={unit} onChange={(e) => setUnit(e.target.value)}>
+                  <select className="input mt-1" value={unit} onChange={(e) => setUnit(e.target.value)}>
                     {Object.keys(food.units).map((u) => (
                       <option key={u}>{u}</option>
                     ))}
                   </select>
                 </label>
               </div>
-              <label className="block">
+              <label className="block text-[#464742]">
                 Meal slot
                 <select
-                  className="input"
+                  className="input mt-1"
                   value={slot}
                   onChange={(e) => setSlot(e.target.value as MealSlot)}
                 >
@@ -136,11 +136,11 @@ export function CatalogMealForm({
                 </select>
               </label>
               {grams > 0 && Number.isFinite(grams) && (
-                <div aria-live="polite" className="space-y-2 rounded-xl bg-sky-300/10 p-3">
-                  <strong>
+                <div aria-live="polite" className="space-y-2 rounded-[4px] bg-[#E3DACC] border border-[#C7C7C0] p-3 text-[#141413]">
+                  <strong className="font-mono text-xs">
                     {grams.toLocaleString(undefined, { maximumFractionDigits: 3 })} g portion
                   </strong>
-                  <div className="grid grid-cols-2 gap-1 text-xs">
+                  <div className="grid grid-cols-2 gap-1 font-mono text-xs text-[#464742]">
                     {Object.entries({
                       kcal: 'kcal',
                       protein_g: 'g protein',
@@ -163,9 +163,9 @@ export function CatalogMealForm({
                 </div>
               )}
               {Object.keys(food.micronutrients).length > 0 && grams > 0 && (
-                <details className="text-xs text-slate-300">
-                  <summary className="cursor-pointer">Micronutrients in this portion</summary>
-                  <dl className="mt-2 grid grid-cols-2 gap-1">
+                <details className="text-xs text-[#464742]">
+                  <summary className="cursor-pointer font-medium text-[#141413]">Micronutrients in this portion</summary>
+                  <dl className="mt-2 grid grid-cols-2 gap-1 font-mono">
                     {Object.entries(food.micronutrients).map(([key, value]) => (
                       <div key={key}>
                         <dt className="inline capitalize">
@@ -183,17 +183,17 @@ export function CatalogMealForm({
                 </details>
               )}
               {food.source === 'usda' && food.source_id && (
-                <p className="text-xs text-slate-400">
+                <p className="font-mono text-xs text-[#5E5F5C]">
                   {food.release} · FDC {food.source_id}
                 </p>
               )}
               {save.isError && (
-                <p role="alert" className="text-rose-300">
+                <p role="alert" className="text-[#BA1A1A]">
                   {getErrorMessage(save.error)}
                 </p>
               )}
               <button
-                className="w-full rounded-xl bg-sky-300 px-4 py-2 font-semibold text-slate-950 disabled:opacity-50"
+                className="w-full rounded-[2px] bg-[#141413] hover:bg-[#313030] px-4 py-2.5 font-medium text-[#FAF9F5] disabled:opacity-50 transition-colors"
                 disabled={save.isPending || !(grams > 0)}
               >
                 {save.isPending ? 'Saving…' : meal ? 'Save changes' : 'Save meal'}

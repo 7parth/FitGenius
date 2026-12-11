@@ -82,20 +82,20 @@ export function PoseRightSidebar({
 
   return (
     <aside aria-label="Session metrics and pose history" className="flex flex-col gap-4">
-      {/* 1. Pastel Sky-Blue Form Score Card */}
-      <article className="rounded-[20px] bg-gradient-to-br from-[#A8DFF5] to-[#75BDF4] p-5 text-[#111622] shadow-[0_14px_30px_rgba(131,207,255,0.16)] flex items-center justify-between gap-4">
+      {/* 1. High-Contrast Ink Form Score Card */}
+      <article className="rounded-[6px] bg-[#141413] p-5 text-[#FAF9F5] border border-[#141413] flex items-center justify-between gap-4">
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
-            <span className="w-7 h-7 rounded-lg bg-[#111622]/10 flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-4 h-4 text-[#111622]" aria-hidden="true" />
+            <span className="w-7 h-7 rounded-[4px] bg-[#FAF9F5]/10 flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-4 h-4 text-[#D97757]" aria-hidden="true" />
             </span>
-            <h2 className="font-display text-sm font-semibold">Form Score</h2>
+            <h2 className="font-display text-base font-semibold">Form Score</h2>
           </div>
 
-          <p className="font-display text-[32px] font-bold leading-tight tabular-nums pt-0.5">
+          <p className="font-display text-[32px] font-semibold leading-tight tabular-nums pt-0.5">
             {safeScore}%
           </p>
-          <p className="text-xs font-medium text-[#111622]/80 truncate">{formSubtitle}</p>
+          <p className="text-xs text-[#E3DACC] truncate">{formSubtitle}</p>
         </div>
 
         <div className="relative w-24 h-16 shrink-0 flex flex-col items-center justify-end">
@@ -103,14 +103,14 @@ export function PoseRightSidebar({
             <path
               d="M 12 48 A 36 36 0 0 1 84 48"
               fill="none"
-              stroke="rgba(17, 22, 34, 0.16)"
+              stroke="rgba(250, 249, 245, 0.16)"
               strokeWidth="9"
               strokeLinecap="round"
             />
             <path
               d="M 12 48 A 36 36 0 0 1 84 48"
               fill="none"
-              stroke="#111622"
+              stroke="#D97757"
               strokeWidth="9"
               strokeLinecap="round"
               strokeDasharray={semiCircumference}
@@ -118,46 +118,46 @@ export function PoseRightSidebar({
               className="transition-all duration-300"
             />
           </svg>
-          <Flame className="w-4 h-4 text-[#111622] fill-[#111622] -mt-5" aria-hidden="true" />
+          <Flame className="w-4 h-4 text-[#D97757] -mt-5" aria-hidden="true" />
         </div>
       </article>
 
-      {/* 2. Pastel Rose-Pink Reps Card */}
-      <article className="rounded-[20px] bg-gradient-to-br from-[#F8C5CF] to-[#F2A1B7] p-5 text-[#181216] shadow-[0_14px_30px_rgba(245,169,188,0.14)] flex items-center justify-between gap-4">
+      {/* 2. Reps Card */}
+      <article className="rounded-[6px] bg-[#F0EEE6] border border-[#E8E6DC] p-5 text-[#141413] flex items-center justify-between gap-4">
         <div className="min-w-0 space-y-1">
           <div className="flex items-center gap-2">
-            <span className="w-7 h-7 rounded-lg bg-[#181216]/10 flex items-center justify-center shrink-0">
-              <Dumbbell className="w-4 h-4 text-[#181216]" aria-hidden="true" />
+            <span className="w-7 h-7 rounded-[4px] bg-[#E3DACC] flex items-center justify-center shrink-0">
+              <Dumbbell className="w-4 h-4 text-[#141413]" aria-hidden="true" />
             </span>
-            <h2 className="font-display text-sm font-semibold">Reps (Set {setNumber})</h2>
+            <h2 className="font-display text-base font-semibold">Reps (Set {setNumber})</h2>
           </div>
 
-          <p className="font-display text-[32px] font-bold leading-tight tabular-nums pt-0.5">
+          <p className="font-display text-[32px] font-semibold leading-tight tabular-nums pt-0.5">
             {reps}
-            <span className="text-sm font-semibold text-[#181216]/75 ml-1.5">
+            <span className="font-sans text-sm font-normal text-[#5E5F5C] ml-1.5">
               {reps === 1 ? 'rep' : 'reps'}
             </span>
           </p>
-          <p className="text-xs font-medium text-[#181216]/75 tabular-nums">
+          <p className="font-mono text-xs text-[#5E5F5C] tabular-nums">
             {reps > 0 ? `${setSummary.goodReps} good · ${setSummary.faultyReps} fix` : 'Complete full reps to count'}
           </p>
         </div>
 
         <div className="w-24 shrink-0 space-y-1.5 text-right">
-          <span className="text-[11px] font-semibold text-[#181216]/75 tabular-nums">
+          <span className="font-mono text-[11px] font-medium text-[#464742] tabular-nums">
             {cleanRepPct}% good
           </span>
-          <div className="h-2.5 w-full rounded-full bg-[#181216]/15 overflow-hidden">
+          <div className="h-2.5 w-full rounded-[2px] bg-[#E8E6DC] overflow-hidden">
             <div
-              className="h-full rounded-full bg-[#181216] transition-all duration-300"
+              className="h-full rounded-[2px] bg-[#1D3557] transition-all duration-300"
               style={{ width: `${cleanRepPct}%` }}
             />
           </div>
         </div>
       </article>
 
-      {/* 3. Pastel Peach Training / Session Progress Card */}
-      <article className="rounded-[20px] bg-gradient-to-br from-[#FFD1AC] to-[#F5A28F] p-5 text-[#1A130F] shadow-[0_14px_30px_rgba(246,170,145,0.14)] flex items-center justify-between gap-4">
+      {/* 3. Training / Session Progress Card */}
+      <article className="rounded-[6px] bg-[#E3DACC] border border-[#C7C7C0] p-5 text-[#141413] flex items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="relative w-16 h-16 shrink-0 flex items-center justify-center">
             <svg viewBox="0 0 64 64" className="w-16 h-16 -rotate-90" aria-hidden="true">
@@ -166,7 +166,7 @@ export function PoseRightSidebar({
                 cy="32"
                 r={ringRadius}
                 fill="none"
-                stroke="rgba(26, 19, 15, 0.16)"
+                stroke="#F0EEE6"
                 strokeWidth="6"
               />
               <circle
@@ -174,7 +174,7 @@ export function PoseRightSidebar({
                 cy="32"
                 r={ringRadius}
                 fill="none"
-                stroke="#1A130F"
+                stroke="#141413"
                 strokeWidth="6"
                 strokeLinecap="round"
                 strokeDasharray={ringCircumference}
@@ -182,56 +182,56 @@ export function PoseRightSidebar({
                 className="transition-all duration-300"
               />
             </svg>
-            <span className="absolute font-display text-sm font-bold tabular-nums">
+            <span className="absolute font-display text-sm font-semibold tabular-nums">
               {xpPct}%
             </span>
           </div>
 
           <div className="min-w-0 space-y-1 flex-1">
             <div className="flex items-center gap-1.5">
-              <Layers className="w-4 h-4 shrink-0 text-[#1A130F]" aria-hidden="true" />
-              <h2 className="font-display text-sm font-semibold truncate">
+              <Layers className="w-4 h-4 shrink-0 text-[#9E472A]" aria-hidden="true" />
+              <h2 className="font-display text-base font-semibold truncate">
                 {hasGamification ? 'Training Progress' : 'Session Progress'}
               </h2>
             </div>
 
             {hasGamification ? (
               <>
-                <p className="text-xs font-semibold text-[#1A130F]">
+                <p className="text-xs font-medium text-[#141413]">
                   Level {gamification.level} &middot; Next: Level {(gamification.level ?? 1) + 1}
                 </p>
                 <div className="flex items-center gap-2 pt-0.5">
-                  <div className="flex-1 h-1.5 rounded-full bg-[#1A130F]/15 overflow-hidden">
+                  <div className="flex-1 h-1.5 rounded-[2px] bg-[#FAF9F5] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#1A130F]"
+                      className="h-full rounded-[2px] bg-[#141413]"
                       style={{ width: `${xpPct}%` }}
                     />
                   </div>
-                  <span className="text-[11px] font-semibold tabular-nums">
+                  <span className="font-mono text-[11px] font-medium tabular-nums">
                     {remainingPct}% left
                   </span>
                 </div>
-                <p className="text-[11px] text-[#1A130F]/75 tabular-nums">
+                <p className="font-mono text-[11px] text-[#464742] tabular-nums">
                   {pointsToNext.toLocaleString()} XP to milestone
                 </p>
               </>
             ) : (
               <>
-                <p className="text-xs font-semibold text-[#1A130F]">
+                <p className="text-xs font-medium text-[#141413]">
                   Set {setNumber} active
                 </p>
                 <div className="flex items-center gap-2 pt-0.5">
-                  <div className="flex-1 h-1.5 rounded-full bg-[#1A130F]/15 overflow-hidden">
+                  <div className="flex-1 h-1.5 rounded-[2px] bg-[#FAF9F5] overflow-hidden">
                     <div
-                      className="h-full rounded-full bg-[#1A130F]"
+                      className="h-full rounded-[2px] bg-[#141413]"
                       style={{ width: `${xpPct}%` }}
                     />
                   </div>
-                  <span className="text-[11px] font-semibold tabular-nums">
+                  <span className="font-mono text-[11px] font-medium tabular-nums">
                     {reps > 0 ? `${setSummary.goodReps}/${reps} clean` : 'Ready'}
                   </span>
                 </div>
-                <p className="text-[11px] text-[#1A130F]/75">
+                <p className="font-mono text-[11px] text-[#464742]">
                   {history.length} saved {history.length === 1 ? 'set' : 'sets'} logged
                 </p>
               </>
@@ -243,27 +243,27 @@ export function PoseRightSidebar({
       {/* 4. Recent Pose Sets */}
       <section
         aria-label="Recent Pose Sets"
-        className="rounded-[20px] border border-white/[0.08] bg-[#1B1D22] p-5"
+        className="rounded-[6px] border border-[#E8E6DC] bg-[#F0EEE6] p-5"
       >
         <div className="flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-lg bg-[#83CFFF]/15 text-[#83CFFF] flex items-center justify-center">
+          <span className="w-7 h-7 rounded-[4px] bg-[#E3DACC] text-[#141413] flex items-center justify-center">
             <Clock className="w-4 h-4" aria-hidden="true" />
           </span>
-          <h2 className="font-display text-base font-semibold text-[#F5F5F7]">
+          <h2 className="font-display text-lg font-semibold text-[#141413]">
             Recent Pose Sets
           </h2>
         </div>
 
         {history.length > 0 ? (
-          <ul className="mt-3.5 divide-y divide-white/[0.06]">
+          <ul className="mt-3.5 divide-y divide-[#E8E6DC]">
             {history.slice(0, 5).map((item) => {
               const roundedScore = Math.round(item.pose_score)
               const scoreClass =
                 roundedScore >= 80
-                  ? 'text-[#4ADE80]'
+                  ? 'text-[#2D6A4F]'
                   : roundedScore >= 60
-                  ? 'text-[#FBBF24]'
-                  : 'text-[#F87171]'
+                  ? 'text-[#78350F]'
+                  : 'text-[#BA1A1A]'
 
               return (
                 <li
@@ -271,16 +271,16 @@ export function PoseRightSidebar({
                   className="flex items-center justify-between gap-3 py-3 first:pt-1 last:pb-0 text-sm"
                 >
                   <div className="min-w-0">
-                    <p className="font-medium text-[#F5F5F7] truncate">
+                    <p className="font-medium text-[#141413] truncate">
                       {item.exercise_name} &mdash; Set {item.set_number}
                     </p>
                     {item.recorded_at && (
-                      <small className="block text-xs text-[#71717A] mt-0.5">
+                      <small className="block font-mono text-xs text-[#5E5F5C] mt-0.5">
                         {new Date(item.recorded_at).toLocaleDateString()}
                       </small>
                     )}
                   </div>
-                  <strong className={`font-display text-sm font-bold tabular-nums shrink-0 ${scoreClass}`}>
+                  <strong className={`font-mono text-sm font-semibold tabular-nums shrink-0 ${scoreClass}`}>
                     {roundedScore}%
                   </strong>
                 </li>
@@ -288,7 +288,7 @@ export function PoseRightSidebar({
             })}
           </ul>
         ) : (
-          <p className="mt-3 text-xs text-[#A1A1AA]">
+          <p className="mt-3 text-xs text-[#5E5F5C]">
             Saved sets will appear here.
           </p>
         )}
@@ -297,28 +297,28 @@ export function PoseRightSidebar({
       {/* 5. Tracking Tips */}
       <section
         aria-label="Tracking Tips"
-        className="rounded-[20px] border border-white/[0.08] bg-[#1B1D22] p-5"
+        className="rounded-[6px] border border-[#E8E6DC] bg-[#F0EEE6] p-5"
       >
         <div className="flex items-center gap-2.5">
-          <span className="w-7 h-7 rounded-lg bg-[#FBBF24]/15 text-[#FBBF24] flex items-center justify-center">
+          <span className="w-7 h-7 rounded-[4px] bg-[#E3DACC] text-[#9E472A] flex items-center justify-center">
             <Lightbulb className="w-4 h-4" aria-hidden="true" />
           </span>
-          <h2 className="font-display text-base font-semibold text-[#F5F5F7]">
+          <h2 className="font-display text-lg font-semibold text-[#141413]">
             Tracking Tips
           </h2>
         </div>
 
-        <ul className="mt-3.5 space-y-2.5 text-xs text-[#A1A1AA]">
+        <ul className="mt-3.5 space-y-2.5 text-xs text-[#464742]">
           <li className="flex items-start gap-2">
-            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4ADE80]" aria-hidden="true" />
+            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2D6A4F]" aria-hidden="true" />
             <span>Place the camera far enough away to keep your full body visible.</span>
           </li>
           <li className="flex items-start gap-2">
-            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4ADE80]" aria-hidden="true" />
+            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2D6A4F]" aria-hidden="true" />
             <span>Use a well-lit space and keep the camera steady on a flat surface.</span>
           </li>
           <li className="flex items-start gap-2">
-            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#4ADE80]" aria-hidden="true" />
+            <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#2D6A4F]" aria-hidden="true" />
             <span>{cameraAngleText}.</span>
           </li>
         </ul>

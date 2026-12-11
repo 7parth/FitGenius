@@ -67,24 +67,18 @@ export function PoseStudioCenterCard({ latestPose, recommendedExercises }: PoseS
 
   const statusTone =
     scoreVal == null
-      ? 'text-[#93D5FF]'
+      ? 'text-[#1D3557]'
       : scoreVal >= 85
-        ? 'text-emerald-400'
+        ? 'text-[#2D6A4F]'
         : scoreVal >= 70
-          ? 'text-[#93D5FF]'
-          : 'text-amber-300'
+          ? 'text-[#1D3557]'
+          : 'text-[#9E472A]'
 
   return (
     <section
       aria-label="Pose Tracker Studio"
-      className="glass-card rounded-[26px] p-5 h-full flex flex-col justify-between gap-4 relative overflow-hidden"
+      className="rounded-[6px] border border-[#E8E6DC] bg-[#FDF8F7] p-5 h-full flex flex-col justify-between gap-4 relative overflow-hidden"
     >
-      {/* Ambient spotlight behind figure */}
-      <div
-        className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-80 rounded-full bg-[#38BDF8]/[0.09] blur-3xl"
-        aria-hidden="true"
-      />
-
       {/* Top Segmented View Tabs + Live Toggle */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
@@ -99,26 +93,26 @@ export function PoseStudioCenterCard({ latestPose, recommendedExercises }: PoseS
             }}
             aria-label="Anatomical view"
             size="sm"
-            radius={20}
-            trackColor="#222735"
-            thumbColor="#93D5FF"
-            textColor="#A2ACBE"
-            activeTextColor="#0D1724"
+            radius={4}
+            trackColor="#F0EEE6"
+            thumbColor="#141413"
+            textColor="#5E5F5C"
+            activeTextColor="#FFFFFF"
           />
         </div>
 
         <button
           type="button"
           onClick={() => setLiveMode((v) => !v)}
-          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[12px] font-semibold border transition-all ${
+          className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-[12px] font-medium border transition-colors ${
             liveMode
-              ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40'
-              : 'bg-white/[0.05] text-[#93D5FF] border-white/[0.1] hover:bg-white/[0.1]'
+              ? 'bg-[#E8F2EC] text-[#2D6A4F] border-[#2D6A4F]'
+              : 'bg-[#FAF9F5] text-[#1C1B1B] border-[#C7C7C0] hover:bg-[#E3DACC]'
           }`}
         >
           <span
             className={`w-2 h-2 rounded-full ${
-              liveMode ? 'bg-emerald-400 animate-pulse' : 'bg-[#93D5FF]'
+              liveMode ? 'bg-[#10B981]' : 'bg-[#D97757]'
             }`}
             aria-hidden="true"
           />
@@ -131,7 +125,7 @@ export function PoseStudioCenterCard({ latestPose, recommendedExercises }: PoseS
         <div className="relative z-10 flex-1 flex flex-col justify-center">
           <Suspense
             fallback={
-              <div className="h-72 flex items-center justify-center text-sm text-[#9BA5B8]">
+              <div className="h-72 flex items-center justify-center text-sm text-[#5E5F5C]">
                 Loading on-device pose engine…
               </div>
             }
@@ -146,7 +140,7 @@ export function PoseStudioCenterCard({ latestPose, recommendedExercises }: PoseS
       ) : (
         <Suspense
           fallback={
-            <div className="h-[340px] grid place-items-center text-sm text-slate-400">
+            <div className="h-[340px] grid place-items-center text-sm text-[#5E5F5C]">
               Loading anatomy viewer…
             </div>
           }
@@ -162,11 +156,11 @@ export function PoseStudioCenterCard({ latestPose, recommendedExercises }: PoseS
       )}
 
       {/* Bottom Footer Action Strip */}
-      <div className="relative z-10 flex items-center justify-between gap-2 pt-3 border-t border-white/[0.07]">
-        <p className="text-[12px] text-[#9BA5B8] truncate">
+      <div className="relative z-10 flex items-center justify-between gap-2 pt-3 border-t border-[#E8E6DC]">
+        <p className="text-[12px] text-[#464742] truncate">
           {latestPose ? (
             <>
-              <span className={statusTone}>
+              <span className={`font-semibold ${statusTone}`}>
                 {statusLabel}
                 {scoreVal != null && ` · ${scoreVal}%`}
               </span>{' '}
@@ -178,7 +172,7 @@ export function PoseStudioCenterCard({ latestPose, recommendedExercises }: PoseS
         </p>
         <Link
           to="/workout/pose"
-          className="shrink-0 px-3.5 py-1.5 rounded-full bg-gradient-to-r from-[#93D5FF] to-[#5CE1E6] text-[#0D131E] text-[12px] font-semibold hover:brightness-110 transition-all"
+          className="shrink-0 px-3.5 py-1.5 rounded-[2px] bg-[#141413] text-white text-[12px] font-semibold hover:bg-[#313030] transition-colors"
         >
           Open Studio →
         </Link>

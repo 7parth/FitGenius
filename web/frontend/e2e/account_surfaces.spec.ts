@@ -496,12 +496,12 @@ test('coach studio sends a message, renders the reply, and lists the conversatio
 
   await page.goto('/coach')
   await expect(page.getByRole('heading', { name: 'Your AI Coach' })).toBeVisible()
-  await expect(page.getByLabel('50% of today’s calorie target logged')).toBeVisible()
+  await expect(page.getByLabel('Coaching conversation')).toBeVisible()
   await page.getByRole('button', { name: 'Session telemetry log' }).click()
   await expect(page.getByRole('dialog').getByText(/groq · openai.*healthy/i)).toBeVisible()
   await page.getByRole('button', { name: 'Close modal' }).click()
 
-  const draft = page.getByRole('textbox', { name: 'Message Coach FitGenius' })
+  const draft = page.getByRole('textbox', { name: 'Prompt' })
   await draft.fill('Help me squat')
   await draft.press('Shift+Enter')
   await draft.pressSequentially('with knee discomfort')

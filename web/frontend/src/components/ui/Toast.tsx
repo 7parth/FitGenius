@@ -47,10 +47,10 @@ const icons = {
 }
 
 const styles = {
-  success: 'border-emerald-500/40 bg-emerald-900/30 text-emerald-200',
-  error: 'border-red-500/40 bg-red-900/30 text-red-200',
-  warning: 'border-amber-500/40 bg-amber-900/30 text-amber-200',
-  info: 'border-blue-500/40 bg-blue-900/30 text-blue-200',
+  success: 'border-[#2D6A4F] bg-[#EDF5F0] text-[#1C1B1B]',
+  error: 'border-[#BA1A1A] bg-[#FFDAD6] text-[#93000A]',
+  warning: 'border-[#D97757] bg-[#FDF8F7] text-[#1C1B1B]',
+  info: 'border-[#C7C7C0] bg-[#F0EEE6] text-[#1C1B1B]',
 }
 
 function ToastItem({ toast }: { toast: Toast }) {
@@ -68,8 +68,8 @@ function ToastItem({ toast }: { toast: Toast }) {
       role="alert"
       aria-live="polite"
       className={cn(
-        'flex items-start gap-3 rounded-xl border px-4 py-3 shadow-lg text-sm',
-        'animate-slide-in-right backdrop-blur-sm',
+        'flex items-start gap-3 rounded-[4px] border px-4 py-3 text-sm',
+        'animate-slide-in-right',
         styles[toast.type]
       )}
     >
@@ -77,7 +77,7 @@ function ToastItem({ toast }: { toast: Toast }) {
       <span className="flex-1">{toast.message}</span>
       <button
         onClick={() => remove(toast.id)}
-        className="ml-2 rounded-full p-0.5 hover:bg-white/10 transition-colors"
+        className="ml-2 rounded-[2px] p-0.5 hover:bg-[#141413]/10 transition-colors"
         aria-label="Dismiss notification"
       >
         <X className="h-4 w-4" aria-hidden="true" />

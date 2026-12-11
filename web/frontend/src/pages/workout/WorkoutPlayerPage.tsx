@@ -119,36 +119,36 @@ export default function WorkoutPlayerPage() {
   }
 
   return (
-    <div className="flex flex-col w-full max-w-4xl mx-auto pb-16 space-y-6">
+    <div className="flex flex-col w-full max-w-4xl mx-auto pb-16 space-y-6 text-[#1C1B1B]">
       {/* Live Session Player Header Card */}
-      <header className="rounded-2xl bg-surface-container-low border border-outline-variant/30 p-6 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <header className="rounded-[6px] bg-[#F0EEE6] border border-[#E8E6DC] p-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
-          <div className="w-12 h-12 rounded-xl bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+          <div className="w-12 h-12 rounded-[6px] bg-[#141413] text-[#D97757] flex items-center justify-center shrink-0">
             <span className="material-symbols-outlined text-2xl" aria-hidden="true">fitness_center</span>
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="px-2.5 py-0.5 rounded-full bg-primary-container text-on-primary-container text-label-sm font-semibold uppercase tracking-wide">
+              <span className="px-2.5 py-0.5 rounded-[4px] bg-[#E8F2EC] border border-[#2D6A4F]/30 text-[#2D6A4F] font-mono text-[11px] font-medium uppercase tracking-wide">
                 LIVE SESSION
               </span>
-              <span className="text-label-sm text-on-surface-variant">
+              <span className="font-mono text-xs text-[#5E5F5C]">
                 {exercises.length} exercises
               </span>
             </div>
-            <h1 className="font-display text-headline-lg text-on-surface mt-1">{session.name}</h1>
+            <h1 className="font-display text-2xl sm:text-[28px] font-semibold text-[#141413] mt-1">{session.name}</h1>
           </div>
         </div>
 
         {/* Elapsed Timer */}
-        <div className="flex items-center gap-3 self-start md:self-auto bg-surface-container px-4 py-2.5 rounded-xl border border-outline-variant/30 tabular-nums">
-          <span className="w-2 h-2 rounded-full bg-secondary animate-pulse" aria-hidden="true" />
-          <span className="font-display text-headline-md text-primary font-mono">
+        <div className="flex items-center gap-3 self-start md:self-auto bg-[#FDF8F7] px-4 py-2.5 rounded-[4px] border border-[#C7C7C0] tabular-nums">
+          <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" aria-hidden="true" />
+          <span className="font-mono text-xl font-semibold text-[#141413]">
             {formatDuration(elapsed)}
           </span>
           <button
             type="button"
             onClick={() => setRunning((r) => !r)}
-            className="p-1.5 rounded-lg bg-surface-container-high hover:bg-surface-container-highest text-on-surface transition-colors"
+            className="p-1.5 rounded-[2px] bg-[#F0EEE6] hover:bg-[#E3DACC] text-[#141413] transition-colors"
             title={running ? 'Pause Timer' : 'Resume Timer'}
             aria-label={running ? 'Pause timer' : 'Resume timer'}
           >
@@ -172,10 +172,10 @@ export default function WorkoutPlayerPage() {
             <article
               key={se.id}
               role="listitem"
-              className={`rounded-2xl transition-all duration-200 overflow-hidden border ${
+              className={`rounded-[6px] transition-colors duration-200 overflow-hidden border ${
                 isActive
-                  ? 'bg-surface-container-low border-primary/45 shadow-[0_4px_24px_rgba(0,240,255,0.12)]'
-                  : 'bg-surface-container-low/80 border-outline-variant/25 hover:border-outline-variant/50'
+                  ? 'bg-[#FDF8F7] border-[#D97757]'
+                  : 'bg-[#F0EEE6] border-[#E8E6DC] hover:border-[#C7C7C0]'
               }`}
             >
               {/* Accordion Trigger */}
@@ -187,21 +187,21 @@ export default function WorkoutPlayerPage() {
               >
                 <div className="flex items-center gap-4 min-w-0">
                   <div
-                    className={`w-10 h-10 rounded-xl flex items-center justify-center font-mono text-sm font-bold shrink-0 ${
+                    className={`w-10 h-10 rounded-[4px] flex items-center justify-center font-mono text-sm font-semibold shrink-0 ${
                       isDone
-                        ? 'bg-secondary-container text-on-secondary-container'
+                        ? 'bg-[#E8F2EC] text-[#2D6A4F] border border-[#2D6A4F]/30'
                         : isActive
-                        ? 'bg-primary text-on-primary shadow-[0_0_12px_rgba(0,240,255,0.35)]'
-                        : 'bg-surface-container text-on-surface-variant'
+                        ? 'bg-[#141413] text-[#FAF9F5]'
+                        : 'bg-[#E3DACC] text-[#464742]'
                     }`}
                   >
                     {isDone ? '✓' : idx + 1}
                   </div>
                   <div className="min-w-0">
-                    <h3 className="font-headline text-title-lg text-on-surface truncate">
+                    <h3 className="font-display text-lg font-semibold text-[#141413] truncate">
                       {se.exercise?.name}
                     </h3>
-                    <p className="text-body-sm text-on-surface-variant mt-0.5 tabular-nums">
+                    <p className="font-mono text-xs text-[#5E5F5C] mt-0.5 tabular-nums">
                       {se.planned_sets} sets ×{' '}
                       {se.planned_reps ? `${se.planned_reps} reps` : `${se.planned_duration_seconds}s`} ·
                       Rest: {se.rest_seconds}s
@@ -212,15 +212,15 @@ export default function WorkoutPlayerPage() {
 
                 <div className="flex items-center gap-3 shrink-0">
                   <span
-                    className={`px-2.5 py-1 rounded-full text-label-sm font-semibold tabular-nums ${
+                    className={`px-2.5 py-1 rounded-[4px] font-mono text-xs font-medium tabular-nums ${
                       isDone
-                        ? 'bg-secondary-container text-on-secondary-container'
-                        : 'bg-surface-container text-on-surface-variant'
+                        ? 'bg-[#E8F2EC] text-[#2D6A4F]'
+                        : 'bg-[#E3DACC] text-[#464742]'
                     }`}
                   >
                     {doneCount} / {totalSets} Sets
                   </span>
-                  <span className="material-symbols-outlined text-on-surface-variant" aria-hidden="true">
+                  <span className="material-symbols-outlined text-[#5E5F5C]" aria-hidden="true">
                     {isActive ? 'expand_less' : 'expand_more'}
                   </span>
                 </div>
@@ -228,7 +228,7 @@ export default function WorkoutPlayerPage() {
 
               {/* Expanded Set Matrix & Tools */}
               {isActive && (
-                <div className="px-5 pb-5 space-y-3 pt-3 border-t border-outline-variant/25">
+                <div className="px-5 pb-5 space-y-3 pt-3 border-t border-[#E8E6DC]">
                   <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
                     <button
                       type="button"
@@ -241,9 +241,9 @@ export default function WorkoutPlayerPage() {
                           setSwapExerciseId(se.exercise_id)
                         }
                       }}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-label-sm font-medium text-on-surface"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] border border-[#C7C7C0] bg-[#FAF9F5] hover:bg-[#E3DACC] text-xs font-medium text-[#141413]"
                     >
-                      <span className="material-symbols-outlined text-base text-primary" aria-hidden="true">
+                      <span className="material-symbols-outlined text-base text-[#9E472A]" aria-hidden="true">
                         swap_horiz
                       </span>
                       <span>{isSwapping ? 'Close alternatives' : 'Swap Exercise'}</span>
@@ -252,9 +252,9 @@ export default function WorkoutPlayerPage() {
                     {se.exercise?.supports_pose_analysis && (
                       <Link
                         to="/workout/pose"
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-primary-container text-on-primary-container text-label-sm font-medium"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[2px] bg-[#141413] hover:bg-[#313030] text-[#FAF9F5] text-xs font-medium"
                       >
-                        <span className="material-symbols-outlined text-sm" aria-hidden="true">videocam</span>
+                        <span className="material-symbols-outlined text-sm text-[#D97757]" aria-hidden="true">videocam</span>
                         <span>Open Pose Tracker</span>
                       </Link>
                     )}
@@ -262,14 +262,14 @@ export default function WorkoutPlayerPage() {
 
                   {/* Swap Exercise Drawer */}
                   {isSwapping && (
-                    <div className="rounded-xl bg-surface-container border border-outline-variant/30 p-3 space-y-2">
-                      <p className="text-label-sm text-on-surface-variant uppercase font-medium">
+                    <div className="rounded-[4px] bg-[#F0EEE6] border border-[#E8E6DC] p-3 space-y-2">
+                      <p className="font-mono text-[11px] text-[#5E5F5C] uppercase font-medium">
                         Select replacement exercise
                       </p>
                       {alternativesQuery.isLoading ? (
-                        <p className="text-body-sm text-on-surface-variant">Loading alternatives…</p>
+                        <p className="text-xs text-[#5E5F5C]">Loading alternatives…</p>
                       ) : !alternativesQuery.data?.length ? (
-                        <p className="text-body-sm text-on-surface-variant">
+                        <p className="text-xs text-[#5E5F5C]">
                           No direct alternatives found for this exercise.
                         </p>
                       ) : (
@@ -282,7 +282,7 @@ export default function WorkoutPlayerPage() {
                               onClick={() =>
                                 swapMutation.mutate({ seId: se.id, newExerciseId: alt.id })
                               }
-                              className="px-3 py-1.5 rounded-lg bg-surface-container-high hover:border-primary/40 border border-outline-variant/25 text-body-sm text-on-surface"
+                              className="px-3 py-1.5 rounded-[2px] bg-[#FAF9F5] hover:bg-[#E3DACC] hover:border-[#D97757] border border-[#C7C7C0] text-xs text-[#141413]"
                             >
                               {alt.name}
                             </button>
@@ -293,7 +293,7 @@ export default function WorkoutPlayerPage() {
                   )}
 
                   {/* Column Headers */}
-                  <div className="grid grid-cols-12 gap-2 text-on-surface-variant text-label-sm uppercase tracking-wider px-3">
+                  <div className="grid grid-cols-12 gap-2 text-[#5E5F5C] font-mono text-[11px] uppercase tracking-wider px-3">
                     <span className="col-span-2">Set #</span>
                     <span className="col-span-3">Reps</span>
                     <span className="col-span-3">Weight kg</span>
@@ -309,13 +309,13 @@ export default function WorkoutPlayerPage() {
                     return (
                       <div
                         key={setNum}
-                        className={`grid grid-cols-12 items-center gap-2 p-3 rounded-xl transition-colors ${
+                        className={`grid grid-cols-12 items-center gap-2 p-3 rounded-[4px] transition-colors ${
                           isLogged
-                            ? 'bg-secondary-container/30 border border-secondary/30'
-                            : 'bg-surface-container border border-outline-variant/25'
+                            ? 'bg-[#E8F2EC] border border-[#2D6A4F]/30'
+                            : 'bg-[#FAF9F5] border border-[#E8E6DC]'
                         }`}
                       >
-                        <span className="col-span-2 font-mono text-body-sm text-on-surface font-semibold">
+                        <span className="col-span-2 font-mono text-xs text-[#141413] font-semibold">
                           Set {setNum}
                         </span>
 
@@ -331,7 +331,7 @@ export default function WorkoutPlayerPage() {
                                 [key]: { ...inputs, reps: e.target.value },
                               }))
                             }
-                            className="w-full px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface text-body-sm font-mono border border-outline-variant/30 focus:outline-none focus:ring-1 focus:ring-primary"
+                            className="w-full px-3 py-1.5 rounded-[4px] bg-[#FDF8F7] text-[#1C1B1B] text-xs font-mono border border-[#C7C7C0] focus:outline-none focus:border-[#D97757]"
                             disabled={isLogged}
                           />
                         </div>
@@ -348,7 +348,7 @@ export default function WorkoutPlayerPage() {
                                 [key]: { ...inputs, weight: e.target.value },
                               }))
                             }
-                            className="w-full px-3 py-1.5 rounded-lg bg-surface-container-high text-on-surface text-body-sm font-mono border border-outline-variant/30 focus:outline-none focus:ring-1 focus:ring-primary"
+                            className="w-full px-3 py-1.5 rounded-[4px] bg-[#FDF8F7] text-[#1C1B1B] text-xs font-mono border border-[#C7C7C0] focus:outline-none focus:border-[#D97757]"
                             disabled={isLogged}
                           />
                         </div>
@@ -363,7 +363,7 @@ export default function WorkoutPlayerPage() {
                                 [key]: { ...inputs, rpe: e.target.value },
                               }))
                             }
-                            className="w-full px-2 py-1.5 rounded-lg bg-surface-container-high text-on-surface text-body-sm font-mono border border-outline-variant/30 focus:outline-none focus:ring-1 focus:ring-primary"
+                            className="w-full px-2 py-1.5 rounded-[4px] bg-[#FDF8F7] text-[#1C1B1B] text-xs font-mono border border-[#C7C7C0] focus:outline-none focus:border-[#D97757]"
                             disabled={isLogged}
                           >
                             <option value="">RPE</option>
@@ -377,7 +377,7 @@ export default function WorkoutPlayerPage() {
 
                         <div className="col-span-2 flex justify-end">
                           {isLogged ? (
-                            <span className="inline-flex items-center gap-1 text-secondary text-label-sm font-semibold">
+                            <span className="inline-flex items-center gap-1 text-[#2D6A4F] text-xs font-medium">
                               <span className="material-symbols-outlined text-base" aria-hidden="true">
                                 check_circle
                               </span>
@@ -388,7 +388,7 @@ export default function WorkoutPlayerPage() {
                               type="button"
                               onClick={() => logSet(se.id, setNum)}
                               disabled={logSetMutation.isPending}
-                              className="px-3 py-1.5 rounded-lg bg-primary text-on-primary text-label-sm font-bold hover:brightness-110 transition-all"
+                              className="px-3 py-1.5 rounded-[2px] bg-[#141413] hover:bg-[#313030] text-[#FAF9F5] text-xs font-medium transition-colors"
                             >
                               Log
                             </button>
@@ -402,7 +402,7 @@ export default function WorkoutPlayerPage() {
                     <button
                       type="button"
                       onClick={() => setActiveExIdx(idx + 1)}
-                      className="w-full py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest text-primary font-medium text-label-lg transition-colors flex items-center justify-center gap-1.5 mt-2"
+                      className="w-full py-2.5 rounded-[2px] border border-[#C7C7C0] bg-[#F0EEE6] hover:bg-[#E3DACC] text-[#141413] font-medium text-xs transition-colors flex items-center justify-center gap-1.5 mt-2"
                     >
                       <span>Next Exercise: {exercises[idx + 1]?.exercise?.name}</span>
                       <span className="material-symbols-outlined text-base" aria-hidden="true">
@@ -426,7 +426,7 @@ export default function WorkoutPlayerPage() {
               abandonMutation.mutate()
             }
           }}
-          className="w-full sm:w-auto px-5 py-3 rounded-xl bg-surface-container-low border border-outline-variant/30 text-on-error hover:bg-error-container/50 transition-colors text-label-lg font-medium flex items-center justify-center gap-2"
+          className="w-full sm:w-auto px-5 py-3 rounded-[2px] bg-[#FFDAD6] border border-[#BA1A1A]/30 text-[#93000A] hover:bg-[#BA1A1A] hover:text-[#FFFFFF] transition-colors text-sm font-medium flex items-center justify-center gap-2"
         >
           <span className="material-symbols-outlined text-lg" aria-hidden="true">stop</span>
           <span>Abandon Session</span>
@@ -436,9 +436,9 @@ export default function WorkoutPlayerPage() {
           type="button"
           onClick={() => completeMutation.mutate()}
           disabled={completeMutation.isPending}
-          className="flex-1 w-full py-3.5 px-6 rounded-xl bg-primary text-on-primary font-bold text-title-lg flex items-center justify-center gap-2 shadow-[0_0_24px_rgba(0,240,255,0.28)] hover:brightness-110 transition-all"
+          className="flex-1 w-full py-3.5 px-6 rounded-[2px] bg-[#141413] hover:bg-[#313030] text-[#FAF9F5] font-medium text-base flex items-center justify-center gap-2 transition-colors"
         >
-          <span className="material-symbols-outlined text-2xl font-bold" aria-hidden="true">
+          <span className="material-symbols-outlined text-xl text-[#D97757]" aria-hidden="true">
             check_circle
           </span>
           <span>{completeMutation.isPending ? 'Completing…' : 'Complete Workout Protocol'}</span>

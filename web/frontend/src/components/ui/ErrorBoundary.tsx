@@ -26,12 +26,12 @@ export class ErrorBoundary extends Component<Props, State> {
       if (this.props.fallback) return this.props.fallback
       return (
         <div className="flex flex-col items-center justify-center min-h-[300px] gap-4 p-8" role="alert">
-          <div className="rounded-2xl bg-red-900/20 p-5">
-            <AlertTriangle className="h-10 w-10 text-red-400" aria-hidden="true" />
+          <div className="rounded-[6px] bg-[#FFDAD6] border border-[#BA1A1A]/30 p-5">
+            <AlertTriangle className="h-10 w-10 text-[#BA1A1A]" aria-hidden="true" />
           </div>
           <div className="text-center">
-            <h3 className="text-base font-semibold text-gray-100 mb-2">Something went wrong</h3>
-            <p className="text-sm text-gray-400">{this.state.error?.message || 'An unexpected error occurred'}</p>
+            <h3 className="text-base font-semibold text-[#1C1B1B] mb-2">Something went wrong</h3>
+            <p className="text-sm text-[#464742]">{this.state.error?.message || 'An unexpected error occurred'}</p>
           </div>
           <button
             className="btn-secondary flex items-center gap-2"

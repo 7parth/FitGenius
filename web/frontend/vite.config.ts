@@ -13,8 +13,8 @@ export default defineConfig({
         name: 'FitGenius - AI Fitness for Everyone',
         short_name: 'FitGenius',
         description: 'Accessible AI-powered fitness and wellness platform',
-        theme_color: '#6366f1',
-        background_color: '#0f0f1a',
+        theme_color: '#141413',
+        background_color: '#FAF9F5',
         display: 'standalone',
         icons: [
           { src: 'icons/icon-192x192.png', sizes: '192x192', type: 'image/png' },

@@ -1,16 +1,16 @@
 .rubber-segment {
-  --rs-track: #1c212e;
-  --rs-thumb: #93d5ff;
-  --rs-ink: #aab4c6;
-  --rs-ink-active: #0d1724;
-  --rs-radius: 12px;
+  --rs-track: #F0EEE6;
+  --rs-thumb: #141413;
+  --rs-ink: #5E5F5C;
+  --rs-ink-active: #FFFFFF;
+  --rs-radius: 4px;
   --rs-inset: 3px;
-  --rs-thumb-radius: 9px;
+  --rs-thumb-radius: 2px;
   --rs-h: 36px;
   --rs-font: 13px;
   --rs-pad: 14px;
   --rs-min: 44px;
-  --rs-idle: 0.76;
+  --rs-idle: 0.85;
   --rs-hover: 1;
   --rs-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
 
@@ -22,7 +22,7 @@
   padding: var(--rs-inset);
   border-radius: var(--rs-radius);
   background: var(--rs-track);
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 7%);
+  box-shadow: inset 0 0 0 1px #E8E6DC;
   font-family: inherit;
   touch-action: pan-y;
   user-select: none;

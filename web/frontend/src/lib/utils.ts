@@ -50,10 +50,10 @@ export function capitalize(str: string): string {
 
 export function difficultyColor(difficulty: string): string {
   switch (difficulty) {
-    case 'beginner': return 'text-emerald-400'
-    case 'intermediate': return 'text-amber-400'
-    case 'advanced': return 'text-red-400'
-    default: return 'text-gray-400'
+    case 'beginner': return 'text-[#2D6A4F]'
+    case 'intermediate': return 'text-[#9E472A]'
+    case 'advanced': return 'text-[#BA1A1A]'
+    default: return 'text-[#5E5F5C]'
   }
 }
 
@@ -68,22 +68,22 @@ export function difficultyBadgeClass(difficulty: string): string {
 
 export function categoryColor(category: string): string {
   const colors: Record<string, string> = {
-    strength: 'text-blue-400',
-    cardio: 'text-orange-400',
-    flexibility: 'text-purple-400',
-    balance: 'text-cyan-400',
-    rehabilitation: 'text-green-400',
+    strength: 'text-[#1D3557]',
+    cardio: 'text-[#9E472A]',
+    flexibility: 'text-[#6C584C]',
+    balance: 'text-[#141413]',
+    rehabilitation: 'text-[#2D6A4F]',
   }
-  return colors[category] || 'text-gray-400'
+  return colors[category] || 'text-[#5E5F5C]'
 }
 
 export function badgeTierColor(tier: string): string {
   switch (tier) {
-    case 'bronze': return 'text-amber-600 bg-amber-600/20 border-amber-600/40'
-    case 'silver': return 'text-gray-300 bg-gray-500/20 border-gray-500/40'
-    case 'gold': return 'text-yellow-400 bg-yellow-400/20 border-yellow-400/40'
-    case 'platinum': return 'text-cyan-300 bg-cyan-400/20 border-cyan-400/40'
-    default: return 'text-gray-400 bg-gray-700 border-gray-600'
+    case 'bronze': return 'text-[#6C584C] bg-[#F1EDEC] border-[#C7C7C0]'
+    case 'silver': return 'text-[#464742] bg-[#EBE7E6] border-[#C7C7C0]'
+    case 'gold': return 'text-[#78350F] bg-[#FEF3C7] border-[#F59E0B]/40'
+    case 'platinum': return 'text-[#1D3557] bg-[#E8ECEF] border-[#1D3557]/30'
+    default: return 'text-[#464742] bg-[#F0EEE6] border-[#E8E6DC]'
   }
 }
 

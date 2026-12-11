@@ -102,16 +102,44 @@ test('scroll alone advances and reverses the shared 3D stage', async ({ page }) 
   expect(first.equals(await canvas.screenshot())).toBe(false)
 })
 
-test('closing chapter loads the contour terrain and keeps registration accessible', async ({page}) => {
+test('contour terrain covers the landing page and keeps registration accessible', async ({page}, testInfo) => {
   await page.goto('/')
-  const terrain = page.locator('#join canvas.topography-canvas')
-  await expect(terrain).toHaveCount(0)
-  await page.locator('#join').scrollIntoViewIfNeeded()
+  const terrain = page.locator('.bio > .terrain-backdrop canvas.topography-canvas')
   await expect(terrain).toBeVisible()
   await expect.poll(() => terrain.evaluate((node: HTMLCanvasElement) => {
     const gl = node.getContext('webgl2')
-    return !!gl && !!gl.getParameter(gl.CURRENT_PROGRAM) && node.width > 1
+    return !!gl && !!gl.getParameter(gl.CURRENT_PROGRAM) && node.width > 1 && node.height > 1
   })).toBe(true)
+  const checkCoverage = () => terrain.evaluate((node: HTMLCanvasElement) => {
+    const rect = node.getBoundingClientRect()
+    return {
+      left: rect.left,
+      top: rect.top,
+      right: rect.right,
+      bottom: rect.bottom,
+      vw: window.innerWidth,
+      vh: window.innerHeight,
+      overflow: document.documentElement.scrollWidth <= window.innerWidth,
+    }
+  })
+  const topLayout = await checkCoverage()
+  expect(topLayout.left).toBeLessThanOrEqual(2)
+  expect(topLayout.top).toBeLessThanOrEqual(2)
+  expect(topLayout.right).toBeGreaterThanOrEqual(topLayout.vw - 2)
+  expect(topLayout.bottom).toBeGreaterThanOrEqual(topLayout.vh - 2)
+  expect(topLayout.overflow).toBeTruthy()
+  await page.screenshot({ path: testInfo.outputPath('hero-terrain.png') })
+
+  await page.locator('#join').scrollIntoViewIfNeeded()
+  await expect(terrain).toBeVisible()
+  const joinLayout = await checkCoverage()
+  expect(joinLayout.left).toBeLessThanOrEqual(2)
+  expect(joinLayout.top).toBeLessThanOrEqual(2)
+  expect(joinLayout.right).toBeGreaterThanOrEqual(joinLayout.vw - 2)
+  expect(joinLayout.bottom).toBeGreaterThanOrEqual(joinLayout.vh - 2)
+  expect(joinLayout.overflow).toBeTruthy()
+  await page.screenshot({ path: testInfo.outputPath('join-terrain.png') })
+
   await page.getByRole('link', {name:'Create Your FitGenius Account'}).click()
   await expect(page).toHaveURL(/register$/)
 })

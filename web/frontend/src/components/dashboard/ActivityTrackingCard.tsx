@@ -92,21 +92,21 @@ export function ActivityTrackingCard({
   return (
     <section
       aria-label="Activity Tracking"
-      className="glass-card rounded-[26px] p-5 md:p-6 flex flex-col justify-between gap-5"
+      className="rounded-[6px] border border-[#E8E6DC] bg-[#F0EEE6] p-5 md:p-6 flex flex-col justify-between gap-5"
     >
-      {/* Top Bar: Title + Metric Tabs + 1W/1M/3M Pills */}
+      {/* Top Bar: Title + Metric Tabs + 1W/1M/3M Segment */}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-3">
-          <span className="w-9 h-9 rounded-xl bg-[#93D5FF]/15 text-[#93D5FF] flex items-center justify-center">
+          <span className="w-9 h-9 rounded-[4px] bg-[#FAF9F5] border border-[#E8E6DC] text-[#D97757] flex items-center justify-center">
             <span className="material-symbols-outlined text-lg" aria-hidden="true">
               bar_chart
             </span>
           </span>
           <div>
-            <h2 className="font-display text-lg font-bold text-white leading-tight">
+            <h2 className="text-lg font-bold text-[#141413] leading-tight">
               Activity Tracking
             </h2>
-            <p className="text-[12px] text-[#8E98AB]">{activeWindow}</p>
+            <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#87867F]">{activeWindow}</p>
           </div>
         </div>
 
@@ -117,11 +117,11 @@ export function ActivityTrackingCard({
             onChange={(value) => setMetric(value as ActivityMetric)}
             aria-label="Activity metric"
             size="sm"
-            radius={18}
-            trackColor="#1C212E"
-            thumbColor="#93D5FF"
-            textColor="#AAB4C6"
-            activeTextColor="#0D1724"
+            radius={4}
+            trackColor="#FAF9F5"
+            thumbColor="#141413"
+            textColor="#5E5F5C"
+            activeTextColor="#FFFFFF"
           />
 
           <RubberSegment
@@ -130,11 +130,11 @@ export function ActivityTrackingCard({
             onChange={(value) => setPeriod(value as Timeframe)}
             aria-label="Activity timeframe"
             size="sm"
-            radius={18}
-            trackColor="#1C212E"
-            thumbColor="#93D5FF"
-            textColor="#AAB4C6"
-            activeTextColor="#0D1724"
+            radius={4}
+            trackColor="#FAF9F5"
+            thumbColor="#141413"
+            textColor="#5E5F5C"
+            activeTextColor="#FFFFFF"
           />
         </div>
       </div>
@@ -143,62 +143,62 @@ export function ActivityTrackingCard({
       <div className="grid grid-cols-1 md:grid-cols-12 gap-5 items-center">
         <div className="md:col-span-3 flex md:flex-col justify-between md:justify-start gap-4 tabular-nums">
           <div>
-            <p className="text-[12px] text-[#8E98AB]">Workouts This Week</p>
-            <p className="font-display text-2xl font-bold text-white mt-0.5">
+            <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#87867F]">Workouts This Week</p>
+            <p className="text-2xl font-bold text-[#141413] mt-0.5">
               {sessionsThisWeek}
-              <span className="text-[12px] font-normal text-[#8E98AB] ml-1.5">
+              <span className="text-[12px] font-normal text-[#5E5F5C] ml-1.5">
                 ({totalSessions} total)
               </span>
             </p>
           </div>
 
           <div>
-            <p className="text-[12px] text-[#8E98AB]">Total Time</p>
-            <p className="font-display text-xl font-bold text-white mt-0.5">
+            <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#87867F]">Total Time</p>
+            <p className="text-xl font-bold text-[#141413] mt-0.5">
               {formatTotalHours(totalDurationMinutes)}
             </p>
           </div>
 
           <div>
-            <p className="text-[12px] text-[#8E98AB]">Calories Burned</p>
-            <p className="font-display text-xl font-bold text-white mt-0.5">
+            <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#87867F]">Calories Burned</p>
+            <p className="text-xl font-bold text-[#141413] mt-0.5">
               {formatCompactCalories(totalCalories)}
-              <span className="text-[11px] font-normal text-[#8E98AB] ml-1">kcal</span>
+              <span className="text-[11px] font-normal text-[#5E5F5C] ml-1">kcal</span>
             </p>
           </div>
         </div>
 
-        <div className="md:col-span-9 h-44 relative">
+        <div className="md:col-span-9 h-44 relative rounded-[4px] bg-[#FAF9F5] border border-[#E8E6DC] p-2">
           {isLoading ? (
             <div className="h-full flex items-center justify-center"><LoadingSpinner /></div>
           ) : chartData.length === 0 || !hasNonZero ? (
-            <div className="h-full rounded-2xl bg-white/[0.02] border border-dashed border-white/[0.1] flex flex-col items-center justify-center p-4 text-center gap-2">
-              <p className="text-[13px] font-medium text-[#D6DCE8]">
+            <div className="h-full flex flex-col items-center justify-center p-4 text-center gap-2">
+              <p className="text-[13px] font-medium text-[#464742]">
                 No completed workouts logged in this timeframe
               </p>
               <Link
                 to="/workout/recommend"
-                className="text-[12px] font-semibold text-[#93D5FF] hover:underline"
+                className="text-[12px] font-semibold text-[#141413] underline decoration-[#D97757] underline-offset-4"
               >
                 Start a workout to chart activity →
               </Link>
             </div>
           ) : (
             <>
-              <div className="absolute right-2 top-0 z-10 pointer-events-none px-2.5 py-1 rounded-full bg-[#242A3A]/95 border border-white/[0.12] text-[11px] font-semibold text-white tabular-nums shadow-md">
+              <div className="absolute right-3 top-2 z-10 pointer-events-none px-2.5 py-0.5 rounded-[2px] bg-[#141413] text-[11px] font-mono font-medium text-[#FAF9F5] tabular-nums">
                 Peak ({peakPoint.label}): {peakPoint.value} {unit}
               </div>
               <ResponsiveContainer width="100%" height="100%">
                 <AreaChart data={chartData} margin={{ top: 24, right: 8, left: 4, bottom: 0 }}>
                   <defs>
                     <linearGradient id="activitySplineFill" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#7CC8FA" stopOpacity={0.36} />
-                      <stop offset="95%" stopColor="#7CC8FA" stopOpacity={0} />
+                      <stop offset="5%" stopColor="#1D3557" stopOpacity={0.18} />
+                      <stop offset="95%" stopColor="#1D3557" stopOpacity={0} />
                     </linearGradient>
                   </defs>
                   <XAxis
                     dataKey="label"
-                    stroke="#7F899E"
+                    stroke="#87867F"
                     fontSize={11}
                     tickLine={false}
                     axisLine={false}
@@ -206,10 +206,10 @@ export function ActivityTrackingCard({
                   <YAxis hide domain={[0, 'dataMax + 10']} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#191E2B',
-                      borderColor: 'rgba(255,255,255,0.12)',
-                      borderRadius: '14px',
-                      color: '#fff',
+                      backgroundColor: '#FAF9F5',
+                      borderColor: '#C7C7C0',
+                      borderRadius: '4px',
+                      color: '#1C1B1B',
                       fontSize: '12px',
                     }}
                     formatter={(val: number) => [`${val} ${unit}`, 'Output']}
@@ -217,12 +217,12 @@ export function ActivityTrackingCard({
                   <Area
                     type="monotone"
                     dataKey="value"
-                    stroke="#93D5FF"
-                    strokeWidth={2.5}
+                    stroke="#1D3557"
+                    strokeWidth={2.2}
                     fillOpacity={1}
                     fill="url(#activitySplineFill)"
-                    dot={{ r: 3, fill: '#93D5FF', strokeWidth: 0 }}
-                    activeDot={{ r: 5, fill: '#00F0FF', stroke: '#0D131E', strokeWidth: 2 }}
+                    dot={{ r: 3, fill: '#1D3557', strokeWidth: 0 }}
+                    activeDot={{ r: 5, fill: '#D97757', stroke: '#FAF9F5', strokeWidth: 2 }}
                   />
                 </AreaChart>
               </ResponsiveContainer>

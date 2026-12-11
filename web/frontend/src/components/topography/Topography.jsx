@@ -667,7 +667,7 @@ const viewProjection = ({ eye, f, r, u }, aspect, out) => {
 };
 
 const Topography = ({
-  color = '#4f7cff',
+  color = '#ffba46',
   lineCount = 22,
   lineWidth = 1.2,
   majorLines = true,

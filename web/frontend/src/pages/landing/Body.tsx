@@ -11,11 +11,11 @@ export function Body() {
           <path d={outline} />
         </clipPath>
       </defs>
-      <path d={outline} fill="#113645" stroke="#68ddd3" />
+      <path d={outline} fill="#F7F3F2" stroke="#141413" strokeWidth="1.2" />
       <g
         clipPath={"url(#" + id + ")"}
         fill="none"
-        stroke="#54e3d0"
+        stroke="#87867F"
         strokeWidth=".7"
       >
         {Array.from({ length: 60 }, (_, i) => (

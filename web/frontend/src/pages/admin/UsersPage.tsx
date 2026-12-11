@@ -25,14 +25,14 @@ export default function UsersAdminPage() {
   const users: any[] = data?.items ?? []
 
   return (
-    <div className="space-y-5">
-      <div>
-        <h1 className="text-2xl font-bold text-white">Users</h1>
-        <p className="text-gray-400 text-sm mt-1">{data?.total ?? '–'} total users</p>
+    <div className="space-y-5 text-[#1C1B1B]">
+      <div className="border-b border-[#E8E6DC] pb-4">
+        <h1 className="font-display text-3xl font-semibold text-[#141413]">Users</h1>
+        <p className="font-mono text-xs text-[#5E5F5C] mt-1">{data?.total ?? '–'} total users</p>
       </div>
 
       <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" aria-hidden="true" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#87867F]" aria-hidden="true" />
         <input
           value={search}
           onChange={e => { setSearch(e.target.value); setPage(1) }}
@@ -48,32 +48,32 @@ export default function UsersAdminPage() {
         <div className="card overflow-x-auto">
           <table className="w-full text-sm" aria-label="Users table">
             <thead>
-              <tr className="border-b border-surface-700 text-left">
-                <th className="p-4 text-xs font-medium text-gray-500 uppercase tracking-wide">User</th>
-                <th className="p-4 text-xs font-medium text-gray-500 uppercase tracking-wide hidden sm:table-cell">Joined</th>
-                <th className="p-4 text-xs font-medium text-gray-500 uppercase tracking-wide">Role</th>
-                <th className="p-4 text-xs font-medium text-gray-500 uppercase tracking-wide">Status</th>
-                <th className="p-4 text-xs font-medium text-gray-500 uppercase tracking-wide">Actions</th>
+              <tr className="border-b border-[#E8E6DC] text-left">
+                <th className="p-4 font-mono text-xs font-medium text-[#5E5F5C] uppercase tracking-wide">User</th>
+                <th className="p-4 font-mono text-xs font-medium text-[#5E5F5C] uppercase tracking-wide hidden sm:table-cell">Joined</th>
+                <th className="p-4 font-mono text-xs font-medium text-[#5E5F5C] uppercase tracking-wide">Role</th>
+                <th className="p-4 font-mono text-xs font-medium text-[#5E5F5C] uppercase tracking-wide">Status</th>
+                <th className="p-4 font-mono text-xs font-medium text-[#5E5F5C] uppercase tracking-wide">Actions</th>
               </tr>
             </thead>
             <tbody>
               {users.map((u: any) => (
-                <tr key={u.id} className="border-b border-surface-700/50 last:border-0 hover:bg-surface-700/20">
+                <tr key={u.id} className="border-b border-[#E8E6DC] last:border-0 hover:bg-[#FDF8F7]">
                   <td className="p-4">
-                    <p className="font-medium text-white">{u.display_name}</p>
-                    <p className="text-xs text-gray-500">{u.email}</p>
+                    <p className="font-medium text-[#141413]">{u.display_name}</p>
+                    <p className="font-mono text-xs text-[#5E5F5C]">{u.email}</p>
                   </td>
-                  <td className="p-4 text-gray-400 hidden sm:table-cell">{formatDate(u.created_at)}</td>
+                  <td className="p-4 font-mono text-xs text-[#464742] hidden sm:table-cell">{formatDate(u.created_at)}</td>
                   <td className="p-4">
                     <span className={cn(
                       'badge text-xs',
-                      u.role === 'admin' ? 'bg-primary-500/20 text-primary-300' : 'bg-surface-600 text-gray-400'
+                      u.role === 'admin' ? 'bg-[#E3DACC] text-[#9E472A] border border-[#D97757]/35' : 'bg-[#FDF8F7] text-[#464742] border border-[#E8E6DC]'
                     )}>
                       {u.role}
                     </span>
                   </td>
                   <td className="p-4">
-                    <span className={cn('badge text-xs', u.is_active ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300')}>
+                    <span className={cn('badge text-xs', u.is_active ? 'bg-[#E8F2EC] text-[#2D6A4F]' : 'bg-[#FFDAD6] text-[#93000A]')}>
                       {u.is_active ? 'Active' : 'Inactive'}
                     </span>
                   </td>
@@ -86,8 +86,8 @@ export default function UsersAdminPage() {
                         aria-label={u.is_active ? `Deactivate ${u.display_name}` : `Activate ${u.display_name}`}
                       >
                         {u.is_active
-                          ? <UserX className="w-4 h-4 text-red-400" />
-                          : <UserCheck className="w-4 h-4 text-emerald-400" />
+                          ? <UserX className="w-4 h-4 text-[#BA1A1A]" />
+                          : <UserCheck className="w-4 h-4 text-[#2D6A4F]" />
                         }
                       </button>
                       {u.role !== 'admin' && (
@@ -97,7 +97,7 @@ export default function UsersAdminPage() {
                           className="btn-ghost p-1.5"
                           aria-label={`Promote ${u.display_name} to admin`}
                         >
-                          <Shield className="w-4 h-4 text-amber-400" />
+                          <Shield className="w-4 h-4 text-[#9E472A]" />
                         </button>
                       )}
                     </div>
@@ -112,7 +112,7 @@ export default function UsersAdminPage() {
       {data && data.total > 50 && (
         <div className="flex items-center justify-center gap-3" role="navigation" aria-label="Pagination">
           <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="btn-ghost disabled:opacity-40">Previous</button>
-          <span className="text-sm text-gray-400">Page {page}</span>
+          <span className="font-mono text-xs text-[#5E5F5C]">Page {page}</span>
           <button onClick={() => setPage(p => p + 1)} disabled={users.length < 50} className="btn-ghost disabled:opacity-40">Next</button>
         </div>
       )}

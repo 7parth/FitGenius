@@ -151,16 +151,16 @@ export function CreateCatalogFood({
         </>
       )}
       {mutation.isError && (
-        <p role="alert" className="text-rose-300">
+        <p role="alert" className="text-[#BA1A1A]">
           {getErrorMessage(mutation.error)}
         </p>
       )}
       <div className="flex justify-end items-center gap-4">
-        <button type="button" onClick={onCancel}>
+        <button type="button" onClick={onCancel} className="text-[#464742] hover:text-[#141413]">
           Back
         </button>
         <button
-          className="rounded-xl bg-sky-300 px-4 py-2 text-slate-950 disabled:opacity-50"
+          className="rounded-[2px] bg-[#141413] hover:bg-[#313030] px-4 py-2 font-medium text-[#FAF9F5] disabled:opacity-50 transition-colors"
           disabled={mutation.isPending || (recipe && items.length === 0)}
         >
           {mutation.isPending ? 'Saving…' : recipe ? 'Save recipe' : 'Save food'}

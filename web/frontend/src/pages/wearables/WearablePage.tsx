@@ -137,13 +137,13 @@ export default function WearablePage() {
       {/* Header */}
       <header className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
-          <p className="text-label-sm uppercase tracking-wider text-primary font-semibold">
+          <p className="font-mono text-xs uppercase tracking-wider text-[#9E472A] font-medium">
             Recovery &amp; Telemetry
           </p>
-          <h1 className="font-display text-display-lg-mobile md:text-display-lg text-on-surface mt-1">
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#141413] mt-1">
             Wearables &amp; Recovery
           </h1>
-          <p className="text-body-md text-on-surface-variant mt-1">
+          <p className="text-sm text-[#464742] mt-1">
             Log sleep, resting heart rate, HRV, and recovery scores to tailor your daily workout load.
           </p>
         </div>
@@ -153,9 +153,9 @@ export default function WearablePage() {
             type="button"
             onClick={exportCsv}
             disabled={history.length === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/35 text-on-surface text-label-lg font-medium disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-[2px] bg-[#FDF8F7] hover:bg-[#E3DACC] border border-[#C7C7C0] text-[#141413] text-sm font-medium disabled:opacity-40 transition-colors"
           >
-            <span className="material-symbols-outlined text-base text-primary" aria-hidden="true">
+            <span className="material-symbols-outlined text-base text-[#9E472A]" aria-hidden="true">
               download
             </span>
             <span>Export CSV</span>
@@ -164,7 +164,7 @@ export default function WearablePage() {
           <button
             type="button"
             onClick={() => setShowManualForm((v) => !v)}
-            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-primary text-on-primary font-semibold text-label-lg hover:brightness-110 transition-all"
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-[2px] bg-[#141413] hover:bg-[#313030] text-[#FAF9F5] font-medium text-sm transition-colors"
           >
             <span className="material-symbols-outlined text-lg" aria-hidden="true">
               {showManualForm ? 'expand_less' : 'add'}
@@ -179,23 +179,23 @@ export default function WearablePage() {
         {/* Left: Status Banner + KPIs + 7-Day Sleep/HRV Chart (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
           {/* Status Banner Card */}
-          <section className="rounded-2xl bg-surface-container-low border border-outline-variant/30 p-6 space-y-4">
+          <section className="rounded-[6px] bg-[#F0EEE6] border border-[#E8E6DC] p-6 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="font-headline text-headline-md text-on-surface">
+              <h2 className="font-display text-xl font-semibold text-[#141413]">
                 Current Recovery Classification
               </h2>
               {fatigueLevel ? (
-                <span className={`px-3 py-1 rounded-full border text-label-sm font-semibold uppercase ${fatigueBannerClass}`}>
+                <span className={`px-3 py-1 rounded-[4px] border font-mono text-xs font-medium uppercase ${fatigueBannerClass}`}>
                   {fatigueLevel}
                 </span>
               ) : (
-                <span className="px-3 py-1 rounded-full bg-surface-container text-on-surface-variant text-label-sm">
+                <span className="px-3 py-1 rounded-[4px] bg-[#FDF8F7] border border-[#E8E6DC] font-mono text-xs text-[#5E5F5C]">
                   Awaiting reading
                 </span>
               )}
             </div>
 
-            <p className="text-body-md text-on-surface leading-relaxed">
+            <p className="text-sm text-[#464742] leading-relaxed">
               {fatigue?.recommendation_note ||
                 (latest
                   ? 'Recent reading saved. Continue logging daily telemetry to calibrate baseline trends.'
@@ -207,59 +207,59 @@ export default function WearablePage() {
               <MetricBox
                 label="Recovery"
                 value={latest?.recovery_score != null ? `${latest.recovery_score}%` : '—'}
-                accent="text-secondary"
+                accent="text-[#2D6A4F]"
               />
               <MetricBox
                 label="Resting HR"
                 value={latest?.resting_heart_rate != null ? `${latest.resting_heart_rate} bpm` : '—'}
-                accent="text-on-surface"
+                accent="text-[#141413]"
               />
               <MetricBox
                 label="HRV"
                 value={latest?.hrv_ms != null ? `${Math.round(latest.hrv_ms)} ms` : '—'}
-                accent="text-primary"
+                accent="text-[#1D3557]"
               />
               <MetricBox
                 label="Sleep"
                 value={latest?.sleep_hours != null ? `${latest.sleep_hours} h` : '—'}
-                accent="text-tertiary"
+                accent="text-[#9E472A]"
               />
             </div>
           </section>
 
           {/* 7-Day Sleep & HRV Dual Line Chart */}
-          <section className="rounded-2xl bg-surface-container-low border border-outline-variant/30 p-6 space-y-4">
+          <section className="rounded-[6px] bg-[#F0EEE6] border border-[#E8E6DC] p-6 space-y-4">
             <div className="flex items-center justify-between">
               <div>
-                <h2 className="font-headline text-title-lg text-on-surface">
+                <h2 className="font-display text-xl font-semibold text-[#141413]">
                   7-Day Sleep &amp; HRV Trend
                 </h2>
-                <p className="text-body-sm text-on-surface-variant">
+                <p className="text-xs text-[#5E5F5C]">
                   Plotted from your saved wearable telemetry entries
                 </p>
               </div>
-              <span className="text-label-sm text-on-surface-variant tabular-nums">
+              <span className="font-mono text-xs text-[#5E5F5C] tabular-nums">
                 {chartSeries.length} reading{chartSeries.length === 1 ? '' : 's'}
               </span>
             </div>
 
             <div className="h-56 w-full">
               {chartSeries.length === 0 ? (
-                <div className="h-full rounded-xl bg-surface-container border border-dashed border-outline-variant/40 flex items-center justify-center text-body-sm text-on-surface-variant p-6 text-center">
+                <div className="h-full rounded-[4px] bg-[#FDF8F7] border border-dashed border-[#C7C7C0] flex items-center justify-center text-sm text-[#5E5F5C] p-6 text-center">
                   No historical sleep or HRV readings to graph yet.
                 </div>
               ) : (
                 <ResponsiveContainer width="100%" height="100%">
                   <LineChart data={chartSeries} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#262a33" />
-                    <XAxis dataKey="date" stroke="#849495" fontSize={11} tickLine={false} />
-                    <YAxis stroke="#849495" fontSize={11} tickLine={false} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E8E6DC" />
+                    <XAxis dataKey="date" stroke="#87867F" fontSize={11} tickLine={false} />
+                    <YAxis stroke="#87867F" fontSize={11} tickLine={false} />
                     <Tooltip
                       contentStyle={{
-                        backgroundColor: '#1c2028',
-                        borderColor: '#3b494b',
-                        borderRadius: '12px',
-                        color: '#dfe2ee',
+                        backgroundColor: '#FAF9F5',
+                        borderColor: '#C7C7C0',
+                        borderRadius: '4px',
+                        color: '#1C1B1B',
                         fontSize: '12px',
                       }}
                     />
@@ -267,7 +267,7 @@ export default function WearablePage() {
                       type="monotone"
                       dataKey="hrv"
                       name="HRV (ms)"
-                      stroke="#00f0ff"
+                      stroke="#1D3557"
                       strokeWidth={2.5}
                       dot={{ r: 3 }}
                     />
@@ -275,7 +275,7 @@ export default function WearablePage() {
                       type="monotone"
                       dataKey="sleep"
                       name="Sleep (hrs)"
-                      stroke="#4edea3"
+                      stroke="#2D6A4F"
                       strokeWidth={2.5}
                       dot={{ r: 3 }}
                     />
@@ -288,10 +288,10 @@ export default function WearablePage() {
 
         {/* Right: Manual Telemetry Entry Form (5 cols) */}
         {showManualForm && (
-          <section className="lg:col-span-5 rounded-2xl bg-surface-container-low border border-outline-variant/30 p-6 space-y-4">
+          <section className="lg:col-span-5 rounded-[6px] bg-[#F0EEE6] border border-[#E8E6DC] p-6 space-y-4">
             <div>
-              <h2 className="font-headline text-title-lg text-on-surface">Manual Telemetry Entry</h2>
-              <p className="text-body-sm text-on-surface-variant">
+              <h2 className="font-display text-xl font-semibold text-[#141413]">Manual Telemetry Entry</h2>
+              <p className="text-xs text-[#5E5F5C]">
                 Enter values from your watch, ring, or sleep tracker.
               </p>
             </div>
@@ -302,13 +302,13 @@ export default function WearablePage() {
             >
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label htmlFor="w-source" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                  <label htmlFor="w-source" className="block font-mono text-[11px] uppercase text-[#5E5F5C] mb-1">
                     Source
                   </label>
                   <select
                     id="w-source"
                     {...register('source')}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-container text-on-surface border border-outline-variant/35 text-sm focus:border-primary focus:outline-none"
+                    className="w-full px-3 py-2 rounded-[4px] bg-[#FDF8F7] text-[#1C1B1B] border border-[#C7C7C0] text-sm focus:border-[#D97757] focus:outline-none"
                   >
                     <option value="manual">Manual Entry</option>
                     <option value="apple_watch">Apple Watch</option>
@@ -319,19 +319,19 @@ export default function WearablePage() {
                 </div>
 
                 <div>
-                  <label htmlFor="w-recorded" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                  <label htmlFor="w-recorded" className="block font-mono text-[11px] uppercase text-[#5E5F5C] mb-1">
                     Recorded At
                   </label>
                   <input
                     id="w-recorded"
                     type="datetime-local"
                     {...register('recorded_at')}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-container text-on-surface border border-outline-variant/35 text-xs focus:border-primary focus:outline-none"
+                    className="w-full px-3 py-2 rounded-[4px] bg-[#FDF8F7] text-[#1C1B1B] border border-[#C7C7C0] text-xs focus:border-[#D97757] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="w-rhr" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                  <label htmlFor="w-rhr" className="block font-mono text-[11px] uppercase text-[#5E5F5C] mb-1">
                     Resting HR (bpm)
                   </label>
                   <input
@@ -339,12 +339,12 @@ export default function WearablePage() {
                     type="number"
                     placeholder="56"
                     {...register('resting_heart_rate')}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-container text-on-surface border border-outline-variant/35 text-sm focus:border-primary focus:outline-none"
+                    className="w-full px-3 py-2 rounded-[4px] bg-[#FDF8F7] text-[#1C1B1B] border border-[#C7C7C0] text-sm focus:border-[#D97757] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="w-hrv" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                  <label htmlFor="w-hrv" className="block font-mono text-[11px] uppercase text-[#5E5F5C] mb-1">
                     HRV (ms)
                   </label>
                   <input
@@ -353,12 +353,12 @@ export default function WearablePage() {
                     step="0.1"
                     placeholder="68"
                     {...register('hrv_ms')}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-container text-on-surface border border-outline-variant/35 text-sm focus:border-primary focus:outline-none"
+                    className="w-full px-3 py-2 rounded-[4px] bg-[#FDF8F7] text-[#1C1B1B] border border-[#C7C7C0] text-sm focus:border-[#D97757] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="w-sleep" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                  <label htmlFor="w-sleep" className="block font-mono text-[11px] uppercase text-[#5E5F5C] mb-1">
                     Sleep Hours
                   </label>
                   <input
@@ -367,12 +367,12 @@ export default function WearablePage() {
                     step="0.1"
                     placeholder="7.5"
                     {...register('sleep_hours')}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-container text-on-surface border border-outline-variant/35 text-sm focus:border-primary focus:outline-none"
+                    className="w-full px-3 py-2 rounded-[4px] bg-[#FDF8F7] text-[#1C1B1B] border border-[#C7C7C0] text-sm focus:border-[#D97757] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="w-recovery" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                  <label htmlFor="w-recovery" className="block font-mono text-[11px] uppercase text-[#5E5F5C] mb-1">
                     Recovery (0-100)
                   </label>
                   <input
@@ -382,12 +382,12 @@ export default function WearablePage() {
                     max={100}
                     placeholder="85"
                     {...register('recovery_score')}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-container text-on-surface border border-outline-variant/35 text-sm focus:border-primary focus:outline-none"
+                    className="w-full px-3 py-2 rounded-[4px] bg-[#FDF8F7] text-[#1C1B1B] border border-[#C7C7C0] text-sm focus:border-[#D97757] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="w-steps" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                  <label htmlFor="w-steps" className="block font-mono text-[11px] uppercase text-[#5E5F5C] mb-1">
                     Steps
                   </label>
                   <input
@@ -395,12 +395,12 @@ export default function WearablePage() {
                     type="number"
                     placeholder="8500"
                     {...register('steps')}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-container text-on-surface border border-outline-variant/35 text-sm focus:border-primary focus:outline-none"
+                    className="w-full px-3 py-2 rounded-[4px] bg-[#FDF8F7] text-[#1C1B1B] border border-[#C7C7C0] text-sm focus:border-[#D97757] focus:outline-none"
                   />
                 </div>
 
                 <div>
-                  <label htmlFor="w-cal" className="block text-label-sm uppercase text-on-surface-variant mb-1">
+                  <label htmlFor="w-cal" className="block font-mono text-[11px] uppercase text-[#5E5F5C] mb-1">
                     Active Calories
                   </label>
                   <input
@@ -408,13 +408,13 @@ export default function WearablePage() {
                     type="number"
                     placeholder="450"
                     {...register('active_calories')}
-                    className="w-full px-3 py-2 rounded-xl bg-surface-container text-on-surface border border-outline-variant/35 text-sm focus:border-primary focus:outline-none"
+                    className="w-full px-3 py-2 rounded-[4px] bg-[#FDF8F7] text-[#1C1B1B] border border-[#C7C7C0] text-sm focus:border-[#D97757] focus:outline-none"
                   />
                 </div>
               </div>
 
               {submitMutation.isError && (
-                <p role="alert" className="text-xs text-on-error">
+                <p role="alert" className="text-xs text-[#BA1A1A]">
                   {getErrorMessage(submitMutation.error)}
                 </p>
               )}
@@ -422,7 +422,7 @@ export default function WearablePage() {
               <button
                 type="submit"
                 disabled={submitMutation.isPending}
-                className="w-full py-2.5 px-4 rounded-xl bg-primary text-on-primary font-semibold text-label-lg hover:brightness-110 transition-all disabled:opacity-60"
+                className="w-full py-2.5 px-4 rounded-[2px] bg-[#141413] hover:bg-[#313030] text-[#FAF9F5] font-medium text-sm transition-colors disabled:opacity-60"
               >
                 {submitMutation.isPending ? 'Saving reading…' : 'Save Wearable Reading'}
               </button>
@@ -432,10 +432,10 @@ export default function WearablePage() {
       </div>
 
       {/* Logged Telemetry History Table */}
-      <section className="rounded-2xl bg-surface-container-low border border-outline-variant/30 p-6 space-y-4">
+      <section className="rounded-[6px] bg-[#F0EEE6] border border-[#E8E6DC] p-6 space-y-4">
         <div className="flex items-center justify-between">
-          <h2 className="font-headline text-title-lg text-on-surface">Telemetry History</h2>
-          <span className="text-label-sm text-on-surface-variant tabular-nums">
+          <h2 className="font-display text-xl font-semibold text-[#141413]">Telemetry History</h2>
+          <span className="font-mono text-xs text-[#5E5F5C] tabular-nums">
             {history.length} saved entries
           </span>
         </div>
@@ -443,14 +443,14 @@ export default function WearablePage() {
         {historyLoading ? (
           <div className="flex justify-center py-8"><LoadingSpinner /></div>
         ) : history.length === 0 ? (
-          <div className="p-8 text-center text-body-sm text-on-surface-variant rounded-xl bg-surface-container border border-dashed border-outline-variant/40">
+          <div className="p-8 text-center text-sm text-[#5E5F5C] rounded-[4px] bg-[#FDF8F7] border border-dashed border-[#C7C7C0]">
             No wearable readings logged yet. Submit your first reading using the form above.
           </div>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-left text-sm tabular-nums" aria-label="Wearable data history">
               <thead>
-                <tr className="border-b border-outline-variant/30 text-on-surface-variant text-label-sm uppercase">
+                <tr className="border-b border-[#E8E6DC] text-[#5E5F5C] font-mono text-xs uppercase">
                   <th className="p-3" scope="col">Recorded At</th>
                   <th className="p-3" scope="col">Source</th>
                   <th className="p-3 text-right" scope="col">Resting HR</th>
@@ -460,34 +460,34 @@ export default function WearablePage() {
                   <th className="p-3 text-right" scope="col">Fatigue Status</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-outline-variant/20 text-body-sm">
+              <tbody className="divide-y divide-[#E8E6DC] text-sm">
                 {history.slice(0, 20).map((row) => {
                   const statusClass =
                     row.fatigue_level === 'RECOVERY'
-                      ? 'bg-error-container text-on-error-container'
+                      ? 'bg-[#FFDAD6] text-[#93000A]'
                       : row.fatigue_level === 'REDUCED'
-                      ? 'bg-warning-container text-on-warning-container'
-                      : 'bg-secondary-container text-on-secondary-container'
+                      ? 'bg-[#FEF3C7] text-[#78350F]'
+                      : 'bg-[#E8F2EC] text-[#2D6A4F]'
                   return (
-                    <tr key={row.id} className="hover:bg-surface-container/60 transition-colors">
-                      <td className="p-3 text-on-surface">{formatDate(row.recorded_at)}</td>
-                      <td className="p-3 capitalize text-on-surface-variant">
+                    <tr key={row.id} className="hover:bg-[#FDF8F7] transition-colors">
+                      <td className="p-3 text-[#141413] font-mono text-xs">{formatDate(row.recorded_at)}</td>
+                      <td className="p-3 capitalize text-[#464742]">
                         {row.source.replace(/_/g, ' ')}
                       </td>
-                      <td className="p-3 text-right text-on-surface">
+                      <td className="p-3 text-right font-mono text-[#141413]">
                         {row.resting_heart_rate != null ? `${row.resting_heart_rate} bpm` : '—'}
                       </td>
-                      <td className="p-3 text-right text-primary">
+                      <td className="p-3 text-right font-mono text-[#1D3557]">
                         {row.hrv_ms != null ? `${Math.round(row.hrv_ms)} ms` : '—'}
                       </td>
-                      <td className="p-3 text-right text-on-surface">
+                      <td className="p-3 text-right font-mono text-[#141413]">
                         {row.sleep_hours != null ? `${row.sleep_hours}h` : '—'}
                       </td>
-                      <td className="p-3 text-right font-semibold text-secondary">
+                      <td className="p-3 text-right font-mono font-semibold text-[#2D6A4F]">
                         {row.recovery_score != null ? `${row.recovery_score}%` : '—'}
                       </td>
                       <td className="p-3 text-right">
-                        <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold ${statusClass}`}>
+                        <span className={`px-2.5 py-0.5 rounded-[4px] font-mono text-[11px] font-medium ${statusClass}`}>
                           {row.fatigue_level || 'NORMAL'}
                         </span>
                       </td>
@@ -499,7 +499,7 @@ export default function WearablePage() {
           </div>
         )}
 
-        <p className="text-label-sm text-on-surface-variant border-t border-outline-variant/20 pt-3">
+        <p className="text-xs text-[#5E5F5C] border-t border-[#E8E6DC] pt-3">
           Wellness metrics only — not a medical diagnosis or treatment plan. Consult a qualified health professional before making medical decisions.
         </p>
       </section>
@@ -509,9 +509,9 @@ export default function WearablePage() {
 
 function MetricBox({ label, value, accent }: { label: string; value: string; accent: string }) {
   return (
-    <div className="rounded-xl bg-surface-container border border-outline-variant/20 p-3.5">
-      <p className="text-label-sm uppercase text-on-surface-variant">{label}</p>
-      <p className={`font-display text-headline-md font-bold mt-0.5 ${accent}`}>{value}</p>
+    <div className="rounded-[4px] bg-[#FDF8F7] border border-[#E8E6DC] p-3.5">
+      <p className="font-mono text-[11px] uppercase text-[#5E5F5C]">{label}</p>
+      <p className={`font-mono text-lg font-semibold mt-0.5 ${accent}`}>{value}</p>
     </div>
   )
 }

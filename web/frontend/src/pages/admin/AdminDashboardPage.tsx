@@ -13,10 +13,10 @@ export default function AdminDashboardPage() {
   })
 
   const cards = stats ? [
-    { icon: Users, label: 'Total Users', value: stats.total_users, sub: `${stats.active_users_7d} active this week`, color: 'text-blue-400' },
-    { icon: Activity, label: 'Total Sessions', value: stats.total_sessions, sub: `${stats.sessions_today} today`, color: 'text-emerald-400' },
-    { icon: Dumbbell, label: 'Exercises', value: stats.total_exercises, sub: 'in library', color: 'text-purple-400' },
-    { icon: Clock, label: 'Avg Session', value: `${Math.round(stats.avg_session_duration_minutes)}m`, sub: 'per workout', color: 'text-amber-400' },
+    { icon: Users, label: 'Total Users', value: stats.total_users, sub: `${stats.active_users_7d} active this week`, color: 'text-[#1D3557]' },
+    { icon: Activity, label: 'Total Sessions', value: stats.total_sessions, sub: `${stats.sessions_today} today`, color: 'text-[#2D6A4F]' },
+    { icon: Dumbbell, label: 'Exercises', value: stats.total_exercises, sub: 'in library', color: 'text-[#9E472A]' },
+    { icon: Clock, label: 'Avg Session', value: `${Math.round(stats.avg_session_duration_minutes)}m`, sub: 'per workout', color: 'text-[#6C584C]' },
   ] : []
 
   const quickLinks = [
@@ -30,14 +30,14 @@ export default function AdminDashboardPage() {
   })
 
   return (
-    <div className="space-y-6">
-      <div className="flex items-center gap-3">
-        <div className="w-10 h-10 rounded-xl bg-primary-500/20 flex items-center justify-center">
-          <Shield className="w-5 h-5 text-primary-400" aria-hidden="true" />
+    <div className="space-y-6 text-[#1C1B1B]">
+      <div className="flex items-center gap-3 border-b border-[#E8E6DC] pb-4">
+        <div className="w-10 h-10 rounded-[6px] bg-[#E3DACC] border border-[#C7C7C0] flex items-center justify-center">
+          <Shield className="w-5 h-5 text-[#9E472A]" aria-hidden="true" />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-white">Admin Dashboard</h1>
-          <p className="text-gray-400 text-sm">Platform overview and management</p>
+          <h1 className="font-display text-3xl font-semibold text-[#141413]">Admin Dashboard</h1>
+          <p className="text-[#464742] text-sm">Platform overview and management</p>
         </div>
       </div>
 
@@ -48,22 +48,22 @@ export default function AdminDashboardPage() {
           {cards.map(card => (
             <div key={card.label} className="card p-5">
               <card.icon className={cn('w-5 h-5 mb-3', card.color)} aria-hidden="true" />
-              <p className="text-2xl font-bold text-white">{card.value}</p>
-              <p className="text-sm font-medium text-gray-300 mt-0.5">{card.label}</p>
-              <p className="text-xs text-gray-500 mt-1">{card.sub}</p>
+              <p className="font-mono text-2xl font-semibold text-[#141413]">{card.value}</p>
+              <p className="text-sm font-medium text-[#141413] mt-0.5">{card.label}</p>
+              <p className="font-mono text-xs text-[#5E5F5C] mt-1">{card.sub}</p>
             </div>
           ))}
         </div>
       )}
 
       {/* ML Model Training */}
-      <div className="card p-5 border-primary-500/20">
+      <div className="card p-5 border-[#C7C7C0]">
         <div className="flex items-start justify-between gap-4 flex-wrap">
           <div>
-            <h2 className="font-semibold text-white flex items-center gap-2 mb-1">
-              <Brain className="w-4 h-4 text-primary-400" aria-hidden="true" /> ML Recommendation Model
+            <h2 className="font-display text-lg font-semibold text-[#141413] flex items-center gap-2 mb-1">
+              <Brain className="w-4 h-4 text-[#9E472A]" aria-hidden="true" /> ML Recommendation Model
             </h2>
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-[#464742]">
               Retrain the TruncatedSVD model on current session data. Requires 20+ completed sessions.
               Once trained, users with 20+ sessions get Stage 3 ML recommendations.
             </p>
@@ -78,7 +78,7 @@ export default function AdminDashboardPage() {
           </button>
         </div>
         {trainMutation.data && (
-          <div className={`mt-4 flex items-start gap-2 text-sm p-3 rounded-xl ${trainMutation.data.success ? 'bg-emerald-500/10 text-emerald-300' : 'bg-amber-500/10 text-amber-300'}`} role="status">
+          <div className={`mt-4 flex items-start gap-2 text-sm p-3 rounded-[4px] border ${trainMutation.data.success ? 'bg-[#E8F2EC] border-[#2D6A4F]/30 text-[#2D6A4F]' : 'bg-[#FEF3C7] border-[#F59E0B]/40 text-[#78350F]'}`} role="status">
             {trainMutation.data.success
               ? <CheckCircle2 className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
               : <AlertCircle className="w-4 h-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
@@ -93,11 +93,11 @@ export default function AdminDashboardPage() {
           <Link
             key={link.to}
             to={link.to}
-            className="card p-5 hover:border-primary-500/40 transition-all group focus-visible:ring-2 focus-visible:ring-primary-500 focus-visible:outline-none"
+            className="card p-5 hover:border-[#D97757] hover:bg-[#FDF8F7] transition-colors group focus-visible:ring-2 focus-visible:ring-[#D97757] focus-visible:outline-none"
           >
-            <link.icon className="w-6 h-6 text-primary-400 mb-3 group-hover:scale-110 transition-transform" aria-hidden="true" />
-            <p className="font-semibold text-white group-hover:text-primary-200 transition-colors">{link.label}</p>
-            <p className="text-xs text-gray-500 mt-1">{link.description}</p>
+            <link.icon className="w-6 h-6 text-[#9E472A] mb-3 group-hover:scale-105 transition-transform" aria-hidden="true" />
+            <p className="font-semibold text-[#141413] group-hover:text-[#9E472A] transition-colors">{link.label}</p>
+            <p className="text-xs text-[#5E5F5C] mt-1">{link.description}</p>
           </Link>
         ))}
       </div>

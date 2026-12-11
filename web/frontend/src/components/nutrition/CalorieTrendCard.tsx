@@ -137,15 +137,15 @@ export function CalorieTrendCard({
   return (
     <article
       aria-label="Calorie Trend"
-      className="glass-card rounded-[24px] p-5 md:p-6 h-full flex flex-col justify-between gap-4 border border-white/[0.08]"
+      className="bg-[#F0EEE6] rounded-[6px] p-5 md:p-6 h-full flex flex-col justify-between gap-4 border border-[#E8E6DC]"
     >
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <span className="w-8 h-8 rounded-xl bg-[#93D5FF]/15 text-[#93D5FF] flex items-center justify-center">
+          <span className="w-8 h-8 rounded-[4px] bg-[#E3DACC] text-[#141413] flex items-center justify-center">
             <BarChart3 className="w-4 h-4" aria-hidden="true" />
           </span>
           <div>
-            <h2 className="font-display text-base md:text-lg font-semibold text-white">
+            <h2 className="font-display text-lg font-semibold text-[#141413]">
               Calorie Trend
             </h2>
           </div>
@@ -160,11 +160,11 @@ export function CalorieTrendCard({
           onChange={(value) => setDays(Number(value) as TrendWindow)}
           aria-label="Calorie trend timeframe"
           size="sm"
-          radius={18}
-          trackColor="#1C212E"
-          thumbColor="#93D5FF"
-          textColor="#AAB4C6"
-          activeTextColor="#0D1724"
+          radius={4}
+          trackColor="#FDF8F7"
+          thumbColor="#141413"
+          textColor="#464742"
+          activeTextColor="#FAF9F5"
         />
       </div>
 
@@ -176,13 +176,13 @@ export function CalorieTrendCard({
           >
             <defs>
               <linearGradient id="calorieTrendGradient" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#7CC8FF" stopOpacity={0.32} />
-                <stop offset="85%" stopColor="#7CC8FF" stopOpacity={0.02} />
+                <stop offset="0%" stopColor="#1D3557" stopOpacity={0.22} />
+                <stop offset="85%" stopColor="#1D3557" stopOpacity={0.02} />
               </linearGradient>
             </defs>
 
             <CartesianGrid
-              stroke="rgba(255, 255, 255, 0.06)"
+              stroke="#E8E6DC"
               strokeDasharray="3 3"
               vertical={false}
             />
@@ -191,7 +191,7 @@ export function CalorieTrendCard({
               dataKey="label"
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#9CA3AF', fontSize: 11 }}
+              tick={{ fill: '#87867F', fontSize: 11 }}
               minTickGap={days === 7 ? 8 : 26}
               dy={8}
             />
@@ -202,36 +202,36 @@ export function CalorieTrendCard({
               tickFormatter={formatYAxisTick}
               axisLine={false}
               tickLine={false}
-              tick={{ fill: '#9CA3AF', fontSize: 11 }}
+              tick={{ fill: '#87867F', fontSize: 11 }}
               width={44}
             />
 
             <ReferenceLine
               y={effectiveGoal}
-              stroke="rgba(255, 255, 255, 0.28)"
+              stroke="#D97757"
               strokeDasharray="4 4"
               label={{
                 value: `Goal (${effectiveGoal.toLocaleString()})`,
                 position: 'insideTopRight',
-                fill: '#9CA3AF',
+                fill: '#9E472A',
                 fontSize: 11,
                 dy: -16,
               }}
             />
 
             <Tooltip
-              cursor={{ stroke: 'rgba(147, 213, 255, 0.35)', strokeWidth: 1 }}
+              cursor={{ stroke: '#D97757', strokeWidth: 1, strokeOpacity: 0.45 }}
               content={({ active, payload }) => {
                 if (!active || !payload?.length) return null
                 const row = payload[0].payload as ChartRow
                 const delta = row.calories - effectiveGoal
                 return (
-                  <div className="rounded-xl bg-[#0F141F]/95 border border-white/[0.12] px-3.5 py-2.5 shadow-xl text-xs space-y-1">
-                    <p className="font-semibold text-white">{row.fullDate}</p>
-                    <p className="text-[#93D5FF] font-semibold tabular-nums">
+                  <div className="rounded-[4px] bg-[#FAF9F5] border border-[#C7C7C0] px-3.5 py-2.5 shadow-sm text-xs space-y-1">
+                    <p className="font-semibold text-[#141413]">{row.fullDate}</p>
+                    <p className="font-mono text-[#1D3557] font-medium tabular-nums">
                       {row.calories.toLocaleString()} Cal consumed
                     </p>
-                    <p className="text-[#9CA3AF] tabular-nums">
+                    <p className="font-mono text-[#5E5F5C] tabular-nums">
                       Goal: {effectiveGoal.toLocaleString()} Cal (
                       {delta >= 0 ? `+${delta}` : delta} Cal)
                     </p>
@@ -243,23 +243,23 @@ export function CalorieTrendCard({
             <Area
               type="monotone"
               dataKey="calories"
-              stroke="#7CC8FF"
+              stroke="#1D3557"
               strokeWidth={2.5}
               fill="url(#calorieTrendGradient)"
               dot={
                 days === 7
                   ? {
                       r: 3.5,
-                      fill: '#93D5FF',
-                      stroke: '#0B0D14',
+                      fill: '#D97757',
+                      stroke: '#FAF9F5',
                       strokeWidth: 1.5,
                     }
                   : false
               }
               activeDot={{
                 r: 5.5,
-                fill: '#93D5FF',
-                stroke: '#FFFFFF',
+                fill: '#D97757',
+                stroke: '#141413',
                 strokeWidth: 2,
               }}
             />
@@ -268,7 +268,7 @@ export function CalorieTrendCard({
 
         {!historyQuery.isLoading && !hasLoggedCalories && (
           <div className="pointer-events-none absolute inset-x-0 bottom-8 flex justify-center">
-            <span className="rounded-full bg-[#111521]/90 border border-white/[0.08] px-3 py-1 text-[11px] text-[#9CA3AF]">
+            <span className="rounded-[4px] bg-[#FDF8F7] border border-[#E8E6DC] px-3 py-1 font-mono text-[11px] text-[#5E5F5C]">
               Log meals to populate your {days}-day trend
             </span>
           </div>

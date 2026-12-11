@@ -61,7 +61,7 @@ export default function AnatomyViewer({
   useEffect(() => scene.current?.exercise(exercise), [exercise, attempt])
   useEffect(() => scene.current?.select(picked?.muscleId ?? '', isolated), [picked, isolated, attempt])
   const info = picked && describe(picked.key)
-  const field = 'min-w-0 rounded-lg border border-white/10 bg-[#192330] px-2 py-1 text-xs text-slate-200'
+  const field = 'min-w-0 rounded-[4px] border border-[#C7C7C0] bg-[#FDF8F7] px-2 py-1 text-xs text-[#1C1B1B]'
   return (
     <div className="relative z-10 flex h-[340px] min-w-0 w-full flex-col">
       <div className="flex items-center gap-2">
@@ -97,7 +97,7 @@ export default function AnatomyViewer({
           aria-label="Rotate figure left"
           title="Rotate figure left"
           onClick={() => scene.current?.rotate(-Math.PI / 6)}
-          className="p-1 text-sky-200"
+          className="p-1 text-[#464742] hover:text-[#141413]"
         >
           <ChevronLeft size={17} />
         </button>
@@ -106,7 +106,7 @@ export default function AnatomyViewer({
           aria-label="Rotate figure right"
           title="Rotate figure right"
           onClick={() => scene.current?.rotate(Math.PI / 6)}
-          className="p-1 text-sky-200"
+          className="p-1 text-[#464742] hover:text-[#141413]"
         >
           <ChevronRight size={17} />
         </button>
@@ -115,7 +115,7 @@ export default function AnatomyViewer({
           aria-label="Reset camera"
           title="Reset camera"
           onClick={() => scene.current?.orient(view)}
-          className="p-1 text-sky-200"
+          className="p-1 text-[#464742] hover:text-[#141413]"
         >
           <RotateCcw size={15} />
         </button>
@@ -124,7 +124,7 @@ export default function AnatomyViewer({
         <div className="relative min-w-0 flex-1">
           <div ref={surface} className="h-full w-full" />
           {hover && (
-            <span className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded bg-slate-950/90 px-2 py-1 text-xs text-cyan-200">
+            <span className="pointer-events-none absolute bottom-0 left-1/2 -translate-x-1/2 whitespace-nowrap rounded-[4px] bg-[#141413] px-2 py-1 text-xs text-[#FAF9F5]">
               {hover.label} · {hover.side}
             </span>
           )}
@@ -132,16 +132,16 @@ export default function AnatomyViewer({
         {picked && (
           <aside
             aria-label="Muscle information"
-            className="my-auto max-h-full w-[43%] max-w-44 overflow-auto rounded-xl border border-white/10 bg-[#131c28] p-3 text-xs text-slate-300"
+            className="my-auto max-h-full w-[43%] max-w-44 overflow-auto rounded-[6px] border border-[#C7C7C0] bg-[#FDF8F7] p-3 text-xs text-[#464742]"
           >
             <button
-              className="float-right p-1"
+              className="float-right p-1 text-[#5E5F5C] hover:text-[#141413]"
               aria-label="Close muscle information"
               onClick={() => pick(undefined)}
             >
               <X size={14} />
             </button>
-            <strong className="text-white">{picked.label}</strong>
+            <strong className="text-[#141413]">{picked.label}</strong>
             <p className="mt-1 capitalize">
               {picked.group} · {picked.side} {picked.region} · {picked.layer}
             </p>
@@ -151,9 +151,9 @@ export default function AnatomyViewer({
                 <p className="mt-2">{info[2]}</p>
               </>
             )}
-            <p className="mt-3 text-cyan-200">{roleFor(exercise, picked.key)}</p>
-            <label className="mt-3 flex items-center gap-1">
-              <input type="checkbox" checked={isolated} onChange={(e) => isolate(e.target.checked)} />
+            <p className="mt-3 font-medium text-[#9E472A]">{roleFor(exercise, picked.key)}</p>
+            <label className="mt-3 flex items-center gap-1 text-[#1C1B1B]">
+              <input type="checkbox" className="accent-[#D97757]" checked={isolated} onChange={(e) => isolate(e.target.checked)} />
               Isolate muscle
             </label>
           </aside>
@@ -161,12 +161,12 @@ export default function AnatomyViewer({
         {(failed || !parts.length) && (
           <div
             role="status"
-            className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#111824] text-sm text-slate-300"
+            className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#F0EEE6] rounded-[4px] border border-[#E8E6DC] text-sm text-[#464742]"
           >
             {failed ? (
               <>
                 3D anatomy unavailable. Check WebGL and reload the atlas.
-                <button onClick={() => retry(attempt + 1)} className="text-cyan-300">
+                <button onClick={() => retry(attempt + 1)} className="text-[#141413] underline decoration-[#D97757] font-semibold">
                   Retry
                 </button>
               </>
@@ -176,7 +176,7 @@ export default function AnatomyViewer({
           </div>
         )}
       </div>
-      <div className="flex justify-between gap-2 text-[10px] text-slate-400">
+      <div className="flex justify-between gap-2 text-[10px] font-mono text-[#87867F]">
         <span>
           Drag, swipe horizontally or use ← → to rotate
         </span>

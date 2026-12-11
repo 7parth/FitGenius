@@ -17,7 +17,7 @@ export function LoadingSpinner({ size = 'md', className }: LoadingSpinnerProps) 
       role="status"
       aria-label="Loading"
       className={cn(
-        'animate-spin rounded-full border-primary-500 border-t-transparent',
+        'animate-spin rounded-full border-[#141413] border-t-transparent',
         sizes[size],
         className
       )}
@@ -29,7 +29,7 @@ export function PageLoader({ message = 'Loading...' }: { message?: string }) {
   return (
     <div className="flex flex-col items-center justify-center min-h-[200px] gap-3" role="status">
       <LoadingSpinner size="lg" />
-      <p className="text-sm text-gray-400">{message}</p>
+      <p className="text-sm text-[#5E5F5C]">{message}</p>
     </div>
   )
 }

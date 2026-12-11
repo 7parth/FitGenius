@@ -26,9 +26,9 @@ type Challenge = {
 }
 
 const podiumStyle = [
-  'border-amber-300/50 bg-amber-300/10 text-amber-200',
-  'border-slate-300/40 bg-slate-300/10 text-slate-200',
-  'border-orange-400/40 bg-orange-400/10 text-orange-200',
+  'border-[#D97757] bg-[#E3DACC] text-[#9E472A]',
+  'border-[#C7C7C0] bg-[#F0EEE6] text-[#1D3557]',
+  'border-[#E8E6DC] bg-[#FDF8F7] text-[#6C584C]',
 ]
 
 export default function LeaderboardPage() {
@@ -56,21 +56,21 @@ export default function LeaderboardPage() {
   const challengeList = challenges.data ?? []
 
   return (
-    <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 pb-16 pt-6 text-on-surface">
-      <header className="flex flex-col gap-2">
-        <p className="text-xs font-bold uppercase tracking-widest text-primary">Community</p>
-        <h1 className="text-3xl font-bold tracking-tight">Weekly leaderboard</h1>
-        <p className="max-w-2xl text-sm text-on-surface-variant">
+    <main className="mx-auto flex w-full max-w-7xl flex-col gap-8 pb-16 pt-2 text-[#1C1B1B]">
+      <header className="flex flex-col gap-2 border-b border-[#E8E6DC] pb-4">
+        <p className="font-mono text-xs font-medium uppercase tracking-widest text-[#9E472A]">Community</p>
+        <h1 className="font-display text-3xl font-semibold tracking-tight text-[#141413]">Weekly leaderboard</h1>
+        <p className="max-w-2xl text-sm text-[#464742]">
           Rankings use saved workout points. Public rankings show display names, never account email addresses.
         </p>
       </header>
 
       {leaderboard.isLoading ? (
-        <div className="flex justify-center rounded-2xl bg-surface-container-low p-12" role="status">
+        <div className="flex justify-center rounded-[6px] border border-[#E8E6DC] bg-[#F0EEE6] p-12" role="status">
           <LoadingSpinner />
         </div>
       ) : leaderboard.isError ? (
-        <p className="rounded-xl border border-on-error/30 bg-error-container/30 p-4 text-sm text-on-error" role="alert">
+        <p className="rounded-[4px] border border-[#BA1A1A]/30 bg-[#FFDAD6] p-4 text-sm text-[#93000A]" role="alert">
           Could not load the leaderboard: {getErrorMessage(leaderboard.error)}
         </p>
       ) : (
@@ -78,13 +78,13 @@ export default function LeaderboardPage() {
           {podium.length > 0 && (
             <section aria-label="Top weekly rankings" className="grid gap-4 md:grid-cols-3">
               {podium.map((entry, index) => (
-                <article key={entry.rank} className={`rounded-2xl border p-5 ${podiumStyle[index]}`}>
-                  <p className="text-xs font-bold uppercase tracking-widest">Rank {entry.rank}</p>
-                  <h2 className="mt-3 truncate text-xl font-bold text-on-surface">{entry.display_name}</h2>
-                  <p className="mt-2 text-3xl font-black">
-                    {entry.total_points.toLocaleString()} <span className="text-sm font-medium">pts</span>
+                <article key={entry.rank} className={`rounded-[6px] border p-5 ${podiumStyle[index]}`}>
+                  <p className="font-mono text-xs font-medium uppercase tracking-widest">Rank {entry.rank}</p>
+                  <h2 className="mt-3 truncate font-display text-xl font-semibold text-[#141413]">{entry.display_name}</h2>
+                  <p className="mt-2 font-mono text-3xl font-semibold text-[#141413]">
+                    {entry.total_points.toLocaleString()} <span className="font-sans text-sm font-normal text-[#5E5F5C]">pts</span>
                   </p>
-                  <div className="mt-3 flex justify-between text-xs text-on-surface-variant">
+                  <div className="mt-3 flex justify-between font-mono text-xs text-[#464742]">
                     <span>Level {entry.level}</span>
                     <span>{entry.current_streak_days} day streak</span>
                   </div>
@@ -93,28 +93,28 @@ export default function LeaderboardPage() {
             </section>
           )}
 
-          <section className="rounded-2xl border border-outline-variant/30 bg-surface-container-low p-5">
+          <section className="rounded-[6px] border border-[#E8E6DC] bg-[#F0EEE6] p-5">
             <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
               <div>
-                <h2 className="text-xl font-bold">Your weekly standing</h2>
-                <p className="mt-1 text-sm text-on-surface-variant">
+                <h2 className="font-display text-xl font-semibold text-[#141413]">Your weekly standing</h2>
+                <p className="mt-1 font-mono text-xs text-[#5E5F5C]">
                   {leaderboard.data.total_users} participants
                 </p>
               </div>
               {currentUserEntry && (
-                <p className="rounded-lg bg-primary-container/15 px-3 py-2 text-sm font-semibold text-primary">
+                <p className="rounded-[4px] bg-[#E3DACC] border border-[#C7C7C0] px-3 py-2 font-mono text-xs font-medium text-[#141413]">
                   Your rank: #{leaderboard.data.current_user_rank} · {currentUserEntry.total_points.toLocaleString()} points
                 </p>
               )}
             </div>
             {entries.length === 0 ? (
-              <p className="rounded-xl bg-surface-container p-6 text-center text-sm text-on-surface-variant">
+              <p className="rounded-[4px] bg-[#FDF8F7] border border-dashed border-[#C7C7C0] p-6 text-center text-sm text-[#5E5F5C]">
                 No leaderboard activity yet. Complete a workout to earn points.
               </p>
             ) : (
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[560px] text-left text-sm">
-                  <thead className="text-xs uppercase tracking-wide text-on-surface-variant">
+                  <thead className="font-mono text-xs uppercase tracking-wide text-[#5E5F5C] border-b border-[#E8E6DC]">
                     <tr>
                       <th className="px-3 py-3" scope="col">Rank</th>
                       <th className="px-3 py-3" scope="col">Athlete</th>
@@ -123,16 +123,16 @@ export default function LeaderboardPage() {
                       <th className="px-3 py-3 text-right" scope="col">Streak</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-outline-variant/20">
+                  <tbody className="divide-y divide-[#E8E6DC]">
                     {entries.map(entry => (
-                      <tr key={`${entry.rank}-${entry.display_name}`} className={entry.is_current_user ? 'bg-primary-container/10' : ''}>
-                        <td className="px-3 py-3 font-mono">#{entry.rank}</td>
-                        <td className="px-3 py-3 font-semibold">
-                          {entry.display_name}{entry.is_current_user && <span className="ml-2 text-xs text-primary">You</span>}
+                      <tr key={`${entry.rank}-${entry.display_name}`} className={entry.is_current_user ? 'bg-[#E3DACC]/60' : 'hover:bg-[#FDF8F7]'}>
+                        <td className="px-3 py-3 font-mono text-[#141413]">#{entry.rank}</td>
+                        <td className="px-3 py-3 font-semibold text-[#141413]">
+                          {entry.display_name}{entry.is_current_user && <span className="ml-2 font-mono text-xs text-[#9E472A]">You</span>}
                         </td>
-                        <td className="px-3 py-3 text-right font-mono">{entry.total_points.toLocaleString()}</td>
-                        <td className="px-3 py-3 text-right">{entry.level}</td>
-                        <td className="px-3 py-3 text-right">{entry.current_streak_days} days</td>
+                        <td className="px-3 py-3 text-right font-mono text-[#141413]">{entry.total_points.toLocaleString()}</td>
+                        <td className="px-3 py-3 text-right font-mono text-[#464742]">{entry.level}</td>
+                        <td className="px-3 py-3 text-right font-mono text-[#464742]">{entry.current_streak_days} days</td>
                       </tr>
                     ))}
                   </tbody>
@@ -146,40 +146,40 @@ export default function LeaderboardPage() {
       <section aria-labelledby="community-challenges-heading" className="space-y-4">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-secondary">Take part</p>
-            <h2 id="community-challenges-heading" className="mt-1 text-2xl font-bold">Active challenges</h2>
+            <p className="font-mono text-xs font-medium uppercase tracking-widest text-[#2D6A4F]">Take part</p>
+            <h2 id="community-challenges-heading" className="mt-1 font-display text-2xl font-semibold text-[#141413]">Active challenges</h2>
           </div>
-          <Link to="/challenges" className="text-sm font-semibold text-primary underline">View all challenges</Link>
+          <Link to="/challenges" className="text-sm font-medium text-[#9E472A] underline">View all challenges</Link>
         </div>
         {challenges.isLoading ? (
-          <div className="flex justify-center rounded-2xl bg-surface-container-low p-8" role="status"><LoadingSpinner /></div>
+          <div className="flex justify-center rounded-[6px] border border-[#E8E6DC] bg-[#F0EEE6] p-8" role="status"><LoadingSpinner /></div>
         ) : challenges.isError ? (
-          <p className="rounded-xl border border-on-error/30 bg-error-container/30 p-4 text-sm text-on-error" role="alert">
+          <p className="rounded-[4px] border border-[#BA1A1A]/30 bg-[#FFDAD6] p-4 text-sm text-[#93000A]" role="alert">
             Could not load challenges: {getErrorMessage(challenges.error)}
           </p>
         ) : challengeList.length === 0 ? (
-          <p className="rounded-xl bg-surface-container-low p-6 text-sm text-on-surface-variant">No active challenges right now.</p>
+          <p className="rounded-[4px] border border-[#E8E6DC] bg-[#F0EEE6] p-6 text-sm text-[#5E5F5C]">No active challenges right now.</p>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {challengeList.slice(0, 4).map(challenge => (
-              <article key={challenge.id} className="rounded-2xl border border-outline-variant/30 bg-surface-container-low p-5">
+              <article key={challenge.id} className="rounded-[6px] border border-[#E8E6DC] bg-[#F0EEE6] p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs uppercase tracking-widest text-on-surface-variant">{challenge.challenge_type}</p>
-                    <h3 className="mt-1 text-lg font-bold">{challenge.title}</h3>
+                    <p className="font-mono text-xs uppercase tracking-widest text-[#5E5F5C]">{challenge.challenge_type}</p>
+                    <h3 className="mt-1 text-lg font-semibold text-[#141413]">{challenge.title}</h3>
                   </div>
-                  <span className="rounded-lg bg-primary-container/15 px-2 py-1 text-sm font-semibold text-primary">+{challenge.points_reward} pts</span>
+                  <span className="rounded-[4px] bg-[#E3DACC] border border-[#C7C7C0] px-2.5 py-1 font-mono text-xs font-medium text-[#9E472A]">+{challenge.points_reward} pts</span>
                 </div>
-                <p className="mt-2 text-sm text-on-surface-variant">{challenge.description}</p>
-                <p className="mt-4 text-xs text-on-surface-variant">{challenge.participant_count} participants</p>
+                <p className="mt-2 text-sm text-[#464742]">{challenge.description}</p>
+                <p className="mt-4 font-mono text-xs text-[#5E5F5C]">{challenge.participant_count} participants</p>
                 {challenge.is_joined ? (
-                  <p className="mt-3 text-sm font-semibold text-secondary">Joined · {Math.round((challenge.progress ?? 0) * 100)}% complete</p>
+                  <p className="mt-3 text-sm font-medium text-[#2D6A4F]">Joined · {Math.round((challenge.progress ?? 0) * 100)}% complete</p>
                 ) : (
                   <button
                     type="button"
                     disabled={joinChallenge.isPending}
                     onClick={() => joinChallenge.mutate(challenge.id)}
-                    className="mt-3 rounded-lg bg-surface-container-high px-4 py-2 text-sm font-semibold disabled:opacity-50"
+                    className="mt-3 rounded-[2px] bg-[#141413] hover:bg-[#313030] px-4 py-2 text-xs font-medium text-[#FAF9F5] disabled:opacity-50 transition-colors"
                   >
                     {joinChallenge.isPending ? 'Joining…' : 'Join challenge'}
                   </button>

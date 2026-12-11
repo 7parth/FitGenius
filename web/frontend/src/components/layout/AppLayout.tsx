@@ -58,53 +58,43 @@ export function AppLayout() {
   const fatigueLevel = fatigueQuery.data?.fatigue_level as string | undefined
   const recoveryStyle =
     fatigueLevel === 'RECOVERY'
-      ? 'bg-error-container/80 text-on-error-container border-on-error/30'
+      ? 'bg-[#FFDAD6] text-[#93000A] border-[#BA1A1A]/35'
       : fatigueLevel === 'REDUCED'
-      ? 'bg-warning-container/80 text-on-warning-container border-warning/30'
-      : 'bg-secondary-container/70 text-on-secondary-container border-secondary/30'
+      ? 'bg-[#FEF3C7] text-[#78350F] border-[#F59E0B]/40'
+      : 'bg-[#E8F2EC] text-[#2D6A4F] border-[#2D6A4F]/30'
 
   const recoveryDot =
     fatigueLevel === 'RECOVERY'
-      ? 'bg-on-error'
+      ? 'bg-[#BA1A1A]'
       : fatigueLevel === 'REDUCED'
-      ? 'bg-warning'
-      : 'bg-secondary'
+      ? 'bg-[#F59E0B]'
+      : 'bg-[#10B981]'
 
   return (
-    <div className="flex h-screen overflow-hidden bg-[#0B0D14] text-on-surface font-body text-body-md antialiased selection:bg-[#93D5FF]/30 selection:text-white">
+    <div className="flex h-screen overflow-hidden bg-[#FAF9F5] text-[#1C1B1B] font-body text-body-md antialiased selection:bg-[#D97757]/20 selection:text-[#141413]">
       {/* Left Navigation Sidebar */}
       <Sidebar isOpen={sidebarOpen} onClose={() => setSidebarOpen(false)} />
 
-      {/* Main Container with subtle atmospheric glows */}
-      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative bg-[#0D1017]">
-        {/* Ambient radial light streaks */}
-        <div
-          className="pointer-events-none absolute -top-40 right-1/4 w-[520px] h-[520px] rounded-full bg-[#38BDF8]/[0.06] blur-[120px]"
-          aria-hidden="true"
-        />
-        <div
-          className="pointer-events-none absolute -bottom-44 -left-24 w-[460px] h-[460px] rounded-full bg-[#F5C1A0]/[0.05] blur-[120px]"
-          aria-hidden="true"
-        />
-
-        {/* Top Floating Glass Header */}
-        <header className="h-16 shrink-0 px-4 md:px-6 flex items-center justify-between border-b border-white/[0.06] bg-[#0F121A]/80 backdrop-blur-xl z-30">
+      {/* Main Container */}
+      <div className="flex-1 flex flex-col min-w-0 overflow-hidden relative bg-[#FAF9F5]">
+        {/* Top Editorial Navigation Header */}
+        <header className="h-16 shrink-0 px-4 md:px-6 flex items-center justify-between border-b border-[#E8E6DC] bg-[#FAF9F5] z-30">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
-              className="lg:hidden p-2 rounded-xl text-on-surface-variant hover:text-white hover:bg-white/[0.06]"
+              className="lg:hidden p-2 rounded-[4px] text-[#5E5F5C] hover:text-[#141413] hover:bg-[#F0EEE6] transition-colors"
               aria-label="Open menu"
             >
               <span className="material-symbols-outlined text-xl" aria-hidden="true">menu</span>
             </button>
 
-            <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.07]">
+            <div className="hidden sm:inline-flex items-center gap-2 px-3 py-1 rounded-[4px] bg-[#F7F3F2] border border-[#E8E6DC]">
               <span
-                className="w-2 h-2 rounded-full bg-[#93D5FF] shadow-[0_0_8px_rgba(147,213,255,0.75)] animate-pulse"
+                className="w-2 h-2 rounded-full bg-[#10B981]"
                 aria-hidden="true"
               />
-              <span className="text-[12px] text-[#B7C0D1] font-medium">
+              <span className="font-mono text-[12px] tracking-[0.04em] text-[#464742] font-medium">
                 FitGenius Telemetry
               </span>
             </div>
@@ -112,7 +102,7 @@ export function AppLayout() {
             {fatigueLevel ? (
               <Link
                 to="/wearables"
-                className={`hidden md:inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[12px] font-medium transition-opacity hover:opacity-90 ${recoveryStyle}`}
+                className={`hidden md:inline-flex items-center gap-2 px-3 py-1 rounded-[4px] border font-mono text-[12px] font-medium transition-colors hover:opacity-90 ${recoveryStyle}`}
                 title="View wearable recovery telemetry"
               >
                 <span className={`w-1.5 h-1.5 rounded-full ${recoveryDot}`} aria-hidden="true" />
@@ -121,9 +111,9 @@ export function AppLayout() {
             ) : (
               <Link
                 to="/wearables"
-                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/[0.04] border border-white/[0.07] text-[12px] text-[#A2ACBE] hover:text-white transition-colors"
+                className="hidden md:inline-flex items-center gap-1.5 px-3 py-1 rounded-[4px] bg-[#F7F3F2] border border-[#E8E6DC] font-mono text-[12px] text-[#5E5F5C] hover:text-[#141413] hover:border-[#C7C7C0] transition-colors"
               >
-                <span className="material-symbols-outlined text-sm text-[#93D5FF]" aria-hidden="true">
+                <span className="material-symbols-outlined text-sm text-[#D97757]" aria-hidden="true">
                   vital_signs
                 </span>
                 <span>Connect wearable</span>
@@ -134,7 +124,7 @@ export function AppLayout() {
           <div className="flex items-center gap-2.5 md:gap-3">
             <Link
               to="/workout/recommend"
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-gradient-to-r from-[#93D5FF] to-[#5CE1E6] text-[#0D131E] font-semibold text-[13px] shadow-[0_4px_18px_rgba(147,213,255,0.28)] hover:brightness-110 active:scale-95 transition-all"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[2px] bg-[#141413] text-white font-semibold text-[13px] hover:bg-[#313030] transition-colors"
             >
               <span className="material-symbols-outlined text-base font-bold" aria-hidden="true">add</span>
               <span className="hidden sm:inline">Log Workout</span>
@@ -150,23 +140,23 @@ export function AppLayout() {
                 aria-expanded={menuOpen}
                 aria-haspopup="menu"
                 aria-label="Account menu"
-                className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-full bg-white/[0.04] hover:bg-white/[0.08] border border-white/[0.08] transition-all"
+                className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 rounded-[4px] bg-[#FDF8F7] hover:bg-[#F0EEE6] border border-[#C7C7C0] transition-colors"
               >
                 <div
-                  className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#93D5FF] via-[#4EDEA3] to-[#F7C7AB] flex items-center justify-center font-bold text-xs text-[#0D131E] shadow-sm"
+                  className="w-7 h-7 rounded-[2px] bg-[#141413] flex items-center justify-center font-mono font-semibold text-xs text-white"
                   aria-hidden="true"
                 >
                   {userInitials}
                 </div>
                 <div className="hidden md:flex flex-col text-left">
-                  <span className="text-[13px] text-white font-semibold leading-none max-w-[130px] truncate">
+                  <span className="text-[13px] text-[#1C1B1B] font-semibold leading-none max-w-[130px] truncate">
                     {user?.display_name || 'Athlete'}
                   </span>
-                  <span className="text-[10px] text-[#8E98AB] leading-none mt-1 uppercase tracking-wider">
+                  <span className="text-[10px] font-mono text-[#87867F] leading-none mt-1 uppercase tracking-wider">
                     {user?.role === 'admin' ? 'Admin' : 'Member'}
                   </span>
                 </div>
-                <span className="material-symbols-outlined text-base text-[#8E98AB] hidden md:inline" aria-hidden="true">
+                <span className="material-symbols-outlined text-base text-[#5E5F5C] hidden md:inline" aria-hidden="true">
                   expand_more
                 </span>
               </button>
@@ -175,27 +165,27 @@ export function AppLayout() {
                 <div
                   role="menu"
                   aria-label="User account actions"
-                  className="absolute right-0 mt-2 w-52 rounded-2xl bg-[#161923] border border-white/[0.1] shadow-2xl p-1.5 z-50"
+                  className="absolute right-0 mt-2 w-52 rounded-[6px] bg-[#FAF9F5] border border-[#C7C7C0] shadow-[0_8px_20px_-8px_rgba(20,20,19,0.14)] p-1.5 z-50"
                 >
                   <Link
                     role="menuitem"
                     to="/settings/profile"
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-body-md text-on-surface hover:bg-white/[0.06] transition-colors"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-[4px] text-body-md text-[#1C1B1B] hover:bg-[#F0EEE6] transition-colors"
                   >
-                    <span className="material-symbols-outlined text-base text-[#93D5FF]" aria-hidden="true">person</span>
+                    <span className="material-symbols-outlined text-base text-[#D97757]" aria-hidden="true">person</span>
                     <span>Profile &amp; Goals</span>
                   </Link>
                   <Link
                     role="menuitem"
                     to="/settings/accessibility"
                     onClick={() => setMenuOpen(false)}
-                    className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-body-md text-on-surface hover:bg-white/[0.06] transition-colors"
+                    className="flex items-center gap-2.5 px-3 py-2 rounded-[4px] text-body-md text-[#1C1B1B] hover:bg-[#F0EEE6] transition-colors"
                   >
-                    <span className="material-symbols-outlined text-base text-secondary" aria-hidden="true">accessibility_new</span>
+                    <span className="material-symbols-outlined text-base text-[#2D6A4F]" aria-hidden="true">accessibility_new</span>
                     <span>Accessibility</span>
                   </Link>
-                  <div className="my-1 border-t border-white/[0.08]" />
+                  <div className="my-1 border-t border-[#E8E6DC]" />
                   <button
                     type="button"
                     role="menuitem"
@@ -203,7 +193,7 @@ export function AppLayout() {
                       setMenuOpen(false)
                       logout()
                     }}
-                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-xl text-body-md text-on-error hover:bg-error-container/50 transition-colors text-left"
+                    className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[4px] text-body-md text-[#BA1A1A] hover:bg-[#FFDAD6] transition-colors text-left"
                   >
                     <span className="material-symbols-outlined text-base" aria-hidden="true">logout</span>
                     <span>Log Out</span>
@@ -215,8 +205,8 @@ export function AppLayout() {
         </header>
 
         {/* Scrollable Content Canvas */}
-        <main id="main-content" className="relative z-10 flex-1 overflow-y-auto px-4 md:px-6 lg:px-7 py-5 pb-24 lg:pb-8">
-          <div className="max-w-[1520px] mx-auto">
+        <main id="main-content" className="relative z-10 flex-1 overflow-y-auto px-4 md:px-6 lg:px-8 py-6 pb-24 lg:pb-10">
+          <div className="max-w-[1200px] mx-auto">
             <Outlet />
           </div>
         </main>
@@ -224,15 +214,17 @@ export function AppLayout() {
         {/* Mobile Sticky Bottom Navigation */}
         <nav
           aria-label="Mobile navigation"
-          className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#11141D]/95 backdrop-blur-xl border-t border-white/[0.08] z-40 px-2 flex items-center justify-around"
+          className="lg:hidden fixed bottom-0 left-0 right-0 h-16 bg-[#FAF9F5] border-t border-[#E8E6DC] z-40 px-2 flex items-center justify-around"
         >
           {MOBILE_TABS.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `flex flex-col items-center justify-center gap-0.5 py-1.5 px-2.5 rounded-lg transition-colors ${
-                  isActive ? 'text-[#93D5FF] font-semibold' : 'text-[#8E98AB] hover:text-white'
+                `flex flex-col items-center justify-center gap-0.5 py-1.5 px-2.5 border-t-2 transition-colors ${
+                  isActive
+                    ? 'text-[#141413] font-semibold border-[#D97757]'
+                    : 'text-[#5E5F5C] hover:text-[#141413] border-transparent'
                 }`
               }
             >

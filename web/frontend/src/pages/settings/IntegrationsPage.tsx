@@ -124,16 +124,16 @@ export default function IntegrationsPage() {
 
   // ─── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="max-w-2xl mx-auto space-y-6 text-[#1C1B1B]">
       {/* Page Header */}
-      <div>
-        <h1 className="text-2xl font-bold text-white">Integrations</h1>
-        <p className="text-gray-400 text-sm mt-1">Connect third-party fitness apps</p>
+      <div className="border-b border-[#E8E6DC] pb-4">
+        <h1 className="font-display text-3xl font-semibold text-[#141413]">Integrations</h1>
+        <p className="text-sm text-[#464742] mt-1">Connect third-party fitness apps</p>
       </div>
 
       {/* Hevy Card */}
       <section className="card p-6 space-y-4" aria-labelledby="hevy-heading">
-        <h2 id="hevy-heading" className="font-semibold text-white text-base">Hevy</h2>
+        <h2 id="hevy-heading" className="font-display text-lg font-semibold text-[#141413]">Hevy</h2>
 
         {statusLoading ? (
           <div className="flex justify-center py-8">
@@ -142,13 +142,13 @@ export default function IntegrationsPage() {
         ) : statusError ? (
           // Error state
           <div className="space-y-3">
-            <p className="text-sm text-red-400" role="alert">
+            <p className="text-sm text-[#BA1A1A]" role="alert">
               Could not load integration status.
             </p>
             <button
               type="button"
               onClick={() => refetchStatus()}
-              className="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-surface-container-high hover:bg-surface-container-highest border border-outline-variant/35 text-on-surface"
+              className="flex items-center gap-2 text-sm px-4 py-2 rounded-[2px] bg-[#FDF8F7] hover:bg-[#E3DACC] border border-[#C7C7C0] text-[#141413]"
             >
               <RefreshCw className="w-4 h-4" aria-hidden="true" />
               Retry
@@ -163,12 +163,12 @@ export default function IntegrationsPage() {
                 <img
                   src={status.profile_pic_url}
                   alt={`${status.hevy_username ?? 'Hevy'} profile`}
-                  className="w-12 h-12 rounded-full object-cover border border-outline-variant/30"
+                  className="w-12 h-12 rounded-full object-cover border border-[#C7C7C0]"
                 />
               ) : (
                 <div
                   aria-hidden="true"
-                  className="w-12 h-12 rounded-full bg-primary-500/20 border border-primary-500/30 flex items-center justify-center text-primary-400 font-bold text-lg select-none"
+                  className="w-12 h-12 rounded-full bg-[#141413] border border-[#141413] flex items-center justify-center text-[#FAF9F5] font-display font-semibold text-lg select-none"
                 >
                   {getInitials(status.hevy_username)}
                 </div>
@@ -176,11 +176,11 @@ export default function IntegrationsPage() {
 
               {/* Info */}
               <div className="flex-1 min-w-0">
-                <p className="font-semibold text-white truncate">
+                <p className="font-semibold text-[#141413] truncate">
                   {status.hevy_username ?? 'Hevy user'}
                 </p>
                 {status.connected_at && (
-                  <p className="text-xs text-gray-400 mt-0.5">
+                  <p className="font-mono text-xs text-[#5E5F5C] mt-0.5">
                     Connected since {formatConnectedAt(status.connected_at)}
                   </p>
                 )}
@@ -193,7 +193,7 @@ export default function IntegrationsPage() {
                 {status.scopes.map((scope) => (
                   <span
                     key={scope}
-                    className="px-2.5 py-0.5 rounded-full text-xs font-medium bg-surface-container-high text-on-surface-variant border border-outline-variant/30"
+                    className="px-2.5 py-0.5 rounded-[4px] font-mono text-xs font-medium bg-[#FDF8F7] text-[#464742] border border-[#E8E6DC]"
                   >
                     {scope}
                   </span>
@@ -203,7 +203,7 @@ export default function IntegrationsPage() {
 
             {/* Disconnect error */}
             {disconnectError && (
-              <p role="alert" className="text-xs text-red-400">
+              <p role="alert" className="text-xs text-[#BA1A1A]">
                 {disconnectError}
               </p>
             )}
@@ -213,7 +213,7 @@ export default function IntegrationsPage() {
               type="button"
               onClick={() => syncMutation.mutate()}
               disabled={syncMutation.isPending}
-              className="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-primary-container text-on-primary-container font-semibold hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center gap-2 text-sm px-4 py-2 rounded-[2px] bg-[#141413] text-[#FAF9F5] font-medium hover:bg-[#313030] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {syncMutation.isPending ? (
                 <>
@@ -222,13 +222,13 @@ export default function IntegrationsPage() {
                 </>
               ) : (
                 <>
-                  <RefreshCw className="w-4 h-4" aria-hidden="true" />
+                  <RefreshCw className="w-4 h-4 text-[#D97757]" aria-hidden="true" />
                   Sync workouts
                 </>
               )}
             </button>
             {syncMutation.data && (
-              <p className="text-xs text-on-surface-variant">
+              <p className="text-xs text-[#5E5F5C]">
                 Last sync: {syncMutation.data.message}
               </p>
             )}
@@ -238,11 +238,11 @@ export default function IntegrationsPage() {
               type="button"
               onClick={() => disconnectMutation.mutate()}
               disabled={disconnectMutation.isPending}
-              className="flex items-center gap-2 text-sm px-4 py-2 rounded-lg bg-red-500/10 text-red-400 border border-red-500/40 hover:bg-red-500/20 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center gap-2 text-sm px-4 py-2 rounded-[2px] bg-[#FFDAD6] text-[#93000A] border border-[#BA1A1A]/35 hover:bg-[#BA1A1A] hover:text-[#FFFFFF] disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
             >
               {disconnectMutation.isPending ? (
                 <>
-                  <LoadingSpinner size="sm" className="border-red-400" />
+                  <LoadingSpinner size="sm" />
                   Disconnecting…
                 </>
               ) : (
@@ -256,7 +256,7 @@ export default function IntegrationsPage() {
         ) : (
           // ── Not connected state ───────────────────────────────────────────
           <div className="space-y-4">
-            <p className="text-sm text-gray-400">
+            <p className="text-sm text-[#464742]">
               Import your Hevy workouts into FitGenius
             </p>
 
@@ -264,16 +264,16 @@ export default function IntegrationsPage() {
               type="button"
               onClick={handleConnect}
               disabled={connecting}
-              className="flex items-center gap-2 text-sm px-4 py-2.5 rounded-lg bg-primary-500 text-white font-semibold hover:bg-primary-600 disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
+              className="flex items-center gap-2 text-sm px-4 py-2.5 rounded-[2px] bg-[#141413] text-[#FAF9F5] font-medium hover:bg-[#313030] disabled:opacity-60 disabled:cursor-not-allowed transition-colors"
             >
               {connecting ? (
                 <>
-                  <LoadingSpinner size="sm" className="border-white" />
+                  <LoadingSpinner size="sm" />
                   Connecting…
                 </>
               ) : (
                 <>
-                  <Link2 className="w-4 h-4" aria-hidden="true" />
+                  <Link2 className="w-4 h-4 text-[#D97757]" aria-hidden="true" />
                   Connect Hevy
                 </>
               )}
@@ -283,7 +283,7 @@ export default function IntegrationsPage() {
       </section>
 
       {/* Privacy note */}
-      <p className="text-xs text-gray-500 leading-relaxed px-1">
+      <p className="text-xs text-[#5E5F5C] leading-relaxed px-1">
         FitGenius only reads your Hevy workout data. We never modify or delete your Hevy workouts.
       </p>
     </div>

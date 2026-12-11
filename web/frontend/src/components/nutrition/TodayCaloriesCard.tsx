@@ -29,9 +29,9 @@ export function TodayCaloriesCard({
   return (
     <article
       aria-label="Today's Calories"
-      className="glass-card rounded-[24px] p-5 md:p-6 relative overflow-hidden flex flex-col justify-between min-h-[192px] border border-white/[0.08]"
+      className="bg-[#F0EEE6] rounded-[6px] p-5 md:p-6 relative overflow-hidden flex flex-col justify-between min-h-[192px] border border-[#E8E6DC]"
     >
-      {/* Subtle atmospheric mountain silhouette on the right */}
+      {/* Subtle sandstone ridge watermark on the right */}
       <svg
         viewBox="0 0 260 150"
         preserveAspectRatio="none"
@@ -40,13 +40,13 @@ export function TodayCaloriesCard({
       >
         <defs>
           <linearGradient id="cal-peak-far" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="rgba(147, 213, 255, 0.16)" />
-            <stop offset="100%" stopColor="rgba(15, 23, 42, 0)" />
+            <stop offset="0%" stopColor="rgba(135, 134, 127, 0.14)" />
+            <stop offset="100%" stopColor="rgba(240, 238, 230, 0)" />
           </linearGradient>
           <linearGradient id="cal-peak-near" x1="0.2" y1="0" x2="0.8" y2="1">
-            <stop offset="0%" stopColor="rgba(195, 229, 255, 0.28)" />
-            <stop offset="55%" stopColor="rgba(110, 178, 230, 0.10)" />
-            <stop offset="100%" stopColor="rgba(15, 23, 42, 0)" />
+            <stop offset="0%" stopColor="rgba(217, 119, 87, 0.15)" />
+            <stop offset="55%" stopColor="rgba(227, 218, 204, 0.18)" />
+            <stop offset="100%" stopColor="rgba(240, 238, 230, 0)" />
           </linearGradient>
         </defs>
         <path
@@ -59,46 +59,38 @@ export function TodayCaloriesCard({
         />
         <path
           d="M 188 18 L 164 56 L 182 48 L 195 62 L 210 46 Z"
-          fill="rgba(225, 243, 255, 0.24)"
+          fill="rgba(250, 249, 245, 0.45)"
         />
       </svg>
-
-      {/* Ambient left glow */}
-      <div
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-10 -left-10 w-36 h-36 rounded-full bg-[#93D5FF]/[0.06] blur-2xl"
-      />
 
       {/* Card Content */}
       <div className="relative z-10 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="w-7 h-7 rounded-lg bg-[#FBBF24]/15 text-[#FBBF24] flex items-center justify-center">
-            <Flame className="w-4 h-4 fill-[#FBBF24]" aria-hidden="true" />
+          <span className="w-7 h-7 rounded-[4px] bg-[#E3DACC] text-[#9E472A] flex items-center justify-center">
+            <Flame className="w-4 h-4" aria-hidden="true" />
           </span>
-          <h2 className="font-display text-base md:text-lg font-semibold text-white">
+          <h2 className="font-display text-lg font-semibold text-[#141413]">
             Today&apos;s Calories
           </h2>
         </div>
 
-        <span className="text-[11px] font-semibold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.08] text-[#93D5FF] tabular-nums">
+        <span className="font-mono text-[11px] font-medium uppercase tracking-wider px-2.5 py-0.5 rounded-[4px] bg-[#FDF8F7] border border-[#E8E6DC] text-[#9E472A] tabular-nums">
           {rawPct}%
         </span>
       </div>
 
       <div className="relative z-10 my-3">
-        <p className="font-display text-[34px] sm:text-[38px] leading-none font-bold tracking-tight text-white tabular-nums">
+        <p className="font-display text-[34px] sm:text-[38px] leading-none font-semibold tracking-tight text-[#141413] tabular-nums">
           {Math.round(consumedCalories).toLocaleString()}
-          <span className="text-base sm:text-lg font-medium text-[#9CA3AF] ml-1.5">
+          <span className="font-sans text-base sm:text-lg font-normal text-[#5E5F5C] ml-1.5">
             / {safeTarget.toLocaleString()} Cal
           </span>
         </p>
 
-        <div className="mt-3.5 h-2.5 w-full rounded-full bg-white/[0.09] overflow-hidden p-[1px]">
+        <div className="mt-3.5 h-2.5 w-full rounded-[2px] bg-[#E8E6DC] overflow-hidden">
           <div
-            className={`h-full rounded-full transition-all duration-500 ${
-              isOver
-                ? 'bg-gradient-to-r from-[#FBBF24] to-[#F87171]'
-                : 'bg-gradient-to-r from-[#5AB2F6] to-[#93D5FF]'
+            className={`h-full rounded-[2px] transition-all duration-500 ${
+              isOver ? 'bg-[#BA1A1A]' : 'bg-[#D97757]'
             }`}
             style={{ width: `${clampedPct}%` }}
           />
@@ -106,9 +98,9 @@ export function TodayCaloriesCard({
       </div>
 
       <div className="relative z-10 flex items-center justify-between gap-2">
-        <div className="flex items-center gap-1.5 text-sm text-[#D1D5DB] tabular-nums">
+        <div className="flex items-center gap-1.5 text-sm text-[#464742] tabular-nums">
           <span>
-            <strong className="font-semibold text-white">
+            <strong className="font-semibold text-[#141413]">
               {Math.abs(Math.round(diff)).toLocaleString()} Cal
             </strong>{' '}
             {isOver ? 'over goal' : 'remaining'}
@@ -118,7 +110,7 @@ export function TodayCaloriesCard({
             aria-label="Calorie breakdown info"
             aria-expanded={showInfo}
             onClick={() => setShowInfo((prev) => !prev)}
-            className="text-[#9CA3AF] hover:text-[#93D5FF] transition-colors p-0.5 rounded-full"
+            className="text-[#5E5F5C] hover:text-[#9E472A] transition-colors p-0.5 rounded-[4px]"
           >
             <Info className="w-3.5 h-3.5" aria-hidden="true" />
           </button>
@@ -129,12 +121,12 @@ export function TodayCaloriesCard({
         <div
           role="region"
           aria-label="Daily calorie breakdown"
-          className="relative z-10 mt-2 rounded-xl bg-[#0D111A]/90 border border-white/[0.1] px-3 py-2 text-[11px] text-[#9CA3AF] flex flex-wrap items-center justify-between gap-2"
+          className="relative z-10 mt-2 rounded-[4px] bg-[#FDF8F7] border border-[#E8E6DC] px-3 py-2 text-[11px] text-[#5E5F5C] flex flex-wrap items-center justify-between gap-2"
         >
           <span>
             {mealCount} {mealCount === 1 ? 'meal' : 'meals'} logged today
           </span>
-          <span className="tabular-nums text-[#E5E7EB]">
+          <span className="font-mono tabular-nums text-[#1C1B1B]">
             P {Math.round(proteinG * 4)} · C {Math.round(carbsG * 4)} · F {Math.round(fatG * 9)} kcal
           </span>
         </div>

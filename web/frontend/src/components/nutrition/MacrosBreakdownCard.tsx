@@ -47,29 +47,29 @@ export function MacrosBreakdownCard({
       label: 'Protein',
       consumed: Math.round(proteinG),
       target: targetProteinG,
-      dotColor: 'bg-[#60A5FA]',
+      dotColor: 'bg-[#1D3557]',
     },
     {
       label: 'Carbs',
       consumed: Math.round(carbsG),
       target: targetCarbsG,
-      dotColor: 'bg-[#E9A23B]',
+      dotColor: 'bg-[#D97757]',
     },
     {
       label: 'Fats',
       consumed: Math.round(fatG),
       target: targetFatG,
-      dotColor: 'bg-[#34D399]',
+      dotColor: 'bg-[#2D6A4F]',
     },
   ]
 
   return (
     <article
       aria-label="Macros Breakdown"
-      className="glass-card rounded-[24px] p-5 md:p-6 flex flex-col justify-between min-h-[192px] border border-white/[0.08]"
+      className="bg-[#F0EEE6] rounded-[6px] p-5 md:p-6 flex flex-col justify-between min-h-[192px] border border-[#E8E6DC]"
     >
       <div className="flex items-center justify-between gap-2">
-        <h2 className="font-display text-base md:text-lg font-semibold text-white">
+        <h2 className="font-display text-lg font-semibold text-[#141413]">
           Macros Breakdown
         </h2>
       </div>
@@ -87,7 +87,7 @@ export function MacrosBreakdownCard({
               cy="55"
               r={radius}
               fill="none"
-              stroke="rgba(255, 255, 255, 0.08)"
+              stroke="#E8E6DC"
               strokeWidth="12"
             />
             {pLen > 0 && (
@@ -96,7 +96,7 @@ export function MacrosBreakdownCard({
                 cy="55"
                 r={radius}
                 fill="none"
-                stroke="#60A5FA"
+                stroke="#1D3557"
                 strokeWidth="12"
                 strokeLinecap="round"
                 strokeDasharray={`${pLen} ${circumference}`}
@@ -109,7 +109,7 @@ export function MacrosBreakdownCard({
                 cy="55"
                 r={radius}
                 fill="none"
-                stroke="#E9A23B"
+                stroke="#D97757"
                 strokeWidth="12"
                 strokeLinecap="round"
                 strokeDasharray={`${cLen} ${circumference}`}
@@ -122,7 +122,7 @@ export function MacrosBreakdownCard({
                 cy="55"
                 r={radius}
                 fill="none"
-                stroke="#34D399"
+                stroke="#2D6A4F"
                 strokeWidth="12"
                 strokeLinecap="round"
                 strokeDasharray={`${fLen} ${circumference}`}
@@ -131,10 +131,12 @@ export function MacrosBreakdownCard({
             )}
           </svg>
           <div className="absolute inset-0 flex flex-col items-center justify-center text-center pointer-events-none">
-            <span className="font-display text-xl font-bold text-white leading-none tabular-nums">
+            <span className="font-display text-xl font-semibold text-[#141413] leading-none tabular-nums">
               {overallGoalPct}%
             </span>
-            <span className="text-[11px] text-[#9CA3AF] mt-1">of goal</span>
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#5E5F5C] mt-1">
+              of goal
+            </span>
           </div>
         </div>
 
@@ -144,11 +146,11 @@ export function MacrosBreakdownCard({
             <div key={row.label} className="flex items-center justify-between gap-2 text-sm">
               <div className="flex items-center gap-2 min-w-0">
                 <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${row.dotColor}`} />
-                <span className="text-[#E5E7EB] font-medium truncate">{row.label}</span>
+                <span className="text-[#1C1B1B] font-medium truncate">{row.label}</span>
               </div>
-              <p className="text-white font-semibold tabular-nums whitespace-nowrap">
+              <p className="text-[#141413] font-mono font-medium tabular-nums whitespace-nowrap">
                 {row.consumed}{' '}
-                <span className="text-[#9CA3AF] font-normal">/ {row.target} g</span>
+                <span className="text-[#5E5F5C] font-normal">/ {row.target} g</span>
               </p>
             </div>
           ))}

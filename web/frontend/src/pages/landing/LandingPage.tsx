@@ -1,4 +1,5 @@
 import { ScrollStory } from "./ScrollStory";
+import { TerrainBackdrop } from "./TerrainBackdrop";
 import { useEffect } from "react";
 import { Connected } from "./Connected";
 import { Training, Nutrition } from "./Signals";
@@ -13,6 +14,7 @@ export default function LandingPage() {
   }, []);
   return (
     <div className="bio">
+      <TerrainBackdrop />
       <header>
         <b>ϟ FitGenius</b>
         <nav>

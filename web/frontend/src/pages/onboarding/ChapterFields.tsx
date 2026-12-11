@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react'
 import { Measurements } from './Measurements'
 import {
   chapters,
@@ -111,6 +112,7 @@ export function ChapterFields({
               key={v}
               aria-pressed={selected}
               className={art ? 'journey-choice-art' : ''}
+              style={{ '--i': index } as CSSProperties}
               onClick={toggle}
             >
               {art && (
@@ -266,7 +268,7 @@ export function ChapterFields({
   return (
     <div className="journey-review">
       {chapters.slice(0, -1).map(([key, title], i) => (
-        <section key={key}>
+        <section key={key} style={{ '--i': i } as CSSProperties}>
           <button
             type="button"
             onClick={() => edit(i)}

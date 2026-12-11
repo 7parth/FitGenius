@@ -22,9 +22,7 @@ import { useVoice } from '@/hooks/useVoice'
 import { Modal } from '@/components/ui/Modal'
 import { toast } from '@/components/ui/Toast'
 import { CoachComposer } from '@/components/coach/CoachComposer'
-import { CoachHero } from '@/components/coach/CoachHero'
 import { CoachMessage, type Message } from '@/components/coach/CoachMessage'
-import { CoachSidebar } from '@/components/coach/CoachSidebar'
 import { CoachTelemetry } from '@/components/coach/CoachTelemetry'
 import { useCoachContext } from '@/components/coach/useCoachContext'
 import './coach.css'
@@ -187,119 +185,115 @@ export default function CoachPage() {
   ))
   return (
     <div className="coach-page">
-      <div className="coach-primary">
-        <CoachHero busy={busy} onPrompt={(text) => void submit(text)} />
-        <section className="coach-chat coach-card" aria-label="Coaching conversation">
-          <header className="coach-toolbar">
-            <div className="coach-toolbar-title">
-              <MessageCircle />
-              <div>
-                <h2>Conversation</h2>
-                {offline && <small>Offline response mode</small>}
-              </div>
+      <section className="coach-chat coach-card" aria-label="Coaching conversation">
+        <header className="coach-toolbar">
+          <div className="coach-toolbar-title">
+            <MessageCircle aria-hidden="true" />
+            <div>
+              <h1>Your AI Coach</h1>
+              {offline && <small>Offline response mode</small>}
             </div>
-            <div className="coach-tools">
-              {messages.length > 0 && (
-                <button
-                  className="coach-icon-btn"
-                  aria-label="Quick prompts"
-                  title="Quick prompts"
-                  aria-expanded={showPrompts}
-                  onClick={() => setShowPrompts(!showPrompts)}
-                >
-                  <ListPlus />
-                </button>
-              )}
-              <button
-                className="coach-icon-btn"
-                aria-label="Session telemetry log"
-                title="Session telemetry log"
-                onClick={() => setDialog('telemetry')}
-              >
-                <Activity />
-              </button>
-              <button
-                className="coach-icon-btn"
-                aria-label="Conversation history"
-                title="Conversation history"
-                disabled={busy}
-                onClick={() => setDialog('history')}
-              >
-                <History />
-              </button>
-              <button
-                className="coach-icon-btn"
-                disabled={!('speechSynthesis' in window)}
-                aria-label={voiceReplies ? 'Mute coach voice replies' : 'Enable coach voice replies'}
-                aria-pressed={voiceReplies}
-                title="Voice replies"
-                onClick={() => {
-                  if (voiceReplies) voice.cancelSpeech()
-                  setVoiceReplies(!voiceReplies)
-                }}
-              >
-                {voiceReplies ? <Volume2 /> : <VolumeX />}
-              </button>
-              <button
-                className="coach-icon-btn"
-                aria-label="Refresh data"
-                title="Refresh data"
-                disabled={context.refreshing || history.isFetching}
-                onClick={() => void refresh()}
-              >
-                <RefreshCw />
-              </button>
-              <button className="coach-action" disabled={busy} onClick={() => changeSession(null, [])}>
-                <Plus />
-                New chat
-              </button>
-            </div>
-          </header>
-          <div className="coach-log" role="log" aria-label="Conversation messages" ref={log}>
-            {!messages.length && (
-              <div className="coach-welcome">
-                <span className="coach-avatar welcome-avatar" aria-hidden="true">
-                  <Zap />
-                </span>
-                <h3>What would you like to work on?</h3>
-                <p>Start with a question about your training, nutrition or recovery.</p>
-                <div className="coach-starters">{promptButtons}</div>
-              </div>
-            )}
-            {messages.map((message) => (
-              <CoachMessage
-                key={message.localId}
-                message={message}
-                name={name}
-                busy={busy}
-                customize={(text) =>
-                  void submit(`Please customize this routine for me:\n${text}`.slice(0, 4000))
-                }
-              />
-            ))}
-            {send.isPending && (
-              <p className="coach-thinking" role="status">
-                <span />
-                Coach is thinking…
-              </p>
-            )}
           </div>
-          {messages.length > 0 && showPrompts && (
-            <div className="coach-followups">
+          <div className="coach-tools">
+            {messages.length > 0 && (
+              <button
+                className="coach-icon-btn"
+                aria-label="Quick prompts"
+                title="Quick prompts"
+                aria-expanded={showPrompts}
+                onClick={() => setShowPrompts(!showPrompts)}
+              >
+                <ListPlus />
+              </button>
+            )}
+            <button
+              className="coach-icon-btn"
+              aria-label="Session telemetry log"
+              title="Session telemetry log"
+              onClick={() => setDialog('telemetry')}
+            >
+              <Activity />
+            </button>
+            <button
+              className="coach-icon-btn"
+              aria-label="Conversation history"
+              title="Conversation history"
+              disabled={busy}
+              onClick={() => setDialog('history')}
+            >
+              <History />
+            </button>
+            <button
+              className="coach-icon-btn"
+              disabled={!('speechSynthesis' in window)}
+              aria-label={voiceReplies ? 'Mute coach voice replies' : 'Enable coach voice replies'}
+              aria-pressed={voiceReplies}
+              title="Voice replies"
+              onClick={() => {
+                if (voiceReplies) voice.cancelSpeech()
+                setVoiceReplies(!voiceReplies)
+              }}
+            >
+              {voiceReplies ? <Volume2 /> : <VolumeX />}
+            </button>
+            <button
+              className="coach-icon-btn"
+              aria-label="Refresh data"
+              title="Refresh data"
+              disabled={context.refreshing || history.isFetching}
+              onClick={() => void refresh()}
+            >
+              <RefreshCw />
+            </button>
+            <button className="coach-action" disabled={busy} onClick={() => changeSession(null, [])}>
+              <Plus />
+              New chat
+            </button>
+          </div>
+        </header>
+        <div className="coach-log" role="log" aria-label="Conversation messages" ref={log}>
+          {!messages.length && (
+            <div className="coach-welcome">
+              <span className="coach-avatar welcome-avatar" aria-hidden="true">
+                <Zap />
+              </span>
+              <h2>What would you like to work on?</h2>
+              <p>Start with a question about your training, nutrition or recovery.</p>
               <div className="coach-starters">{promptButtons}</div>
             </div>
           )}
-          <CoachComposer
-            key={draftKey}
-            input={input}
-            setInput={setInput}
-            voice={voice}
-            busy={busy}
-            send={submit}
-          />
-        </section>
-      </div>
-      <CoachSidebar context={context} openTelemetry={() => setDialog('telemetry')} />
+          {messages.map((message) => (
+            <CoachMessage
+              key={message.localId}
+              message={message}
+              name={name}
+              busy={busy}
+              customize={(text) =>
+                void submit(`Please customize this routine for me:\n${text}`.slice(0, 4000))
+              }
+            />
+          ))}
+          {send.isPending && (
+            <p className="coach-thinking" role="status">
+              <span />
+              Coach is thinking…
+            </p>
+          )}
+        </div>
+        {messages.length > 0 && showPrompts && (
+          <div className="coach-followups">
+            <div className="coach-starters">{promptButtons}</div>
+          </div>
+        )}
+        <CoachComposer
+          key={draftKey}
+          input={input}
+          setInput={setInput}
+          voice={voice}
+          busy={busy}
+          send={submit}
+        />
+      </section>
       <Modal isOpen={dialog === 'telemetry'} title="Session telemetry" onClose={() => setDialog(null)}>
         <CoachTelemetry context={context} name={name} provider={provider} />
       </Modal>

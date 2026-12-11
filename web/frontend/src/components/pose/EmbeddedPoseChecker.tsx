@@ -75,7 +75,7 @@ export default function EmbeddedPoseChecker({
     ctx.clearRect(0, 0, w, h)
 
     if (points?.length) {
-      ctx.strokeStyle = '#93D5FF'
+      ctx.strokeStyle = '#D97757'
       ctx.lineWidth = 2.5
       POSE_CONNECTIONS.forEach(([aIdx, bIdx]) => {
         const a = points[aIdx]
@@ -86,7 +86,7 @@ export default function EmbeddedPoseChecker({
         ctx.lineTo((1 - b.x) * w, b.y * h)
         ctx.stroke()
       })
-      ctx.fillStyle = '#4edea3'
+      ctx.fillStyle = '#FAF9F5'
       points.forEach((p) => {
         if ((p.visibility ?? 0) < 0.5) return
         ctx.beginPath()
@@ -205,10 +205,10 @@ export default function EmbeddedPoseChecker({
 
   const statusColors =
     formStatus === 'GOOD'
-      ? 'bg-emerald-500/20 text-emerald-200 border-emerald-400/40'
+      ? 'bg-[#E8F2EC] text-[#2D6A4F] border-[#2D6A4F]/35'
       : formStatus === 'FIX'
-      ? 'bg-amber-500/20 text-amber-100 border-amber-400/40'
-      : 'bg-slate-800/85 text-slate-200 border-white/15'
+      ? 'bg-[#FEF3C7] text-[#78350F] border-[#F59E0B]/40'
+      : 'bg-[#F0EEE6] text-[#464742] border-[#C7C7C0]'
 
   return (
     <div className="flex flex-col gap-3 h-full">
@@ -220,7 +220,7 @@ export default function EmbeddedPoseChecker({
             setExerciseKey(e.target.value as PoseModelKey)
             onExerciseChange?.(e.target.selectedOptions[0].text)
           }}
-          className="rounded-xl bg-[#202635] border border-white/10 px-3 py-1.5 text-[12px] font-medium text-white focus:border-[#93D5FF] focus:outline-none"
+          className="rounded-[4px] bg-[#FDF8F7] border border-[#C7C7C0] px-3 py-1.5 text-[12px] font-medium text-[#1C1B1B] focus:border-[#D97757] focus:outline-none"
         >
           {EXERCISES.map((ex) => (
             <option key={ex.key} value={ex.key}>
@@ -235,7 +235,7 @@ export default function EmbeddedPoseChecker({
               type="button"
               disabled={saveQuickSet.isPending}
               onClick={() => saveQuickSet.mutate()}
-              className="px-3 py-1.5 rounded-full bg-secondary/20 text-secondary border border-secondary/35 text-[11px] font-semibold"
+              className="px-3 py-1.5 rounded-[2px] bg-[#E8F2EC] text-[#2D6A4F] border border-[#2D6A4F]/30 text-[11px] font-medium"
             >
               {saveQuickSet.isPending ? 'Saving…' : 'Save Set'}
             </button>
@@ -246,7 +246,7 @@ export default function EmbeddedPoseChecker({
               stopCamera()
               onClose()
             }}
-            className="px-3 py-1.5 rounded-full bg-white/[0.08] hover:bg-white/[0.14] text-white text-[11px] font-medium"
+            className="px-3 py-1.5 rounded-[2px] bg-[#FDF8F7] hover:bg-[#E3DACC] border border-[#C7C7C0] text-[#141413] text-[11px] font-medium"
           >
             Back to Anatomy
           </button>
@@ -254,7 +254,7 @@ export default function EmbeddedPoseChecker({
       </div>
 
       {/* Live Camera Viewport */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-2xl bg-[#090B10] border border-white/[0.08]">
+      <div className="relative aspect-[4/3] w-full overflow-hidden rounded-[6px] bg-[#141413] border border-[#141413]">
         <video
           ref={videoRef}
           muted
@@ -264,16 +264,16 @@ export default function EmbeddedPoseChecker({
         <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
 
         {!cameraActive && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center gap-3 bg-[#0C0F17]/90">
-            <Camera className="w-9 h-9 text-[#93D5FF]" aria-hidden="true" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center p-4 text-center gap-3 bg-[#141413]/95">
+            <Camera className="w-9 h-9 text-[#D97757]" aria-hidden="true" />
             <div>
-              <p className="text-[13px] font-semibold text-white">Camera ready for {selectedLabel}</p>
-              <p className="text-[11px] text-[#9BA5B8] mt-0.5">{definition.cameraAngle}</p>
+              <p className="text-[13px] font-semibold text-[#FAF9F5]">Camera ready for {selectedLabel}</p>
+              <p className="text-[11px] text-[#E3DACC] mt-0.5">{definition.cameraAngle}</p>
             </div>
             <button
               type="button"
               onClick={() => void startCamera()}
-              className="px-4 py-2 rounded-full bg-gradient-to-r from-[#93D5FF] to-[#5CE1E6] text-[#0D131E] text-[12px] font-bold shadow-md hover:brightness-110"
+              className="px-4 py-2 rounded-[2px] bg-[#FAF9F5] hover:bg-[#E3DACC] text-[#141413] text-[12px] font-medium transition-colors"
             >
               Start Camera
             </button>
@@ -283,14 +283,14 @@ export default function EmbeddedPoseChecker({
         {/* Tri-state HUD Badge */}
         <div
           role="status"
-          className={`absolute left-3 top-3 max-w-[75%] rounded-xl border px-3 py-1.5 text-[11px] backdrop-blur-md flex items-center gap-1.5 ${statusColors}`}
+          className={`absolute left-3 top-3 max-w-[75%] rounded-[4px] border px-3 py-1.5 text-[11px] flex items-center gap-1.5 ${statusColors}`}
         >
           {formStatus === 'GOOD' ? (
-            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-300" aria-hidden="true" />
+            <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-[#2D6A4F]" aria-hidden="true" />
           ) : formStatus === 'FIX' ? (
-            <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-amber-300" aria-hidden="true" />
+            <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#78350F]" aria-hidden="true" />
           ) : (
-            <HelpCircle className="w-3.5 h-3.5 shrink-0 text-slate-300" aria-hidden="true" />
+            <HelpCircle className="w-3.5 h-3.5 shrink-0 text-[#5E5F5C]" aria-hidden="true" />
           )}
           <span className="truncate font-medium">
             {formStatus === 'CANT_CHECK' ? "CAN'T CHECK" : formStatus}: {detail}
@@ -299,17 +299,17 @@ export default function EmbeddedPoseChecker({
 
         {/* Metrics pill overlay */}
         <div className="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
-          <div className="rounded-xl bg-[#0D1017]/85 backdrop-blur-md border border-white/10 px-3 py-1.5 flex items-center gap-3 text-[12px] tabular-nums">
+          <div className="rounded-[4px] bg-[#FAF9F5]/95 border border-[#C7C7C0] px-3 py-1.5 flex items-center gap-3 font-mono text-[12px] tabular-nums text-[#141413]">
             <span>
-              <strong className="text-[#93D5FF] font-bold">{reps}</strong>{' '}
-              <span className="text-[#9BA5B8]">reps</span>
+              <strong className="font-semibold">{reps}</strong>{' '}
+              <span className="text-[#5E5F5C]">reps</span>
             </span>
             <span>
-              <strong className="text-secondary font-bold">{score}%</strong>{' '}
-              <span className="text-[#9BA5B8]">form</span>
+              <strong className="text-[#9E472A] font-semibold">{score}%</strong>{' '}
+              <span className="text-[#5E5F5C]">form</span>
             </span>
             {jointAngle !== null && (
-              <span className="text-[#B7C0D1]">{jointAngle}°</span>
+              <span className="text-[#464742]">{jointAngle}°</span>
             )}
           </div>
 
@@ -318,14 +318,14 @@ export default function EmbeddedPoseChecker({
               <button
                 type="button"
                 onClick={stopCamera}
-                className="px-3 py-1.5 rounded-xl bg-error-container text-on-error-container text-[11px] font-semibold"
+                className="px-3 py-1.5 rounded-[2px] bg-[#FFDAD6] text-[#93000A] text-[11px] font-medium"
               >
                 Stop
               </button>
             )}
             <Link
               to="/workout/pose"
-              className="px-3 py-1.5 rounded-xl bg-[#202635] text-[#93D5FF] text-[11px] font-semibold border border-white/10"
+              className="px-3 py-1.5 rounded-[2px] bg-[#FAF9F5] hover:bg-[#E3DACC] text-[#141413] text-[11px] font-medium border border-[#C7C7C0]"
             >
               Full Studio →
             </Link>
@@ -335,7 +335,7 @@ export default function EmbeddedPoseChecker({
         {cameraError && (
           <p
             role="alert"
-            className="absolute bottom-14 left-3 right-3 rounded-lg bg-error-container p-2 text-[11px] text-on-error-container"
+            className="absolute bottom-14 left-3 right-3 rounded-[4px] bg-[#FFDAD6] p-2 text-[11px] text-[#93000A]"
           >
             {cameraError}
           </p>

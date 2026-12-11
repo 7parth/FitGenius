@@ -1,13 +1,16 @@
 .bio {
-  background: #080c14;
-  color: #f3f6fa;
-  --accent: #54e3d0;
-  font-family: inherit;
+  position: relative;
+  isolation: isolate;
+  background: #FAF9F5;
+  color: #1C1B1B;
+  --accent: #D97757;
+  font-family: 'DM Sans', sans-serif;
+  overflow-x: clip;
 }
 .bio header,
 .bio footer,
 .bio section {
-  width: min(1180px, 92%);
+  width: min(1200px, 92%);
   margin: auto;
 }
 .bio header,
@@ -17,52 +20,62 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 1.4rem 0;
-  border-bottom: 1px solid #31404d;
+  border-bottom: 1px solid #E8E6DC;
 }
 .bio header b {
+  font-family: 'Playfair Display', Georgia, serif;
   font-size: 1.5rem;
+  font-weight: 600;
+  color: #141413;
 }
 .bio section {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: clamp(2rem, 6vw, 6rem);
   align-items: center;
-  padding: clamp(4rem, 9vw, 9rem) 0;
-  border-bottom: 1px solid #253442;
+  padding: clamp(4rem, 9vw, 8.5rem) 0;
+  border-bottom: 1px solid #E8E6DC;
 }
 .bio section > * {
   min-width: 0;
 }
 .bio h1,
 .bio h2 {
-  font-weight: 650;
-  letter-spacing: -0.055em;
-  line-height: 1.04;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.1;
+  color: #141413;
 }
 .bio h1 {
-  font-size: clamp(3.3rem, 6vw, 6rem);
+  font-size: clamp(2.75rem, 5.8vw, 5.6875rem);
 }
 .bio h2 {
-  font-size: clamp(2.5rem, 4.4vw, 4.5rem);
+  font-size: clamp(2.25rem, 4.2vw, 3.8125rem);
 }
 .bio em {
-  color: var(--accent);
+  color: #141413;
   font-style: normal;
+  text-decoration: underline;
+  text-decoration-style: double;
+  text-decoration-color: var(--accent);
+  text-underline-offset: 6px;
 }
 .bio p {
-  color: #b5c3d0;
+  color: #464742;
   margin: 1.4rem 0;
   max-width: 52ch;
-  line-height: 1.65;
+  line-height: 1.55;
+  font-size: 1.0625rem;
 }
 .bio small,
 .scanner span {
   display: block;
-  color: #87dace;
-  font: 0.78rem monospace;
-  letter-spacing: 0.12em;
+  color: #87867F;
+  font: 500 0.75rem/1.2 'JetBrains Mono', monospace;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
-  margin-bottom: 1.3rem;
+  margin-bottom: 1.25rem;
 }
 .bio .cta,
 .bio button {
@@ -70,17 +83,31 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0.55rem 1rem;
-  border: 1px solid #486472;
-  border-radius: 5px;
+  padding: 0.6rem 1.15rem;
+  border: 1px solid #C7C7C0;
+  border-radius: 2px;
+  background: #FDF8F7;
+  color: #1C1B1B;
+  font-weight: 600;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+}
+.bio button:hover {
+  background: #E3DACC;
+  border-color: #87867F;
 }
 .bio .cta,
 .bio button[aria-pressed="true"] {
-  color: #081719;
-  background: var(--accent);
+  color: #FFFFFF;
+  background: #141413;
+  border-color: #141413;
+}
+.bio .cta:hover,
+.bio button[aria-pressed="true"]:hover {
+  background: #313030;
+  border-color: #313030;
 }
 .bio :focus-visible {
-  outline: 3px solid #39bdf5;
+  outline: 2px solid #D97757;
   outline-offset: 3px;
 }
 .bio .skip {
@@ -90,21 +117,22 @@
 }
 .bio .skip:focus {
   transform: none;
-  background: #111927;
+  background: #141413;
+  color: #FFFFFF;
   z-index: 9;
 }
 .scanner,
 .instrument {
   position: relative;
   overflow: hidden;
-  background-color: #111927;
+  background-color: #F0EEE6;
   background-image:
-    linear-gradient(#26374466 1px, transparent 1px),
-    linear-gradient(90deg, #26374466 1px, transparent 1px);
+    linear-gradient(#E8E6DC 1px, transparent 1px),
+    linear-gradient(90deg, #E8E6DC 1px, transparent 1px);
   background-size: 32px 32px;
-  border: 1px solid #314453;
-  padding: 1.4rem;
-  border-radius: 8px;
+  border: 1px solid #C7C7C0;
+  padding: 1.5rem;
+  border-radius: 6px;
 }
 .scan-body {
   height: clamp(220px, 33vw, 440px);
@@ -117,9 +145,8 @@
 }
 .scanner:after {
   content: "";
-  height: 1px;
-  background: #76ffe6;
-  box-shadow: 0 0 14px #54e3d0;
+  height: 1.5px;
+  background: #D97757;
   position: absolute;
   left: 8%;
   right: 8%;
@@ -129,7 +156,7 @@
   min-height: 85svh;
 }
 .bio footer {
-  color: #a6b2c4;
+  color: #5E5F5C;
 }
 .bio .instrument button {
   margin: 3px;
@@ -144,6 +171,10 @@
 @media (max-width: 720px) {
   .bio section {
     grid-template-columns: 1fr;
+  }
+  .bio h1 {
+    font-size: 2.625rem;
+    line-height: 1.2;
   }
   .bio .awakening {
     min-height: auto;
@@ -205,12 +236,13 @@
 .bio label {
   display: block;
   margin: 1rem 0;
-  color: #c9d7e4;
+  color: #464742;
+  font-size: 0.9375rem;
 }
 .bio input[type="range"] {
   display: block;
   width: 100%;
-  accent-color: #54e3d0;
+  accent-color: #D97757;
   min-height: 44px;
 }
 .readings {
@@ -219,13 +251,15 @@
   gap: 0.5rem;
   flex-wrap: wrap;
   font-variant-numeric: tabular-nums;
+  font-weight: 600;
 }
 .bio .conversation > p:first-child {
   margin-left: 12%;
   padding: 1rem;
-  border-radius: 10px;
-  background: #203246;
-  color: #f3f6fa;
+  border-radius: 4px;
+  background: #E3DACC;
+  border: 1px solid #C7C7C0;
+  color: #1C1B1B;
 }
 .network {
   display: grid;
@@ -236,17 +270,21 @@
 .network .scan-body {
   grid-column: 1/-1;
   background:
-    linear-gradient(45deg, transparent 49.8%, #395659 50%, transparent 50.2%),
-    linear-gradient(-45deg, transparent 49.8%, #395659 50%, transparent 50.2%);
+    linear-gradient(45deg, transparent 49.8%, #C7C7C0 50%, transparent 50.2%),
+    linear-gradient(-45deg, transparent 49.8%, #C7C7C0 50%, transparent 50.2%);
 }
 .bio output {
   display: block;
-  border-top: 1px solid #39505a;
+  border-top: 1px solid #C7C7C0;
   padding-top: 1rem;
   margin-top: 1rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8125rem;
+  color: #141413;
 }
 .bio a:hover {
   text-decoration: underline;
+  text-decoration-color: #D97757;
 }
 @media (prefers-reduced-motion: no-preference) {
   .conversation {
@@ -271,9 +309,12 @@
 .bio nav a,
 .bio footer a {
   padding: 0.75rem 0;
+  color: #5E5F5C;
 }
 .bio nav a:last-child {
-  color: #54e3d0;
+  color: #141413;
+  font-weight: 600;
+  border-bottom: 2px solid #D97757;
 }
 @media (max-width: 520px) {
   .bio nav a:not(:last-child) {
@@ -299,7 +340,7 @@
   inset: 7% 4% 7% 0;
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse at center, #142a38, transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(227, 218, 204, 0.42), transparent 70%);
 }
 .story-field canvas,
 .story-field > .scan-body {
@@ -311,10 +352,10 @@
 .story-field span {
   position: absolute;
   bottom: 4%;
-  font: 12px monospace;
-  letter-spacing: 0.15em;
+  font: 500 12px 'JetBrains Mono', monospace;
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #9cdace;
+  color: #5E5F5C;
 }
 .bio main > section {
   width: 48%;
@@ -334,9 +375,9 @@
     float: none;
     width: 100%;
     height: 33svh;
-    background: #080c14;
+    background: #FAF9F5;
     z-index: 3;
-    border-bottom: 1px solid #263744;
+    border-bottom: 1px solid #E8E6DC;
   }
   .story-field {
     inset: 0;
@@ -352,15 +393,10 @@
   }
 }
 
-.bio #join {
-  position: relative;
-  isolation: isolate;
-}
 .bio .terrain-backdrop {
-  position: absolute;
-  inset: 22% -2% 0;
+  position: fixed;
+  inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: .68;
-  mask-image: linear-gradient(transparent, #0006 30%, black 80%);
+  opacity: 0.24;
 }

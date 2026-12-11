@@ -49,20 +49,20 @@ export function HealthMetricsColumn({
 
   return (
     <aside aria-label="Health and readiness metrics" className="h-full flex flex-col justify-between gap-4">
-      {/* 1. Pastel Sky-Blue Calories Gauge Card */}
+      {/* 1. Calories Gauge Card */}
       <Link
         to="/nutrition"
-        className="flex-1 rounded-[24px] bg-gradient-to-br from-[#C4E7FF] via-[#A9DAFC] to-[#8BCBF7] text-[#111622] p-5 shadow-[0_14px_34px_rgba(141,203,247,0.16)] flex items-center justify-between gap-4 hover:brightness-[1.02] transition-all"
+        className="flex-1 rounded-[6px] bg-[#F0EEE6] border border-[#E8E6DC] hover:border-[#D97757] text-[#1C1B1B] p-5 flex items-center justify-between gap-4 transition-colors"
       >
         <div className="space-y-1 min-w-0">
-          <h2 className="font-display text-lg font-bold tracking-tight">Calories</h2>
-          <p className="text-[12px] font-medium text-[#111622]/70">
+          <h2 className="text-base font-bold tracking-tight text-[#141413]">Calories</h2>
+          <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#87867F]">
             Consumed{dateLabel ? ` · ${dateLabel}` : ''}
           </p>
-          <p className="font-display text-2xl font-extrabold tabular-nums leading-tight">
-            {Math.round(caloriesConsumed).toLocaleString()} <span className="text-sm font-semibold">kcal</span>
+          <p className="text-2xl font-bold tabular-nums leading-tight text-[#141413]">
+            {Math.round(caloriesConsumed).toLocaleString()} <span className="text-sm font-medium text-[#464742]">kcal</span>
           </p>
-          <p className="text-[12px] font-semibold text-[#111622]/80 tabular-nums pt-0.5">
+          <p className="font-mono text-[11.5px] font-medium text-[#5E5F5C] tabular-nums pt-0.5">
             Goal {caloriesGoal.toLocaleString()} kcal
           </p>
         </div>
@@ -73,22 +73,22 @@ export function HealthMetricsColumn({
             <path
               d="M 12 50 A 38 38 0 0 1 88 50"
               fill="none"
-              stroke="rgba(17, 22, 34, 0.14)"
-              strokeWidth="10"
+              stroke="#DDD9D8"
+              strokeWidth="9"
               strokeLinecap="round"
             />
             <path
               d="M 12 50 A 38 38 0 0 1 88 50"
               fill="none"
-              stroke="#111622"
-              strokeWidth="10"
+              stroke="#D97757"
+              strokeWidth="9"
               strokeLinecap="round"
               strokeDasharray={semiCircumference}
               strokeDashoffset={semiOffset}
             />
           </svg>
           <span
-            className="material-symbols-outlined text-lg text-[#111622] -mt-5"
+            className="material-symbols-outlined text-lg text-[#141413] -mt-5"
             style={{ fontVariationSettings: "'FILL' 1" }}
             aria-hidden="true"
           >
@@ -97,34 +97,34 @@ export function HealthMetricsColumn({
         </div>
       </Link>
 
-      {/* 2. Pastel Rose-Pink Heart Rate & HRV Card */}
+      {/* 2. Heart Rate & HRV Card */}
       <Link
         to="/wearables"
-        className="flex-1 rounded-[24px] bg-gradient-to-br from-[#FBD1DC] via-[#F6C0CE] to-[#EEACBE] text-[#17141D] p-5 shadow-[0_14px_34px_rgba(246,192,206,0.14)] flex items-center justify-between gap-4 hover:brightness-[1.02] transition-all"
+        className="flex-1 rounded-[6px] bg-[#FDF8F7] border border-[#E8E6DC] hover:border-[#D97757] text-[#1C1B1B] p-5 flex items-center justify-between gap-4 transition-colors"
       >
         <div className="space-y-1 min-w-0">
-          <h2 className="font-display text-lg font-bold tracking-tight">Heart Rate</h2>
+          <h2 className="text-base font-bold tracking-tight text-[#141413]">Heart Rate</h2>
           {hasHeartData ? (
             <>
               <div>
-                <p className="text-[11.5px] font-medium text-[#17141D]/70">Resting / Avg</p>
-                <p className="font-display text-xl font-extrabold tabular-nums">
+                <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#87867F]">Resting / Avg</p>
+                <p className="text-xl font-bold tabular-nums text-[#141413]">
                   {restingHr != null ? `${restingHr} bpm` : '—'}
                 </p>
               </div>
               <div>
-                <p className="text-[11.5px] font-medium text-[#17141D]/70">
+                <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#87867F]">
                   {maxHr != null ? 'Max HR' : 'HRV Baseline'}
                 </p>
-                <p className="font-display text-base font-bold tabular-nums">
+                <p className="text-base font-bold tabular-nums text-[#464742]">
                   {maxHr != null ? `${maxHr} bpm` : hrvMs != null ? `${hrvMs} ms` : '—'}
                 </p>
               </div>
             </>
           ) : (
             <div className="pt-1 space-y-1">
-              <p className="font-display text-lg font-bold">Unavailable</p>
-              <p className="text-[12px] text-[#17141D]/75 leading-snug">
+              <p className="text-lg font-bold text-[#141413]">Unavailable</p>
+              <p className="text-[12px] text-[#464742] leading-snug">
                 No HR synced. Log reading in Wearables →
               </p>
             </div>
@@ -137,8 +137,8 @@ export function HealthMetricsColumn({
             <path
               d="M2 32 L18 32 L24 22 L30 42 L36 12 L42 46 L48 28 L56 32 L70 32 L76 20 L82 40 L88 15 L94 42 L100 32 L110 32"
               fill="none"
-              stroke="#17141D"
-              strokeWidth="2.4"
+              stroke="#1D3557"
+              strokeWidth="2.2"
               strokeLinecap="round"
               strokeLinejoin="round"
             />
@@ -148,8 +148,7 @@ export function HealthMetricsColumn({
               y1="30"
               x2="108"
               y2="30"
-              stroke="#17141D"
-              strokeOpacity="0.4"
+              stroke="#C7C7C0"
               strokeWidth="2"
               strokeDasharray="4 4"
             />
@@ -157,35 +156,35 @@ export function HealthMetricsColumn({
         </svg>
       </Link>
 
-      {/* 3. Pastel Warm Apricot/Sand Recovery, Sleep & Hydration Card */}
+      {/* 3. Recovery, Sleep & Hydration Card */}
       <Link
         to="/wearables"
-        className="flex-1 rounded-[24px] bg-gradient-to-br from-[#FAE2C4] via-[#F5D2A7] to-[#ECC08D] text-[#181512] p-5 shadow-[0_14px_34px_rgba(245,210,167,0.14)] flex flex-col justify-between gap-3 hover:brightness-[1.02] transition-all"
+        className="flex-1 rounded-[6px] bg-[#E3DACC] border border-[#C7C7C0] hover:border-[#D97757] text-[#1C1B1B] p-5 flex flex-col justify-between gap-3 transition-colors"
       >
         <div className="flex items-center justify-between gap-4">
           <div className="space-y-1 min-w-0">
             <div className="flex items-center gap-2">
-              <h2 className="font-display text-lg font-bold tracking-tight">Readiness</h2>
+              <h2 className="text-base font-bold tracking-tight text-[#141413]">Readiness</h2>
               {fatigueLevel && (
-                <span className="px-2 py-0.5 rounded-full bg-[#181512]/12 text-[10.5px] font-bold uppercase">
+                <span className="px-2 py-0.5 rounded-[2px] bg-[#FAF9F5] border border-[#C7C7C0] font-mono text-[10px] font-semibold uppercase text-[#141413]">
                   {fatigueLevel}
                 </span>
               )}
             </div>
             {recoveryScore != null ? (
               <>
-                <p className="text-[12px] font-medium text-[#181512]/70">Recovery Score</p>
-                <p className="font-display text-2xl font-extrabold tabular-nums leading-tight">
+                <p className="font-mono text-[11px] uppercase tracking-[0.04em] text-[#5E5F5C]">Recovery Score</p>
+                <p className="text-2xl font-bold tabular-nums leading-tight text-[#141413]">
                   {recoveryScore}%
                 </p>
-                <p className="text-[12px] font-semibold text-[#181512]/80 tabular-nums">
+                <p className="text-[12px] font-medium text-[#464742] tabular-nums">
                   {sleepHours != null ? `Sleep ${sleepHours}h logged` : 'Sleep not logged'}
                 </p>
               </>
             ) : (
               <div className="pt-0.5">
-                <p className="font-display text-lg font-bold">Not synced</p>
-                <p className="text-[12px] text-[#181512]/75">
+                <p className="text-lg font-bold text-[#141413]">Not synced</p>
+                <p className="text-[12px] text-[#464742]">
                   Add sleep &amp; HRV in Wearables →
                 </p>
               </div>
@@ -200,16 +199,16 @@ export function HealthMetricsColumn({
                 cy="32"
                 r="26"
                 fill="none"
-                stroke="rgba(24, 21, 18, 0.16)"
-                strokeWidth="7"
+                stroke="#C7C7C0"
+                strokeWidth="6"
               />
               <circle
                 cx="32"
                 cy="32"
                 r="26"
                 fill="none"
-                stroke="#181512"
-                strokeWidth="7"
+                stroke="#2D6A4F"
+                strokeWidth="6"
                 strokeLinecap="round"
                 strokeDasharray={ringCircumference}
                 strokeDashoffset={ringOffset}
@@ -217,7 +216,7 @@ export function HealthMetricsColumn({
             </svg>
             <div className="absolute inset-0 flex flex-col items-center justify-center">
               <span
-                className="material-symbols-outlined text-base text-[#181512]"
+                className="material-symbols-outlined text-base text-[#141413]"
                 style={{ fontVariationSettings: "'FILL' 1" }}
                 aria-hidden="true"
               >
@@ -228,14 +227,14 @@ export function HealthMetricsColumn({
         </div>
 
         {/* Live Water Intake Status Strip */}
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#181512]/12 text-[11.5px]">
-          <span className="inline-flex items-center gap-1 font-semibold">
-            <span className="material-symbols-outlined text-sm" aria-hidden="true">
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-[#C7C7C0] text-[11.5px]">
+          <span className="inline-flex items-center gap-1 font-medium text-[#464742]">
+            <span className="material-symbols-outlined text-sm text-[#1D3557]" aria-hidden="true">
               water_drop
             </span>
             Water intake
           </span>
-          <span className="font-semibold tabular-nums text-[#181512]">
+          <span className="font-mono font-semibold tabular-nums text-[#141413]">
             {waterMl > 0
               ? `${(waterMl / 1000).toFixed(1)} / ${(Math.max(500, waterGoalMl) / 1000).toFixed(1)} L`
               : `0.0 / ${(Math.max(500, waterGoalMl) / 1000).toFixed(1)} L`}
@@ -243,7 +242,7 @@ export function HealthMetricsColumn({
         </div>
 
         {wearableDisclaimer && (
-          <p className="text-[10.5px] leading-snug text-[#181512]/65">
+          <p className="text-[10.5px] leading-snug text-[#5E5F5C]">
             {wearableDisclaimer}
           </p>
         )}

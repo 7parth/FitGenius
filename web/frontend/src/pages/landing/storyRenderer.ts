@@ -54,7 +54,7 @@ export async function createStory(
     // The fused skeleton and hand meshes have no limb tags.
     arms[i] = Number(
       armVertices[Math.floor((i * vertices.length) / count)] ||
-        (Math.abs(x) > 0.31 && y > -0.34 && y < 0.82),
+      (Math.abs(x) > 0.31 && y > -0.34 && y < 0.82),
     );
     const points = [
       [x, Math.round(y * 44) / 44, z * 0.32],
@@ -112,10 +112,10 @@ export async function createStory(
   );
   geometry.setAttribute("position", pos);
   const material = new T.PointsMaterial({
-    size: 0.012,
-    color: 0x67e8dc,
+    size: 0.013,
+    color: 0x141413,
     transparent: true,
-    opacity: 0.83,
+    opacity: 0.85,
     depthWrite: false,
   });
   const cloud = new T.Points(geometry, material);
@@ -175,7 +175,7 @@ export async function createStory(
     cloud.rotation.y = T.MathUtils.lerp(cloud.rotation.y, 1.22, profile);
     // Turn back toward the visitor as the last full-body view settles.
     cloud.rotation.y *= 1 - T.MathUtils.smoothstep(progress, 5, 6);
-    material.color.setHSL(0.48 + 0.045 * Math.sin(progress), 0.72, 0.67);
+    material.color.setHSL(0.05 + 0.025 * Math.sin(progress), 0.38, 0.17);
     renderer.render(scene, camera);
   }
   return {

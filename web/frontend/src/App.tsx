@@ -6,10 +6,11 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { AuthLayout } from '@/components/layout/AuthLayout'
 
+import LoginPage from '@/pages/auth/LoginPage'
+import RegisterPage from '@/pages/auth/RegisterPage'
+
 // Lazy-loaded pages
 const LandingPage = lazy(() => import('@/pages/landing/LandingPage'))
-const LoginPage = lazy(() => import('@/pages/auth/LoginPage'))
-const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'))
 const OnboardingPage = lazy(() => import('@/pages/onboarding/OnboardingPage'))
 const DashboardPage = lazy(() => import('@/pages/dashboard/DashboardPage'))
 const ExercisesPage = lazy(() => import('@/pages/exercises/ExercisesPage'))
@@ -64,7 +65,7 @@ function AdminRoute({ children }: { children: React.ReactNode }) {
 }
 
 const PageLoader = () => (
-  <div className="flex h-screen items-center justify-center bg-surface-900" role="status" aria-label="Loading page">
+  <div className="flex h-screen items-center justify-center bg-[#FAF9F5]" role="status" aria-label="Loading page">
     <LoadingSpinner size="lg" />
   </div>
 )

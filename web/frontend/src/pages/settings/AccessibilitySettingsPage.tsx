@@ -34,19 +34,19 @@ export default function AccessibilitySettingsPage() {
   if (isLoading) return <div className="flex justify-center py-16"><LoadingSpinner /></div>
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold text-white">Accessibility Settings</h1>
-        <p className="text-gray-400 text-sm mt-1">Adapt FitGenius to suit your needs</p>
+    <div className="max-w-2xl mx-auto space-y-6 text-[#1C1B1B]">
+      <div className="border-b border-[#E8E6DC] pb-4">
+        <h1 className="font-display text-3xl font-semibold text-[#141413]">Accessibility Settings</h1>
+        <p className="text-sm text-[#464742] mt-1">Adapt FitGenius to suit your needs</p>
       </div>
 
       <form onSubmit={handleSubmit((d) => saveMutation.mutate(d))} noValidate>
         {/* Impairments */}
         <section className="card p-6 mb-4 space-y-4" aria-labelledby="impairments-heading">
-          <h2 id="impairments-heading" className="font-semibold text-white flex items-center gap-2">
-            <Accessibility className="w-4 h-4 text-primary-400" aria-hidden="true" /> Physical Preferences
+          <h2 id="impairments-heading" className="font-display text-lg font-semibold text-[#141413] flex items-center gap-2">
+            <Accessibility className="w-4 h-4 text-[#9E472A]" aria-hidden="true" /> Physical Preferences
           </h2>
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-[#5E5F5C]">
             These are personal preferences to adapt your experience — not a medical assessment.
           </p>
           <div className="space-y-3">
@@ -58,8 +58,8 @@ export default function AccessibilitySettingsPage() {
 
         {/* Display */}
         <section className="card p-6 mb-4 space-y-4" aria-labelledby="display-heading">
-          <h2 id="display-heading" className="font-semibold text-white flex items-center gap-2">
-            <Monitor className="w-4 h-4 text-primary-400" aria-hidden="true" /> Display
+          <h2 id="display-heading" className="font-display text-lg font-semibold text-[#141413] flex items-center gap-2">
+            <Monitor className="w-4 h-4 text-[#9E472A]" aria-hidden="true" /> Display
           </h2>
           <div className="space-y-3">
             <CheckRow id="contrast" label="High contrast mode" description="Increase colour contrast for better visibility" {...register('high_contrast_mode')} />
@@ -70,8 +70,8 @@ export default function AccessibilitySettingsPage() {
 
         {/* Text size */}
         <section className="card p-6 mb-6 space-y-4" aria-labelledby="text-heading">
-          <h2 id="text-heading" className="font-semibold text-white flex items-center gap-2">
-            <Type className="w-4 h-4 text-primary-400" aria-hidden="true" /> Text Size
+          <h2 id="text-heading" className="font-display text-lg font-semibold text-[#141413] flex items-center gap-2">
+            <Type className="w-4 h-4 text-[#9E472A]" aria-hidden="true" /> Text Size
           </h2>
           <RubberSegment
             items={(['sm', 'md', 'lg', 'xl'] as const).map((size) => ({
@@ -86,25 +86,25 @@ export default function AccessibilitySettingsPage() {
             onChange={(value) => setValue('font_size_preference', value as 'sm' | 'md' | 'lg' | 'xl')}
             aria-label="Text size preference"
             size="sm"
-            radius={12}
-            trackColor="#1C212E"
-            thumbColor="#93D5FF"
-            textColor="#AAB4C6"
-            activeTextColor="#0D1724"
+            radius={4}
+            trackColor="#FDF8F7"
+            thumbColor="#141413"
+            textColor="#464742"
+            activeTextColor="#FAF9F5"
           />
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-[#5E5F5C]">
             Sample:{' '}
-            <span style={{ fontSize: watch('font_size_preference') === 'xl' ? 18 : watch('font_size_preference') === 'lg' ? 16 : 14 }}>
+            <span className="text-[#141413]" style={{ fontSize: watch('font_size_preference') === 'xl' ? 18 : watch('font_size_preference') === 'lg' ? 16 : 14 }}>
               The quick brown fox
             </span>
           </p>
         </section>
 
         {saveMutation.isError && (
-          <p className="text-sm text-red-400 mb-4" role="alert">{getErrorMessage(saveMutation.error)}</p>
+          <p className="text-sm text-[#BA1A1A] mb-4" role="alert">{getErrorMessage(saveMutation.error)}</p>
         )}
         {saveMutation.isSuccess && (
-          <p className="text-sm text-emerald-400 mb-4" role="status">Preferences saved!</p>
+          <p className="text-sm text-[#2D6A4F] font-medium mb-4" role="status">Preferences saved!</p>
         )}
 
         <button type="submit" disabled={saveMutation.isPending} className="btn-primary flex items-center gap-2">
@@ -122,12 +122,12 @@ const CheckRow = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInpu
   ({ id, label, description, ...props }, ref) => (
     <label
       htmlFor={id}
-      className="flex items-start gap-4 p-4 rounded-xl bg-surface-700 cursor-pointer hover:bg-surface-600 transition-colors group"
+      className="flex items-start gap-4 p-4 rounded-[4px] bg-[#FDF8F7] border border-[#E8E6DC] cursor-pointer hover:bg-[#E3DACC] transition-colors group"
     >
-      <input ref={ref} id={id} type="checkbox" {...props} className="mt-1 w-4 h-4 rounded accent-primary-500 flex-shrink-0" />
+      <input ref={ref} id={id} type="checkbox" {...props} className="mt-1 w-4 h-4 rounded accent-[#141413] flex-shrink-0" />
       <div>
-        <p className="text-sm font-medium text-white group-hover:text-primary-200 transition-colors">{label}</p>
-        <p className="text-xs text-gray-500 mt-0.5">{description}</p>
+        <p className="text-sm font-medium text-[#141413] transition-colors">{label}</p>
+        <p className="text-xs text-[#5E5F5C] mt-0.5">{description}</p>
       </div>
     </label>
   )

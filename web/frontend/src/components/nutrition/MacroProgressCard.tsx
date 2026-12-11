@@ -22,19 +22,19 @@ export function MacroProgressCard({
       label: 'Protein',
       consumed: Math.round(proteinG),
       target: Math.max(1, targetProteinG),
-      stroke: '#5AB2F6',
+      stroke: '#1D3557',
     },
     {
       label: 'Carbs',
       consumed: Math.round(carbsG),
       target: Math.max(1, targetCarbsG),
-      stroke: '#E9A23B',
+      stroke: '#D97757',
     },
     {
       label: 'Fats',
       consumed: Math.round(fatG),
       target: Math.max(1, targetFatG),
-      stroke: '#34D399',
+      stroke: '#2D6A4F',
     },
   ]
 
@@ -44,13 +44,13 @@ export function MacroProgressCard({
   return (
     <article
       aria-label="Macro Progress"
-      className="glass-card rounded-[24px] p-5 md:p-6 h-full flex flex-col justify-between gap-4 border border-white/[0.08]"
+      className="bg-[#F0EEE6] rounded-[6px] p-5 md:p-6 h-full flex flex-col justify-between gap-4 border border-[#E8E6DC]"
     >
       <div className="flex items-center gap-2.5">
-        <span className="w-8 h-8 rounded-xl bg-[#93D5FF]/15 text-[#93D5FF] flex items-center justify-center">
+        <span className="w-8 h-8 rounded-[4px] bg-[#E3DACC] text-[#141413] flex items-center justify-center">
           <PieChart className="w-4 h-4" aria-hidden="true" />
         </span>
-        <h2 className="font-display text-base md:text-lg font-semibold text-white">
+        <h2 className="font-display text-lg font-semibold text-[#141413]">
           Macro Progress
         </h2>
       </div>
@@ -73,7 +73,7 @@ export function MacroProgressCard({
                     cy="42"
                     r={radius}
                     fill="none"
-                    stroke="rgba(255, 255, 255, 0.08)"
+                    stroke="#E8E6DC"
                     strokeWidth="8"
                   />
                   <circle
@@ -89,14 +89,14 @@ export function MacroProgressCard({
                     className="transition-all duration-500"
                   />
                 </svg>
-                <span className="absolute font-display text-base font-bold text-white tabular-nums">
+                <span className="absolute font-display text-base font-semibold text-[#141413] tabular-nums">
                   {pct}%
                 </span>
               </div>
 
               <div>
-                <p className="text-sm font-medium text-white">{ring.label}</p>
-                <p className="text-xs text-[#9CA3AF] tabular-nums mt-0.5">
+                <p className="text-sm font-medium text-[#141413]">{ring.label}</p>
+                <p className="font-mono text-xs text-[#5E5F5C] tabular-nums mt-0.5">
                   {ring.consumed} / {ring.target} g
                 </p>
               </div>

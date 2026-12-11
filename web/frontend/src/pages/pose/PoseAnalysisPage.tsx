@@ -274,10 +274,10 @@ export default function PoseAnalysisPage() {
     if (points?.length) {
       context.lineCap = 'round'
       context.lineJoin = 'round'
-      context.strokeStyle = '#67DDF5'
+      context.strokeStyle = '#D97757'
       context.lineWidth = 3
-      context.shadowColor = 'rgba(103, 221, 245, 0.75)'
-      context.shadowBlur = 10
+      context.shadowColor = 'rgba(217, 119, 87, 0.55)'
+      context.shadowBlur = 8
       POSE_CONNECTIONS.forEach(([from, to]) => {
         const a = points[from]
         const b = points[to]
@@ -293,18 +293,18 @@ export default function PoseAnalysisPage() {
         context.stroke()
       })
 
-      context.shadowBlur = 8
-      context.shadowColor = 'rgba(131, 207, 255, 0.9)'
+      context.shadowBlur = 6
+      context.shadowColor = 'rgba(217, 119, 87, 0.65)'
       points.forEach((point) => {
         if ((point.visibility ?? 0) < SKELETON_VISIBILITY_CUTOFF) return
         const x = (1 - point.x) * width
         const y = point.y * height
         context.beginPath()
         context.arc(x, y, 4.5, 0, Math.PI * 2)
-        context.fillStyle = '#F5F5F7'
+        context.fillStyle = '#FAF9F5'
         context.fill()
         context.lineWidth = 1.5
-        context.strokeStyle = '#67DDF5'
+        context.strokeStyle = '#D97757'
         context.stroke()
       })
       context.shadowBlur = 0
@@ -692,16 +692,16 @@ export default function PoseAnalysisPage() {
   return (
     <div className="flex flex-col gap-5 pb-10">
       {/* Page Header */}
-      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between border-b border-[#E8E6DC] pb-4">
         <div className="flex items-start sm:items-center gap-3.5">
-          <span className="w-11 h-11 rounded-[14px] bg-[#23252B] border border-white/[0.08] text-[#F6AA91] flex items-center justify-center shrink-0 shadow-sm">
+          <span className="w-11 h-11 rounded-[6px] bg-[#E3DACC] border border-[#C7C7C0] text-[#9E472A] flex items-center justify-center shrink-0">
             <Activity className="w-5 h-5" aria-hidden="true" />
           </span>
           <div>
-            <h1 className="font-display text-[28px] sm:text-[32px] font-bold tracking-tight text-[#F5F5F7] leading-tight">
+            <h1 className="font-display text-[28px] sm:text-[32px] font-semibold tracking-tight text-[#141413] leading-tight">
               Pose Tracker
             </h1>
-            <p className="text-sm text-[#A1A1AA] mt-0.5">
+            <p className="text-sm text-[#464742] mt-0.5">
               Track your form in real-time, count reps automatically, and improve your technique.
             </p>
           </div>
@@ -710,14 +710,14 @@ export default function PoseAnalysisPage() {
         {/* Live Tracking Status Badge (rendered only while camera/tracking is active) */}
         <div className="flex flex-wrap items-center gap-2">
           {cameraActive && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-[#4ADE80]/35 bg-[#14251C] px-3.5 py-1.5 text-xs font-semibold text-[#D1FAE5]">
+            <span className="inline-flex items-center gap-2 rounded-[4px] border border-[#2D6A4F]/30 bg-[#E8F2EC] px-3.5 py-1.5 font-mono text-xs font-medium text-[#2D6A4F]">
               <span
                 className={`h-2 w-2 rounded-full ${
                   paused
-                    ? 'bg-[#FBBF24]'
+                    ? 'bg-[#F59E0B]'
                     : tracking
-                    ? 'bg-[#4ADE80] animate-pulse'
-                    : 'bg-[#83CFFF]'
+                    ? 'bg-[#10B981] animate-pulse'
+                    : 'bg-[#1D3557]'
                 }`}
                 aria-hidden="true"
               />
@@ -816,7 +816,7 @@ export default function PoseAnalysisPage() {
           />
 
           {voiceActive && voiceError && (
-            <p role="alert" className="text-xs text-amber-200">
+            <p role="alert" className="text-xs text-[#78350F]">
               {voiceError}
             </p>
           )}
@@ -839,7 +839,7 @@ export default function PoseAnalysisPage() {
 
           <PoseDebugDrawer open={showDebug} debugInfo={debugInfo} side={side} />
 
-          <p className="rounded-[14px] border border-white/[0.07] bg-[#16181E] px-4 py-3 text-xs text-[#A1A1AA]">
+          <p className="rounded-[6px] border border-[#E8E6DC] bg-[#F0EEE6] px-4 py-3 text-xs text-[#5E5F5C]">
             Camera frames are processed in your browser. If you opt in to Check My Form, up to 3
             frames per set are analyzed via AI and not stored. Form feedback is an exercise aid, not
             a medical assessment.
@@ -873,9 +873,9 @@ function ReviewCard({
 }) {
   if (mutation.isPending) {
     return (
-      <div className="flex items-center gap-2 rounded-xl border border-white/[0.08] bg-[#151619] p-3 text-xs text-[#A1A1AA]">
+      <div className="flex items-center gap-2 rounded-[4px] border border-[#E8E6DC] bg-[#F0EEE6] p-3 text-xs text-[#5E5F5C]">
         <svg
-          className="animate-spin h-4 w-4 shrink-0 text-[#83CFFF]"
+          className="animate-spin h-4 w-4 shrink-0 text-[#9E472A]"
           xmlns="http://www.w3.org/2000/svg"
           fill="none"
           viewBox="0 0 24 24"
@@ -904,7 +904,7 @@ function ReviewCard({
     return (
       <div
         role="alert"
-        className="rounded-xl border border-[#F87171]/35 bg-[#3B181A] p-3 text-xs text-[#FECACA]"
+        className="rounded-[4px] border border-[#BA1A1A]/35 bg-[#FFDAD6] p-3 text-xs text-[#93000A]"
       >
         <p>
           Could not get coach review.{' '}
@@ -913,7 +913,7 @@ function ReviewCard({
         <button
           type="button"
           onClick={onRetry}
-          className="mt-2 rounded-md bg-white/15 px-2.5 py-1 font-semibold text-white"
+          className="mt-2 rounded-[2px] bg-[#BA1A1A] px-2.5 py-1 font-medium text-[#FFFFFF]"
         >
           Retry
         </button>
@@ -927,37 +927,37 @@ function ReviewCard({
 
   const confidenceBadgeClass =
     confidence === 'high'
-      ? 'bg-[#4ADE80]/20 text-[#4ADE80]'
+      ? 'bg-[#E8F2EC] text-[#2D6A4F]'
       : confidence === 'medium'
-      ? 'bg-[#FBBF24]/20 text-[#FBBF24]'
-      : 'bg-white/[0.08] text-[#A1A1AA]'
+      ? 'bg-[#FEF3C7] text-[#78350F]'
+      : 'bg-[#F0EEE6] text-[#5E5F5C]'
 
   return (
-    <div className="rounded-xl border border-white/[0.08] bg-[#151619] p-3.5 text-xs space-y-2.5">
+    <div className="rounded-[4px] border border-[#E8E6DC] bg-[#F0EEE6] p-3.5 text-xs space-y-2.5">
       <div className="flex items-center justify-between">
-        <span className="font-semibold text-[#F5F5F7]">Coach review</span>
+        <span className="font-semibold text-[#141413]">Coach review</span>
         <span
-          className={`rounded-full px-2 py-0.5 text-[10px] font-semibold capitalize ${confidenceBadgeClass}`}
+          className={`rounded-[4px] px-2 py-0.5 font-mono text-[10px] font-medium capitalize ${confidenceBadgeClass}`}
         >
           {confidence} confidence
         </span>
       </div>
       <div className="space-y-2">
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-[#71717A]">Summary</p>
-          <p className="mt-0.5 text-[#F5F5F7]">{summary}</p>
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#5E5F5C]">Summary</p>
+          <p className="mt-0.5 text-[#1C1B1B]">{summary}</p>
         </div>
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-[#71717A]">What went well</p>
-          <p className="mt-0.5 text-[#F5F5F7]">{what_went_well}</p>
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#5E5F5C]">What went well</p>
+          <p className="mt-0.5 text-[#1C1B1B]">{what_went_well}</p>
         </div>
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-[#71717A]">Top fix</p>
-          <p className="mt-0.5 text-[#F5F5F7]">{top_fix}</p>
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#5E5F5C]">Top fix</p>
+          <p className="mt-0.5 text-[#1C1B1B]">{top_fix}</p>
         </div>
         <div>
-          <p className="text-[10px] uppercase tracking-wider text-[#71717A]">Next set goal</p>
-          <p className="mt-0.5 text-[#F5F5F7]">{next_set_goal}</p>
+          <p className="font-mono text-[10px] uppercase tracking-wider text-[#5E5F5C]">Next set goal</p>
+          <p className="mt-0.5 text-[#1C1B1B]">{next_set_goal}</p>
         </div>
       </div>
     </div>
