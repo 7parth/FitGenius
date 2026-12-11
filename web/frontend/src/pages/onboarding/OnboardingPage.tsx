@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
-import { ArrowRight, ChevronLeft, Check, Zap } from 'lucide-react'
+import { ArrowRight, ChevronLeft, Check, Sparkles } from 'lucide-react'
 import { api, getErrorMessage } from '@/lib/api'
 import { useAuthStore } from '@/store/authStore'
+import { BrandLogo, BrandMark } from '@/components/brand/BrandLogo'
 import { chapters, initial, type Answer, type Journey } from './chapters'
 import { ChapterFields } from './ChapterFields'
 import './journey.css'
@@ -161,10 +162,13 @@ export default function OnboardingPage() {
   if (!journey)
     return (
       <main className="journey journey-loading">
-        <p role="status">{error || 'Opening your journey…'}</p>
-        {error && (
-          <button onClick={() => setReload((v) => v + 1)}>Try again</button>
-        )}
+        <div className="flex flex-col items-center gap-3">
+          <BrandMark theme="tile" className="h-11 w-11" />
+          <p role="status">{error || 'Opening your journey…'}</p>
+          {error && (
+            <button onClick={() => setReload((v) => v + 1)}>Try again</button>
+          )}
+        </div>
       </main>
     )
 
@@ -229,7 +233,7 @@ export default function OnboardingPage() {
 
       <header>
         <span className="journey-brand">
-          <Zap size={21} fill="currentColor" /> FitGenius
+          <BrandLogo theme="dark" variant="pill" size="xs" />
         </span>
         {!landing && (
           <motion.span
@@ -239,7 +243,7 @@ export default function OnboardingPage() {
             animate={{ scale: 1, opacity: 1 }}
             transition={{ duration: reduceMotion ? 0 : 0.35, ease: easeExpo }}
           >
-            <Zap size={14} /> {journey.xp} XP
+            <Sparkles size={14} /> {journey.xp} XP
           </motion.span>
         )}
       </header>

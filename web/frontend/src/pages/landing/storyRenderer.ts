@@ -113,7 +113,7 @@ export async function createStory(
   geometry.setAttribute("position", pos);
   const material = new T.PointsMaterial({
     size: 0.013,
-    color: 0x141413,
+    color: 0x171717,
     transparent: true,
     opacity: 0.85,
     depthWrite: false,

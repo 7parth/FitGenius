@@ -79,20 +79,20 @@ export function NutritionInsightsCard({
   const items = [
     {
       icon: TrendingUp,
-      color: 'text-[#1D3557]',
-      bg: 'bg-[#1D3557]/10',
+      color: 'text-[#2F4858]',
+      bg: 'bg-[#2F4858]/10',
       ...proteinInsight,
     },
     {
       icon: Droplet,
-      color: 'text-[#6C584C]',
-      bg: 'bg-[#E3DACC]',
+      color: 'text-[#68645F]',
+      bg: 'bg-[#EBE6DC]',
       ...waterInsight,
     },
     {
       icon: Sparkles,
-      color: 'text-[#9E472A]',
-      bg: 'bg-[#D97757]/15',
+      color: 'text-[#BE603D]',
+      bg: 'bg-[#D97850]/15',
       ...guidanceInsight,
     },
   ]
@@ -100,14 +100,14 @@ export function NutritionInsightsCard({
   return (
     <article
       aria-label="Nutrition Insights"
-      className="bg-[#F0EEE6] rounded-[6px] p-5 md:p-6 h-full flex flex-col justify-between gap-4 border border-[#E8E6DC]"
+      className="bg-[#F1EEE6] rounded-[6px] p-5 md:p-6 h-full flex flex-col justify-between gap-4 border border-[#DED9D0]"
     >
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
-          <span className="w-8 h-8 rounded-[4px] bg-[#E3DACC] text-[#9E472A] flex items-center justify-center">
+          <span className="w-8 h-8 rounded-[4px] bg-[#EBE6DC] text-[#BE603D] border border-[#DED9D0] flex items-center justify-center">
             <Lightbulb className="w-4 h-4" aria-hidden="true" />
           </span>
-          <h2 className="font-display text-lg font-semibold text-[#141413]">
+          <h2 className="font-display text-xl font-semibold text-[#171717]">
             Nutrition Insights
           </h2>
         </div>
@@ -115,7 +115,7 @@ export function NutritionInsightsCard({
         <button
           type="button"
           onClick={onViewDetails}
-          className="inline-flex items-center gap-1 rounded-[2px] bg-[#FDF8F7] hover:bg-[#E3DACC] border border-[#C7C7C0] px-3 py-1.5 text-xs font-medium text-[#141413] transition-colors"
+          className="inline-flex items-center gap-1 rounded-[2px] bg-[#F8F6F0] hover:bg-[#EBE6DC] border border-[#DED9D0] px-3 py-1.5 text-xs font-medium text-[#171717] transition-colors"
         >
           <span>View Details</span>
           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />
@@ -128,7 +128,7 @@ export function NutritionInsightsCard({
           return (
             <div
               key={item.title}
-              className="rounded-[4px] bg-[#FDF8F7] border border-[#E8E6DC] px-3.5 py-3 flex items-start gap-3"
+              className="rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3.5 py-3 flex items-start gap-3"
             >
               <span
                 className={`w-7 h-7 rounded-[4px] ${item.bg} ${item.color} shrink-0 flex items-center justify-center mt-0.5`}
@@ -136,10 +136,10 @@ export function NutritionInsightsCard({
                 <Icon className="w-4 h-4" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <p className="text-sm font-semibold text-[#141413] leading-snug">
+                <p className="text-sm font-semibold text-[#171717] leading-snug">
                   {item.title}
                 </p>
-                <p className="text-xs text-[#464742] mt-0.5 leading-relaxed">
+                <p className="text-xs text-[#68645F] mt-0.5 leading-relaxed">
                   {item.body}
                 </p>
               </div>

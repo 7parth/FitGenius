@@ -64,11 +64,11 @@ export function PoseAnalyticsRow({
 
   const statusColorClass = cameraActive
     ? paused
-      ? 'text-[#78350F]'
+      ? 'text-[#7A4F17]'
       : tracking
-      ? 'text-[#2D6A4F]'
-      : 'text-[#1D3557]'
-    : 'text-[#5E5F5C]'
+      ? 'text-[#2F5D4A]'
+      : 'text-[#2F4858]'
+    : 'text-[#68645F]'
 
   const hasChartData = repHistory.length > 0
   const chartRows = repHistory.map((item) => ({
@@ -92,24 +92,24 @@ export function PoseAnalyticsRow({
         {hasChartData && (
           <section
             aria-label="Real-time Tracking"
-            className="rounded-[6px] border border-[#E8E6DC] bg-[#F0EEE6] p-5 flex flex-col justify-between gap-3"
+            className="rounded-[6px] border border-[#DED9D0] bg-[#F1EEE6] p-5 flex flex-col justify-between gap-3"
           >
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
-                <span className="w-8 h-8 rounded-[4px] bg-[#E3DACC] text-[#1D3557] flex items-center justify-center">
+                <span className="w-8 h-8 rounded-[4px] bg-[#EBE6DC] text-[#2F4858] flex items-center justify-center border border-[#DED9D0]">
                   <BarChart3 className="w-4 h-4" aria-hidden="true" />
                 </span>
                 <div>
-                  <h2 className="font-display text-lg font-semibold text-[#141413]">
+                  <h2 className="font-display text-lg font-semibold text-[#171717]">
                     Real-time Tracking
                   </h2>
-                  <p className="text-xs text-[#5E5F5C]">
+                  <p className="text-xs text-[#68645F]">
                     Form score per rep (Set {setNumber})
                   </p>
                 </div>
               </div>
 
-              <span className="rounded-[4px] bg-[#141413] px-2.5 py-0.5 font-mono text-xs font-medium text-[#FAF9F5] tabular-nums">
+              <span className="rounded-[4px] bg-[#191919] px-2.5 py-0.5 font-mono text-xs font-medium text-[#F8F6F0] tabular-nums">
                 {Math.round(score)}%
               </span>
             </div>
@@ -119,16 +119,16 @@ export function PoseAnalyticsRow({
                 <AreaChart data={chartRows} margin={{ top: 10, right: 12, left: -18, bottom: 0 }}>
                   <defs>
                     <linearGradient id="poseScoreGradient" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="0%" stopColor="#1D3557" stopOpacity={0.2} />
-                      <stop offset="90%" stopColor="#1D3557" stopOpacity={0.0} />
+                      <stop offset="0%" stopColor="#2F4858" stopOpacity={0.2} />
+                      <stop offset="90%" stopColor="#2F4858" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid stroke="#E8E6DC" strokeDasharray="3 3" vertical={false} />
+                  <CartesianGrid stroke="#DED9D0" strokeDasharray="3 3" vertical={false} />
                   <XAxis
                     dataKey="rep"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: '#87867F', fontSize: 11 }}
+                    tick={{ fill: '#68645F', fontSize: 11 }}
                   />
                   <YAxis
                     domain={[0, 100]}
@@ -136,7 +136,7 @@ export function PoseAnalyticsRow({
                     tickFormatter={(v) => `${v}%`}
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: '#87867F', fontSize: 11 }}
+                    tick={{ fill: '#68645F', fontSize: 11 }}
                     width={42}
                   />
                   <Tooltip
@@ -144,12 +144,12 @@ export function PoseAnalyticsRow({
                       if (!active || !payload?.length) return null
                       const row = payload[0].payload as (typeof chartRows)[number]
                       return (
-                        <div className="rounded-[4px] border border-[#C7C7C0] bg-[#FAF9F5] px-3 py-2 text-xs shadow-sm">
-                          <p className="font-semibold text-[#141413]">Rep #{row.rep}</p>
-                          <p className="font-mono text-[#1D3557] font-medium tabular-nums">
+                        <div className="rounded-[4px] border border-[#DED9D0] bg-[#F8F6F0] px-3 py-2 text-xs shadow-sm">
+                          <p className="font-semibold text-[#171717]">Rep #{row.rep}</p>
+                          <p className="font-mono text-[#2F4858] font-medium tabular-nums">
                             Score: {row.score}% ({row.status === 'CANT_CHECK' ? "CAN'T CHECK" : row.status})
                           </p>
-                          <p className="font-mono text-[#5E5F5C] tabular-nums">
+                          <p className="font-mono text-[#68645F] tabular-nums">
                             ROM: {row.minAngle}°–{row.maxAngle}°
                           </p>
                         </div>
@@ -159,11 +159,11 @@ export function PoseAnalyticsRow({
                   <Area
                     type="monotone"
                     dataKey="score"
-                    stroke="#1D3557"
+                    stroke="#2F4858"
                     strokeWidth={2.5}
                     fill="url(#poseScoreGradient)"
-                    dot={{ r: 3.5, fill: '#D97757', stroke: '#FAF9F5', strokeWidth: 1.5 }}
-                    activeDot={{ r: 5, fill: '#D97757', stroke: '#141413', strokeWidth: 2 }}
+                    dot={{ r: 3.5, fill: '#D97850', stroke: '#F8F6F0', strokeWidth: 1.5 }}
+                    activeDot={{ r: 5, fill: '#D97850', stroke: '#191919', strokeWidth: 2 }}
                   />
                 </AreaChart>
               </ResponsiveContainer>
@@ -173,41 +173,41 @@ export function PoseAnalyticsRow({
 
         <div className={hasChartData ? 'grid grid-cols-1 gap-3' : 'contents'}>
           {/* Card 1: Tracked Joint */}
-          <article className="rounded-[6px] border border-[#E8E6DC] bg-[#F0EEE6] p-4 flex flex-col justify-between gap-2">
+          <article className="rounded-[6px] border border-[#DED9D0] bg-[#F1EEE6] p-4 flex flex-col justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-[4px] bg-[#E3DACC] text-[#1D3557] flex items-center justify-center">
+              <span className="w-7 h-7 rounded-[4px] bg-[#EBE6DC] text-[#2F4858] flex items-center justify-center">
                 <Target className="w-4 h-4" aria-hidden="true" />
               </span>
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C]">Tracked Joint</span>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#68645F]">Tracked Joint</span>
             </div>
             <div>
-              <p className="font-mono text-lg font-semibold text-[#141413] tabular-nums">
+              <p className="font-mono text-lg font-semibold text-[#171717] tabular-nums">
                 {jointAngle === null ? '—' : `${jointAngle}°`}
               </p>
-              <p className="text-xs text-[#5E5F5C] mt-0.5">{JOINT_DISPLAY_NAME[exerciseKey]}</p>
+              <p className="text-xs text-[#68645F] mt-0.5">{JOINT_DISPLAY_NAME[exerciseKey]}</p>
             </div>
           </article>
 
           {/* Card 2: Count / Good Depth */}
-          <article className="rounded-[6px] border border-[#E8E6DC] bg-[#F0EEE6] p-4 flex flex-col justify-between gap-2">
+          <article className="rounded-[6px] border border-[#DED9D0] bg-[#F1EEE6] p-4 flex flex-col justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-[4px] bg-[#E3DACC] text-[#9E472A] flex items-center justify-center">
+              <span className="w-7 h-7 rounded-[4px] bg-[#EBE6DC] text-[#BE603D] flex items-center justify-center">
                 <SlidersHorizontal className="w-4 h-4" aria-hidden="true" />
               </span>
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C]">Count / Good depth</span>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#68645F]">Count / Good depth</span>
             </div>
-            <p className="font-mono text-sm sm:text-base font-medium text-[#141413] tabular-nums">
+            <p className="font-mono text-sm sm:text-base font-medium text-[#171717] tabular-nums">
               {depthText}
             </p>
           </article>
 
           {/* Card 3: Tracking Status */}
-          <article className="rounded-[6px] border border-[#E8E6DC] bg-[#F0EEE6] p-4 flex flex-col justify-between gap-2">
+          <article className="rounded-[6px] border border-[#DED9D0] bg-[#F1EEE6] p-4 flex flex-col justify-between gap-2">
             <div className="flex items-center gap-2">
-              <span className="w-7 h-7 rounded-[4px] bg-[#E8F2EC] text-[#2D6A4F] flex items-center justify-center">
+              <span className="w-7 h-7 rounded-[4px] bg-[#E7EFEA] text-[#2F5D4A] flex items-center justify-center">
                 <Activity className="w-4 h-4" aria-hidden="true" />
               </span>
-              <span className="font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C]">Tracking status</span>
+              <span className="font-mono text-[11px] uppercase tracking-wider text-[#68645F]">Tracking status</span>
             </div>
             <p className={`font-display text-sm sm:text-base font-semibold tabular-nums ${statusColorClass}`}>
               {statusText}
@@ -220,14 +220,14 @@ export function PoseAnalyticsRow({
       {summaryToShow && (
         <section
           aria-label="Set form summary"
-          className="rounded-[6px] border border-[#E8E6DC] bg-[#F0EEE6] p-4 space-y-3"
+          className="rounded-[6px] border border-[#DED9D0] bg-[#F1EEE6] p-4 space-y-3"
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="font-display text-base font-semibold text-[#141413]">
+            <h2 className="font-display text-base font-semibold text-[#171717]">
               {setCompletedOrEnded ? 'Completed set summary' : 'Current set summary'}
             </h2>
             {summaryToShow.cantCheckReps > 0 && (
-              <p className="flex items-center gap-1.5 text-xs text-[#5E5F5C]">
+              <p className="flex items-center gap-1.5 text-xs text-[#68645F]">
                 <HelpCircle className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>{summaryToShow.cantCheckReps} rep(s) could not be fully checked</span>
               </p>
@@ -235,31 +235,31 @@ export function PoseAnalyticsRow({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
-            <div className="flex items-center gap-2.5 rounded-[4px] bg-[#E8F2EC] border border-[#2D6A4F]/25 px-3.5 py-2.5">
-              <CheckCircle2 className="h-4 w-4 text-[#2D6A4F] shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 rounded-[4px] bg-[#E7EFEA] border border-[#2F5D4A]/25 px-3.5 py-2.5">
+              <CheckCircle2 className="h-4 w-4 text-[#2F5D4A] shrink-0" aria-hidden="true" />
               <div>
-                <strong className="block text-base text-[#2D6A4F] font-mono tabular-nums">
+                <strong className="block text-base text-[#2F5D4A] font-mono tabular-nums">
                   {summaryToShow.goodReps}
                 </strong>
-                <span className="text-xs text-[#2D6A4F]">Good reps</span>
+                <span className="text-xs text-[#2F5D4A]">Good reps</span>
               </div>
             </div>
 
-            <div className="flex items-center gap-2.5 rounded-[4px] bg-[#FEF3C7] border border-[#F59E0B]/35 px-3.5 py-2.5">
-              <AlertTriangle className="h-4 w-4 text-[#78350F] shrink-0" aria-hidden="true" />
+            <div className="flex items-center gap-2.5 rounded-[4px] bg-[#F7ECD9] border border-[#B7792B]/35 px-3.5 py-2.5">
+              <AlertTriangle className="h-4 w-4 text-[#7A4F17] shrink-0" aria-hidden="true" />
               <div>
-                <strong className="block text-base text-[#78350F] font-mono tabular-nums">
+                <strong className="block text-base text-[#7A4F17] font-mono tabular-nums">
                   {summaryToShow.faultyReps}
                 </strong>
-                <span className="text-xs text-[#78350F]">Faulty reps</span>
+                <span className="text-xs text-[#7A4F17]">Faulty reps</span>
               </div>
             </div>
 
-            <div className="rounded-[4px] bg-[#FDF8F7] border border-[#E8E6DC] px-3.5 py-2.5">
-              <span className="font-mono text-[10px] uppercase tracking-wider text-[#5E5F5C]">
+            <div className="rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3.5 py-2.5">
+              <span className="font-mono text-[10px] uppercase tracking-wider text-[#68645F]">
                 Most common fault
               </span>
-              <p className="mt-0.5 text-xs font-medium text-[#141413]">
+              <p className="mt-0.5 text-xs font-medium text-[#171717]">
                 {summaryToShow.mostCommonFault
                   ? `${summaryToShow.mostCommonFault.text} (${summaryToShow.mostCommonFault.count}×)`
                   : 'None — clean set!'}

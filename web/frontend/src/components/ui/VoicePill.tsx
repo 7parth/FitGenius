@@ -223,9 +223,9 @@ const closeMic = (s: InternalState) => {
 }
 
 export default function VoicePill({
-  accentColor = '#D97757',
-  iconColor = '#464742',
-  background = '#EBE7E6',
+  accentColor = '#D97850',
+  iconColor = '#68645F',
+  background = '#EBE6DC',
   size = 28,
   shape = 'pill',
   reach = 8,

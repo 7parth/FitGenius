@@ -47,14 +47,14 @@ export function PoseControlsBar({
     <div
       role="toolbar"
       aria-label="Camera and tracking controls"
-      className="flex flex-wrap items-center gap-1.5 rounded-[6px] border border-[#E8E6DC] bg-[#F0EEE6] px-3 py-2.5"
+      className="flex flex-wrap items-center gap-1.5 rounded-[6px] border border-[#DED9D0] bg-[#F1EEE6] px-3 py-2.5"
     >
       <button
         type="button"
         onClick={onToggleCamera}
-        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] bg-[#141413] hover:bg-[#313030] px-3 py-2 text-[11.5px] font-medium text-[#FAF9F5] transition-colors duration-150"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] bg-[#191919] hover:bg-[#2A2927] px-3 py-2 text-[11.5px] font-medium text-[#F8F6F0] transition-colors duration-150"
       >
-        <Camera className="h-3.5 w-3.5 text-[#D97757]" aria-hidden="true" />
+        <Camera className="h-3.5 w-3.5 text-[#D97850]" aria-hidden="true" />
         <span>{cameraActive ? 'Stop camera' : 'Start camera'}</span>
       </button>
 
@@ -62,12 +62,12 @@ export function PoseControlsBar({
         type="button"
         disabled={!cameraActive}
         onClick={onTogglePause}
-        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-[#C7C7C0] bg-[#FDF8F7] px-2.5 py-2 text-[11.5px] font-medium text-[#141413] hover:bg-[#E3DACC] disabled:cursor-not-allowed disabled:opacity-40 transition-colors duration-150"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-[#DED9D0] bg-[#F8F6F0] px-2.5 py-2 text-[11.5px] font-medium text-[#171717] hover:bg-[#EBE6DC] disabled:cursor-not-allowed disabled:opacity-40 transition-colors duration-150"
       >
         {paused ? (
-          <Play className="h-3.5 w-3.5 text-[#9E472A]" aria-hidden="true" />
+          <Play className="h-3.5 w-3.5 text-[#BE603D]" aria-hidden="true" />
         ) : (
-          <Pause className="h-3.5 w-3.5 text-[#5E5F5C]" aria-hidden="true" />
+          <Pause className="h-3.5 w-3.5 text-[#68645F]" aria-hidden="true" />
         )}
         <span>{paused ? 'Resume tracking' : 'Pause tracking'}</span>
       </button>
@@ -84,18 +84,18 @@ export function PoseControlsBar({
         aria-pressed={voiceActive}
         className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border px-2.5 py-2 text-[11.5px] font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40 ${
           voiceActive
-            ? 'border-[#2D6A4F]/35 bg-[#E8F2EC] text-[#2D6A4F]'
-            : 'border-[#C7C7C0] bg-[#FDF8F7] text-[#141413] hover:bg-[#E3DACC]'
+            ? 'border-[#2F5D4A]/35 bg-[#E7EFEA] text-[#2F5D4A]'
+            : 'border-[#DED9D0] bg-[#F8F6F0] text-[#171717] hover:bg-[#EBE6DC]'
         }`}
       >
         {voiceActive ? (
-          <Volume2 className="h-3.5 w-3.5 text-[#2D6A4F]" aria-hidden="true" />
+          <Volume2 className="h-3.5 w-3.5 text-[#2F5D4A]" aria-hidden="true" />
         ) : (
-          <VolumeX className="h-3.5 w-3.5 text-[#5E5F5C]" aria-hidden="true" />
+          <VolumeX className="h-3.5 w-3.5 text-[#68645F]" aria-hidden="true" />
         )}
         <span>Voice cues: {voiceActive ? 'On' : 'Off'}</span>
         {voiceActive && (
-          <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" aria-hidden="true" />
+          <span className="h-1.5 w-1.5 rounded-full bg-[#2F5D4A]" aria-hidden="true" />
         )}
       </button>
 
@@ -103,18 +103,18 @@ export function PoseControlsBar({
         type="button"
         disabled={!canCalibrate}
         onClick={onCalibrate}
-        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-[#C7C7C0] bg-[#FDF8F7] px-2.5 py-2 text-[11.5px] font-medium text-[#141413] hover:bg-[#E3DACC] disabled:cursor-not-allowed disabled:opacity-40 transition-colors duration-150"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-[#DED9D0] bg-[#F8F6F0] px-2.5 py-2 text-[11.5px] font-medium text-[#171717] hover:bg-[#EBE6DC] disabled:cursor-not-allowed disabled:opacity-40 transition-colors duration-150"
       >
-        <SlidersHorizontal className="h-3.5 w-3.5 text-[#5E5F5C]" aria-hidden="true" />
+        <SlidersHorizontal className="h-3.5 w-3.5 text-[#68645F]" aria-hidden="true" />
         <span>Calibrate ROM</span>
       </button>
 
       <button
         type="button"
         onClick={onResetReps}
-        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-[#C7C7C0] bg-[#FDF8F7] px-2.5 py-2 text-[11.5px] font-medium text-[#141413] hover:bg-[#E3DACC] transition-colors duration-150"
+        className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-[#DED9D0] bg-[#F8F6F0] px-2.5 py-2 text-[11.5px] font-medium text-[#171717] hover:bg-[#EBE6DC] transition-colors duration-150"
       >
-        <RotateCcw className="h-3.5 w-3.5 text-[#5E5F5C]" aria-hidden="true" />
+        <RotateCcw className="h-3.5 w-3.5 text-[#68645F]" aria-hidden="true" />
         <span>Reset reps</span>
       </button>
 
@@ -126,8 +126,8 @@ export function PoseControlsBar({
           aria-label={`Debug: ${showDebug ? 'On' : 'Off'}`}
           className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border px-2.5 py-2 text-[11.5px] font-medium transition-colors duration-150 ${
             showDebug
-              ? 'border-[#D97757]/50 bg-[#E3DACC] text-[#9E472A]'
-              : 'border-[#C7C7C0] bg-[#FDF8F7] text-[#5E5F5C] hover:text-[#141413]'
+              ? 'border-[#D97850]/50 bg-[#EBE6DC] text-[#BE603D]'
+              : 'border-[#DED9D0] bg-[#F8F6F0] text-[#68645F] hover:text-[#171717]'
           }`}
         >
           <Bug className="h-3.5 w-3.5" aria-hidden="true" />
@@ -138,7 +138,7 @@ export function PoseControlsBar({
       <button
         type="button"
         onClick={onEndSession}
-        className="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-[#BA1A1A]/30 bg-[#FFDAD6] px-3 py-2 text-[11.5px] font-medium text-[#93000A] hover:bg-[#BA1A1A] hover:text-[#FFFFFF] transition-colors duration-150"
+        className="ml-auto inline-flex items-center gap-1.5 whitespace-nowrap rounded-[2px] border border-[#A63A32]/30 bg-[#F6E2DF] px-3 py-2 text-[11.5px] font-medium text-[#7A231D] hover:bg-[#A63A32] hover:text-[#F8F6F0] transition-colors duration-150"
       >
         <Square className="h-3 w-3 fill-current" aria-hidden="true" />
         <span>End session</span>

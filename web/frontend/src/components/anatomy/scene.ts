@@ -63,8 +63,8 @@ export function mountAtlas(canvas: HTMLCanvasElement, events: Events) {
   const controller = new AbortController()
   const ray = new T.Raycaster(),
     pointer = new T.Vector2()
-  const cyan = new T.Color('#D97757'),
-    blue = new T.Color('#1D3557')
+  const cyan = new T.Color('#D97850'),
+    blue = new T.Color('#2F4858')
   const target = new T.Color()
   let frame = 0,
     prev = 0,

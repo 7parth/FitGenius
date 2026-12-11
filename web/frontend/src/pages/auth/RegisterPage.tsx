@@ -49,44 +49,47 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="animate-fade-in text-[#1C1B1B]">
+    <div className="animate-fade-in text-[#171717]">
       <div className="mb-6">
-        <h1 className="text-2xl font-semibold text-[#141413] font-display tracking-tight">Register Bio-Profile</h1>
-        <p className="text-[#464742] text-sm mt-1">Join the autonomous precision fitness ecosystem</p>
+        <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[#D97850] mb-1">
+          Get started
+        </span>
+        <h1 className="text-3xl font-semibold text-[#171717] font-display tracking-tight">Create your account</h1>
+        <p className="text-[#68645F] text-sm mt-1">Join the FitGenius training and wellness platform</p>
       </div>
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
         <div>
-          <label htmlFor="display_name" className="block text-xs font-mono text-[#464742] uppercase tracking-[0.05em] mb-1.5">
-            Full Name / Call-Sign
+          <label htmlFor="display_name" className="block text-xs font-mono text-[#68645F] uppercase tracking-[0.06em] mb-1.5">
+            Full Name
           </label>
           <input
             id="display_name"
             type="text"
             autoComplete="name"
-            className={`w-full px-3.5 py-2.5 rounded-[4px] bg-[#FAF9F5] border text-sm text-[#1C1B1B] placeholder:text-[#87867F] transition-colors focus:outline-none ${
-              errors.display_name ? 'border-[#BA1A1A] focus:border-[#BA1A1A]' : 'border-[#C7C7C0] focus:border-[#D97757] focus:ring-1 focus:ring-[#D97757]'
+            className={`w-full px-3.5 py-2.5 rounded-[4px] bg-[#F8F6F0] border text-sm text-[#171717] placeholder:text-[#68645F]/70 transition-colors focus:outline-none ${
+              errors.display_name ? 'border-[#A63A32] focus:border-[#A63A32]' : 'border-[#DED9D0] focus:border-[#D97850] focus:ring-1 focus:ring-[#D97850]'
             }`}
-            placeholder="Parth Waradkar"
+            placeholder="Alex Morgan"
             aria-describedby={errors.display_name ? 'name-error' : undefined}
             aria-invalid={!!errors.display_name}
             {...register('display_name')}
           />
           {errors.display_name && (
-            <p id="name-error" className="text-xs text-[#BA1A1A] mt-1" role="alert">{errors.display_name.message}</p>
+            <p id="name-error" className="text-xs text-[#A63A32] mt-1" role="alert">{errors.display_name.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="email" className="block text-xs font-mono text-[#464742] uppercase tracking-[0.05em] mb-1.5">
+          <label htmlFor="email" className="block text-xs font-mono text-[#68645F] uppercase tracking-[0.06em] mb-1.5">
             Email Address
           </label>
           <input
             id="email"
             type="email"
             autoComplete="email"
-            className={`w-full px-3.5 py-2.5 rounded-[4px] bg-[#FAF9F5] border text-sm text-[#1C1B1B] placeholder:text-[#87867F] transition-colors focus:outline-none ${
-              errors.email ? 'border-[#BA1A1A] focus:border-[#BA1A1A]' : 'border-[#C7C7C0] focus:border-[#D97757] focus:ring-1 focus:ring-[#D97757]'
+            className={`w-full px-3.5 py-2.5 rounded-[4px] bg-[#F8F6F0] border text-sm text-[#171717] placeholder:text-[#68645F]/70 transition-colors focus:outline-none ${
+              errors.email ? 'border-[#A63A32] focus:border-[#A63A32]' : 'border-[#DED9D0] focus:border-[#D97850] focus:ring-1 focus:ring-[#D97850]'
             }`}
             placeholder="alex@fitgenius.ai"
             aria-describedby={errors.email ? 'email-error' : undefined}
@@ -94,12 +97,12 @@ export default function RegisterPage() {
             {...register('email')}
           />
           {errors.email && (
-            <p id="email-error" className="text-xs text-[#BA1A1A] mt-1" role="alert">{errors.email.message}</p>
+            <p id="email-error" className="text-xs text-[#A63A32] mt-1" role="alert">{errors.email.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="password" className="block text-xs font-mono text-[#464742] uppercase tracking-[0.05em] mb-1.5">
+          <label htmlFor="password" className="block text-xs font-mono text-[#68645F] uppercase tracking-[0.06em] mb-1.5">
             Password (min 8 characters, 1 number)
           </label>
           <div className="relative">
@@ -107,8 +110,8 @@ export default function RegisterPage() {
               id="password"
               type={showPassword ? 'text' : 'password'}
               autoComplete="new-password"
-              className={`w-full px-3.5 py-2.5 rounded-[4px] bg-[#FAF9F5] border text-sm text-[#1C1B1B] placeholder:text-[#87867F] pr-10 transition-colors focus:outline-none ${
-                errors.password ? 'border-[#BA1A1A] focus:border-[#BA1A1A]' : 'border-[#C7C7C0] focus:border-[#D97757] focus:ring-1 focus:ring-[#D97757]'
+              className={`w-full px-3.5 py-2.5 rounded-[4px] bg-[#F8F6F0] border text-sm text-[#171717] placeholder:text-[#68645F]/70 pr-10 transition-colors focus:outline-none ${
+                errors.password ? 'border-[#A63A32] focus:border-[#A63A32]' : 'border-[#DED9D0] focus:border-[#D97850] focus:ring-1 focus:ring-[#D97850]'
               }`}
               placeholder="••••••••"
               aria-describedby={errors.password ? 'password-error' : undefined}
@@ -117,7 +120,7 @@ export default function RegisterPage() {
             />
             <button
               type="button"
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#5E5F5C] hover:text-[#141413] transition-colors"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#68645F] hover:text-[#171717] transition-colors"
               onClick={() => setShowPassword((v) => !v)}
               aria-label={showPassword ? 'Hide characters' : 'Show characters'}
               aria-pressed={showPassword}
@@ -130,20 +133,20 @@ export default function RegisterPage() {
             </button>
           </div>
           {errors.password && (
-            <p id="password-error" className="text-xs text-[#BA1A1A] mt-1" role="alert">{errors.password.message}</p>
+            <p id="password-error" className="text-xs text-[#A63A32] mt-1" role="alert">{errors.password.message}</p>
           )}
         </div>
 
         <div>
-          <label htmlFor="confirm_password" className="block text-xs font-mono text-[#464742] uppercase tracking-[0.05em] mb-1.5">
+          <label htmlFor="confirm_password" className="block text-xs font-mono text-[#68645F] uppercase tracking-[0.06em] mb-1.5">
             Confirm Password
           </label>
           <input
             id="confirm_password"
             type="password"
             autoComplete="new-password"
-            className={`w-full px-3.5 py-2.5 rounded-[4px] bg-[#FAF9F5] border text-sm text-[#1C1B1B] placeholder:text-[#87867F] transition-colors focus:outline-none ${
-              errors.confirm_password ? 'border-[#BA1A1A] focus:border-[#BA1A1A]' : 'border-[#C7C7C0] focus:border-[#D97757] focus:ring-1 focus:ring-[#D97757]'
+            className={`w-full px-3.5 py-2.5 rounded-[4px] bg-[#F8F6F0] border text-sm text-[#171717] placeholder:text-[#68645F]/70 transition-colors focus:outline-none ${
+              errors.confirm_password ? 'border-[#A63A32] focus:border-[#A63A32]' : 'border-[#DED9D0] focus:border-[#D97850] focus:ring-1 focus:ring-[#D97850]'
             }`}
             placeholder="••••••••"
             aria-describedby={errors.confirm_password ? 'confirm-error' : undefined}
@@ -151,31 +154,31 @@ export default function RegisterPage() {
             {...register('confirm_password')}
           />
           {errors.confirm_password && (
-            <p id="confirm-error" className="text-xs text-[#BA1A1A] mt-1" role="alert">{errors.confirm_password.message}</p>
+            <p id="confirm-error" className="text-xs text-[#A63A32] mt-1" role="alert">{errors.confirm_password.message}</p>
           )}
         </div>
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="w-full py-3 px-4 rounded-[2px] bg-[#141413] hover:bg-[#313030] text-white font-semibold text-sm tracking-wide transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
+          className="w-full py-3 px-4 rounded-[2px] bg-[#191919] hover:bg-[#BE603D] text-[#F8F6F0] font-semibold text-sm tracking-wide transition-colors flex items-center justify-center gap-2 disabled:opacity-60"
           aria-busy={isSubmitting}
         >
           {isSubmitting ? (
-            <LoadingSpinner size="sm" className="border-white" />
+            <LoadingSpinner size="sm" className="border-[#F8F6F0]" />
           ) : (
             <>
-              <UserPlus className="w-4 h-4 text-[#D97757]" aria-hidden="true" />
-              <span>Initialize Bio-Profile</span>
+              <UserPlus className="w-4 h-4 text-[#D97850]" aria-hidden="true" />
+              <span>Create Account</span>
             </>
           )}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-xs text-[#5E5F5C]">
+      <p className="mt-6 text-center text-xs text-[#68645F]">
         Already registered?{' '}
-        <Link to="/login" className="text-[#141413] underline decoration-[#D97757] underline-offset-4 font-semibold">
-          Authenticate Session
+        <Link to="/login" className="text-[#171717] underline decoration-[#D97850] hover:decoration-[#BE603D] underline-offset-4 font-semibold">
+          Sign in
         </Link>
       </p>
     </div>

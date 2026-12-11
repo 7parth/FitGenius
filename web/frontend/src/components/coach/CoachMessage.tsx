@@ -2,8 +2,9 @@ import ReactMarkdown, { type Components } from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import type { Element, ElementContent } from 'hast'
 import { Link } from 'react-router-dom'
-import { ArrowRight, CalendarDays, Clock3, Copy, Dumbbell, Flame, Lightbulb, Target, Zap } from 'lucide-react'
+import { ArrowRight, CalendarDays, Clock3, Copy, Dumbbell, Flame, Lightbulb, Target } from 'lucide-react'
 import { toast } from '@/components/ui/Toast'
+import { BrandMark } from '@/components/brand/BrandLogo'
 
 export interface Message {
   role: 'user' | 'assistant'
@@ -139,7 +140,7 @@ export function CoachMessage({
             .join('')
             .toUpperCase()
         ) : (
-          <Zap />
+          <BrandMark theme="dark" className="w-5 h-5" />
         )}
       </span>
       <div className="coach-message-body">

@@ -1,10 +1,11 @@
 .bio {
   position: relative;
   isolation: isolate;
-  background: #FAF9F5;
-  color: #1C1B1B;
-  --accent: #D97757;
-  font-family: 'DM Sans', sans-serif;
+  background: #F8F6F0;
+  color: #171717;
+  --accent: #D97850;
+  --accent-hover: #BE603D;
+  font-family: 'Manrope', system-ui, sans-serif;
   overflow-x: clip;
 }
 .bio header,
@@ -20,13 +21,11 @@
   justify-content: space-between;
   gap: 1rem;
   padding: 1.4rem 0;
-  border-bottom: 1px solid #E8E6DC;
+  border-bottom: 1px solid #DED9D0;
 }
-.bio header b {
-  font-family: 'Playfair Display', Georgia, serif;
-  font-size: 1.5rem;
-  font-weight: 600;
-  color: #141413;
+.bio footer {
+  border-bottom: 0;
+  padding: 2rem 0 2.5rem;
 }
 .bio section {
   display: grid;
@@ -34,46 +33,46 @@
   gap: clamp(2rem, 6vw, 6rem);
   align-items: center;
   padding: clamp(4rem, 9vw, 8.5rem) 0;
-  border-bottom: 1px solid #E8E6DC;
+  border-bottom: 1px solid #DED9D0;
 }
 .bio section > * {
   min-width: 0;
 }
 .bio h1,
 .bio h2 {
-  font-family: 'Playfair Display', Georgia, serif;
+  font-family: 'Cormorant Garamond', Georgia, serif;
   font-weight: 600;
   letter-spacing: -0.025em;
-  line-height: 1.1;
-  color: #141413;
+  line-height: 1.08;
+  color: #171717;
 }
 .bio h1 {
-  font-size: clamp(2.75rem, 5.8vw, 5.6875rem);
+  font-size: clamp(2.9rem, 6vw, 5.85rem);
 }
 .bio h2 {
-  font-size: clamp(2.25rem, 4.2vw, 3.8125rem);
+  font-size: clamp(2.35rem, 4.4vw, 4rem);
 }
 .bio em {
-  color: #141413;
-  font-style: normal;
+  color: #171717;
+  font-style: italic;
   text-decoration: underline;
   text-decoration-style: double;
   text-decoration-color: var(--accent);
-  text-underline-offset: 6px;
+  text-underline-offset: 7px;
 }
 .bio p {
-  color: #464742;
+  color: #68645F;
   margin: 1.4rem 0;
   max-width: 52ch;
-  line-height: 1.55;
+  line-height: 1.6;
   font-size: 1.0625rem;
 }
 .bio small,
 .scanner span {
   display: block;
-  color: #87867F;
-  font: 500 0.75rem/1.2 'JetBrains Mono', monospace;
-  letter-spacing: 0.05em;
+  color: #68645F;
+  font: 500 0.72rem/1.2 'IBM Plex Mono', monospace;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
   margin-bottom: 1.25rem;
 }
@@ -83,31 +82,32 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  padding: 0.6rem 1.15rem;
-  border: 1px solid #C7C7C0;
+  padding: 0.6rem 1.2rem;
+  border: 1px solid #DED9D0;
   border-radius: 2px;
-  background: #FDF8F7;
-  color: #1C1B1B;
+  background: #FBF9F4;
+  color: #171717;
   font-weight: 600;
-  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, color 150ms ease, transform 150ms ease;
 }
 .bio button:hover {
-  background: #E3DACC;
-  border-color: #87867F;
+  background: #F1EEE6;
+  border-color: #D97850;
 }
 .bio .cta,
 .bio button[aria-pressed="true"] {
-  color: #FFFFFF;
-  background: #141413;
-  border-color: #141413;
+  color: #F8F6F0;
+  background: #191919;
+  border-color: #191919;
 }
 .bio .cta:hover,
 .bio button[aria-pressed="true"]:hover {
-  background: #313030;
-  border-color: #313030;
+  background: #BE603D;
+  border-color: #BE603D;
+  transform: translateY(-1px);
 }
 .bio :focus-visible {
-  outline: 2px solid #D97757;
+  outline: 2px solid #D97850;
   outline-offset: 3px;
 }
 .bio .skip {
@@ -117,20 +117,21 @@
 }
 .bio .skip:focus {
   transform: none;
-  background: #141413;
-  color: #FFFFFF;
+  background: #191919;
+  color: #F8F6F0;
   z-index: 9;
 }
 .scanner,
 .instrument {
   position: relative;
   overflow: hidden;
-  background-color: #F0EEE6;
+  background-color: #F1EEE6;
   background-image:
-    linear-gradient(#E8E6DC 1px, transparent 1px),
-    linear-gradient(90deg, #E8E6DC 1px, transparent 1px);
+    linear-gradient(#DED9D0 1px, transparent 1px),
+    linear-gradient(90deg, #DED9D0 1px, transparent 1px);
   background-size: 32px 32px;
-  border: 1px solid #C7C7C0;
+  border: 1px solid #DED9D0;
+  box-shadow: 0 2px 12px rgba(23, 23, 23, 0.04);
   padding: 1.5rem;
   border-radius: 6px;
 }
@@ -146,7 +147,7 @@
 .scanner:after {
   content: "";
   height: 1.5px;
-  background: #D97757;
+  background: #D97850;
   position: absolute;
   left: 8%;
   right: 8%;
@@ -156,7 +157,7 @@
   min-height: 85svh;
 }
 .bio footer {
-  color: #5E5F5C;
+  color: #68645F;
 }
 .bio .instrument button {
   margin: 3px;
@@ -173,8 +174,8 @@
     grid-template-columns: 1fr;
   }
   .bio h1 {
-    font-size: 2.625rem;
-    line-height: 1.2;
+    font-size: 2.75rem;
+    line-height: 1.15;
   }
   .bio .awakening {
     min-height: auto;
@@ -236,13 +237,13 @@
 .bio label {
   display: block;
   margin: 1rem 0;
-  color: #464742;
+  color: #68645F;
   font-size: 0.9375rem;
 }
 .bio input[type="range"] {
   display: block;
   width: 100%;
-  accent-color: #D97757;
+  accent-color: #D97850;
   min-height: 44px;
 }
 .readings {
@@ -257,9 +258,9 @@
   margin-left: 12%;
   padding: 1rem;
   border-radius: 4px;
-  background: #E3DACC;
-  border: 1px solid #C7C7C0;
-  color: #1C1B1B;
+  background: #EBE6DC;
+  border: 1px solid #DED9D0;
+  color: #171717;
 }
 .network {
   display: grid;
@@ -270,21 +271,20 @@
 .network .scan-body {
   grid-column: 1/-1;
   background:
-    linear-gradient(45deg, transparent 49.8%, #C7C7C0 50%, transparent 50.2%),
-    linear-gradient(-45deg, transparent 49.8%, #C7C7C0 50%, transparent 50.2%);
+    linear-gradient(45deg, transparent 49.8%, #DED9D0 50%, transparent 50.2%),
+    linear-gradient(-45deg, transparent 49.8%, #DED9D0 50%, transparent 50.2%);
 }
 .bio output {
   display: block;
-  border-top: 1px solid #C7C7C0;
+  border-top: 1px solid #DED9D0;
   padding-top: 1rem;
   margin-top: 1rem;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: 'IBM Plex Mono', monospace;
   font-size: 0.8125rem;
-  color: #141413;
+  color: #171717;
 }
 .bio a:hover {
-  text-decoration: underline;
-  text-decoration-color: #D97757;
+  text-decoration: none;
 }
 @media (prefers-reduced-motion: no-preference) {
   .conversation {
@@ -308,13 +308,21 @@
 }
 .bio nav a,
 .bio footer a {
-  padding: 0.75rem 0;
-  color: #5E5F5C;
+  padding: 0.5rem 0;
+  color: #68645F;
+  transition: color 150ms ease;
+}
+.bio nav a:hover,
+.bio footer a:hover {
+  color: #171717;
 }
 .bio nav a:last-child {
-  color: #141413;
+  color: #171717;
   font-weight: 600;
-  border-bottom: 2px solid #D97757;
+  border-bottom: 2px solid #D97850;
+}
+.bio nav a:last-child:hover {
+  border-bottom-color: #BE603D;
 }
 @media (max-width: 520px) {
   .bio nav a:not(:last-child) {
@@ -340,7 +348,7 @@
   inset: 7% 4% 7% 0;
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse at center, rgba(227, 218, 204, 0.42), transparent 70%);
+  background: radial-gradient(ellipse at center, rgba(222, 217, 208, 0.42), transparent 70%);
 }
 .story-field canvas,
 .story-field > .scan-body {
@@ -352,10 +360,10 @@
 .story-field span {
   position: absolute;
   bottom: 4%;
-  font: 500 12px 'JetBrains Mono', monospace;
-  letter-spacing: 0.08em;
+  font: 500 12px 'IBM Plex Mono', monospace;
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: #5E5F5C;
+  color: #68645F;
 }
 .bio main > section {
   width: 48%;
@@ -375,9 +383,9 @@
     float: none;
     width: 100%;
     height: 33svh;
-    background: #FAF9F5;
+    background: #F8F6F0;
     z-index: 3;
-    border-bottom: 1px solid #E8E6DC;
+    border-bottom: 1px solid #DED9D0;
   }
   .story-field {
     inset: 0;
@@ -398,5 +406,5 @@
   inset: 0;
   z-index: -1;
   pointer-events: none;
-  opacity: 0.24;
+  opacity: 0.28;
 }

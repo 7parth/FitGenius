@@ -354,31 +354,31 @@ export default function NutritionPage() {
   const mealFormSaving = logMealMutation.isPending || updateMealMutation.isPending
 
   return (
-    <div className="space-y-5 pb-8 text-[#1C1B1B]">
+    <div className="space-y-5 pb-8 text-[#171717]">
       {/* Page Header + Date Controls & Actions */}
-      <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#E8E6DC] pb-4">
+      <header className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 border-b border-[#DED9D0] pb-4">
         <div className="flex items-start sm:items-center gap-3.5">
-          <span className="w-11 h-11 rounded-[6px] bg-[#E3DACC] border border-[#C7C7C0] text-[#9E472A] flex items-center justify-center shrink-0">
+          <span className="w-11 h-11 rounded-[6px] bg-[#EBE6DC] border border-[#DED9D0] text-[#BE603D] flex items-center justify-center shrink-0">
             <Utensils className="w-5 h-5" aria-hidden="true" />
           </span>
           <div>
-            <h1 className="font-display text-2xl sm:text-[32px] font-semibold tracking-tight text-[#141413] leading-tight">
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-[#171717] leading-tight">
               Nutrition &amp; Macros
             </h1>
-            <p className="text-sm text-[#5E5F5C] mt-0.5">
-              <Link to="/nutrition/sources" className="text-[#9E472A] font-medium hover:underline">Food data sources</Link>
+            <p className="text-sm text-[#68645F] mt-0.5">
+              <Link to="/nutrition/sources" className="text-[#BE603D] font-medium editorial-underline-link">Food data sources</Link>
             </p>
           </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Date Stepper */}
-          <div className="inline-flex items-center rounded-[4px] bg-[#F0EEE6] border border-[#C7C7C0] px-1 py-1">
+          <div className="inline-flex items-center rounded-[4px] bg-[#F1EEE6] border border-[#DED9D0] px-1 py-1">
             <button
               type="button"
               onClick={() => setSelectedDate((d) => shiftLocalIsoDate(d, -1))}
               aria-label="Previous day"
-              className="p-1.5 rounded-[2px] text-[#5E5F5C] hover:text-[#141413] hover:bg-[#E3DACC] transition-colors"
+              className="p-1.5 rounded-[2px] text-[#68645F] hover:text-[#171717] hover:bg-[#EBE6DC] transition-colors"
             >
               <ChevronLeft className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -387,13 +387,13 @@ export default function NutritionPage() {
               aria-label="Selected nutrition date"
               value={selectedDate}
               onChange={(e) => e.target.value && setSelectedDate(e.target.value)}
-              className="bg-transparent px-2 font-mono text-xs font-medium text-[#141413] focus:outline-none [color-scheme:light]"
+              className="bg-transparent px-2 font-mono text-xs font-medium text-[#171717] focus:outline-none [color-scheme:light]"
             />
             <button
               type="button"
               onClick={() => setSelectedDate((d) => shiftLocalIsoDate(d, 1))}
               aria-label="Next day"
-              className="p-1.5 rounded-[2px] text-[#5E5F5C] hover:text-[#141413] hover:bg-[#E3DACC] transition-colors"
+              className="p-1.5 rounded-[2px] text-[#68645F] hover:text-[#171717] hover:bg-[#EBE6DC] transition-colors"
             >
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </button>
@@ -402,25 +402,25 @@ export default function NutritionPage() {
           <button
             type="button"
             onClick={() => setBarcodeModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[2px] bg-[#FDF8F7] hover:bg-[#E3DACC] border border-[#C7C7C0] text-[#141413] text-xs font-medium transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[2px] bg-[#F8F6F0] hover:bg-[#EBE6DC] border border-[#DED9D0] text-[#171717] text-xs font-medium transition-colors"
           >
-            <QrCode className="w-3.5 h-3.5 text-[#2D6A4F]" aria-hidden="true" />
+            <QrCode className="w-3.5 h-3.5 text-[#2F5D4A]" aria-hidden="true" />
             <span>Scan barcode</span>
           </button>
 
           <button
             type="button"
             onClick={() => setDetailsModalOpen(true)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[2px] bg-[#FDF8F7] hover:bg-[#E3DACC] border border-[#C7C7C0] text-[#141413] text-xs font-medium transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[2px] bg-[#F8F6F0] hover:bg-[#EBE6DC] border border-[#DED9D0] text-[#171717] text-xs font-medium transition-colors"
           >
-            <Sparkles className="w-3.5 h-3.5 text-[#9E472A]" aria-hidden="true" />
+            <Sparkles className="w-3.5 h-3.5 text-[#BE603D]" aria-hidden="true" />
             <span>AI Ideas</span>
           </button>
 
           <button
             type="button"
             onClick={() => openCreateMealModal('breakfast')}
-            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#141413] hover:bg-[#313030] text-[#FAF9F5] text-xs font-medium transition-colors"
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-[2px] bg-[#191919] hover:bg-[#D97850] text-[#F8F6F0] text-xs font-medium transition-colors"
           >
             + Log meal
           </button>
@@ -430,13 +430,13 @@ export default function NutritionPage() {
       {summaryQuery.isError && (
         <div
           role="alert"
-          className="rounded-[6px] bg-[#FFDAD6] border border-[#BA1A1A]/30 px-4 py-3 text-sm text-[#93000A] flex items-center justify-between gap-3"
+          className="rounded-[6px] bg-[#F6E2DF] border border-[#A63A32]/30 px-4 py-3 text-sm text-[#7A231D] flex items-center justify-between gap-3"
         >
           <span>Could not load nutrition summary: {getErrorMessage(summaryQuery.error)}</span>
           <button
             type="button"
             onClick={() => summaryQuery.refetch()}
-            className="px-3 py-1 rounded-[2px] bg-[#BA1A1A] hover:bg-[#93000A] text-xs font-medium text-[#FFFFFF]"
+            className="px-3 py-1 rounded-[2px] bg-[#A63A32] hover:bg-[#7A231D] text-xs font-medium text-[#F8F6F0]"
           >
             Retry
           </button>
@@ -548,7 +548,7 @@ export default function NutritionPage() {
       {/* Modal 1: Log or Edit a Meal */}
       {mealModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#141413]/45 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#191919]/45 backdrop-blur-sm flex items-center justify-center p-4"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) {
               setMealModalOpen(false)
@@ -560,10 +560,10 @@ export default function NutritionPage() {
             role="dialog"
             aria-modal="true"
             aria-label={editingMeal ? 'Edit meal' : 'Log a meal'}
-            className="max-h-[90dvh] overflow-y-auto w-full max-w-md rounded-[6px] bg-[#FAF9F5] border border-[#C7C7C0] p-6 shadow-xl space-y-4"
+            className="max-h-[90dvh] overflow-y-auto w-full max-w-md rounded-[6px] bg-[#F8F6F0] border border-[#DED9D0] p-6 shadow-xl space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-[#E8E6DC] pb-3">
-              <h2 className="font-display text-xl font-semibold text-[#141413]">
+            <div className="flex items-center justify-between border-b border-[#DED9D0] pb-3">
+              <h2 className="font-display text-2xl font-semibold text-[#171717]">
                 {editingMeal ? 'Edit meal' : 'Log a meal'}
               </h2>
               <button
@@ -573,7 +573,7 @@ export default function NutritionPage() {
                   setMealModalOpen(false)
                   setEditingMeal(null)
                 }}
-                className="p-1.5 rounded-[4px] text-[#5E5F5C] hover:text-[#141413] hover:bg-[#E3DACC]"
+                className="p-1.5 rounded-[4px] text-[#68645F] hover:text-[#171717] hover:bg-[#EBE6DC]"
               >
                 <span className="material-symbols-outlined text-lg" aria-hidden="true">
                   close
@@ -589,13 +589,14 @@ export default function NutritionPage() {
                 ]}
                 value={mealMode}
                 onChange={(value) => setMealMode(value as 'catalog' | 'manual')}
+                itemRole="button"
                 aria-label="Meal entry method"
                 size="sm"
                 radius={4}
-                trackColor="#F0EEE6"
-                thumbColor="#141413"
-                textColor="#464742"
-                activeTextColor="#FAF9F5"
+                trackColor="#F1EEE6"
+                thumbColor="#191919"
+                textColor="#68645F"
+                activeTextColor="#F8F6F0"
               />
             )}
             {mealMode === 'catalog' ? <CatalogMealForm meal={editingMeal} date={selectedDate} initialSlot={mealType}
@@ -604,7 +605,7 @@ export default function NutritionPage() {
               <div>
                 <label
                   htmlFor="meal-name"
-                  className="block font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C] mb-1.5"
+                  className="block font-mono text-[11px] uppercase tracking-wider text-[#68645F] mb-1.5"
                 >
                   Meal name
                 </label>
@@ -615,14 +616,14 @@ export default function NutritionPage() {
                   value={mealName}
                   onChange={(e) => setMealName(e.target.value)}
                   placeholder="e.g. Chicken and rice bowl"
-                  className="w-full rounded-[4px] bg-[#FDF8F7] border border-[#C7C7C0] px-3.5 py-2.5 text-sm text-[#1C1B1B] placeholder:text-[#87867F] focus:border-[#D97757] focus:outline-none"
+                  className="w-full rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3.5 py-2.5 text-sm text-[#171717] placeholder:text-[#68645F] focus:border-[#D97850] focus:outline-none"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="meal-slot"
-                  className="block font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C] mb-1.5"
+                  className="block font-mono text-[11px] uppercase tracking-wider text-[#68645F] mb-1.5"
                 >
                   Meal slot
                 </label>
@@ -630,7 +631,7 @@ export default function NutritionPage() {
                   id="meal-slot"
                   value={mealType}
                   onChange={(e) => setMealType(e.target.value as MealSlot)}
-                  className="w-full rounded-[4px] bg-[#FDF8F7] border border-[#C7C7C0] px-3.5 py-2.5 text-sm text-[#1C1B1B] focus:border-[#D97757] focus:outline-none"
+                  className="w-full rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3.5 py-2.5 text-sm text-[#171717] focus:border-[#D97850] focus:outline-none"
                 >
                   {MEAL_SLOTS.map((s) => (
                     <option key={s.key} value={s.key}>
@@ -644,7 +645,7 @@ export default function NutritionPage() {
                 <div>
                   <label
                     htmlFor="meal-calories"
-                    className="block font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C] mb-1.5"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-[#68645F] mb-1.5"
                   >
                     Calories (kcal)
                   </label>
@@ -657,13 +658,13 @@ export default function NutritionPage() {
                     value={calories}
                     onChange={(e) => setCalories(e.target.value)}
                     placeholder="520"
-                    className="w-full rounded-[4px] bg-[#FDF8F7] border border-[#C7C7C0] px-3.5 py-2.5 text-sm text-[#1C1B1B] placeholder:text-[#87867F] focus:border-[#D97757] focus:outline-none"
+                    className="w-full rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3.5 py-2.5 text-sm text-[#171717] placeholder:text-[#68645F] focus:border-[#D97850] focus:outline-none"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="meal-protein"
-                    className="block font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C] mb-1.5"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-[#68645F] mb-1.5"
                   >
                     Protein (g)
                   </label>
@@ -675,13 +676,13 @@ export default function NutritionPage() {
                     value={proteinG}
                     onChange={(e) => setProteinG(e.target.value)}
                     placeholder="40"
-                    className="w-full rounded-[4px] bg-[#FDF8F7] border border-[#C7C7C0] px-3.5 py-2.5 text-sm text-[#1C1B1B] placeholder:text-[#87867F] focus:border-[#D97757] focus:outline-none"
+                    className="w-full rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3.5 py-2.5 text-sm text-[#171717] placeholder:text-[#68645F] focus:border-[#D97850] focus:outline-none"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="meal-carbs"
-                    className="block font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C] mb-1.5"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-[#68645F] mb-1.5"
                   >
                     Carbohydrates (g)
                   </label>
@@ -693,13 +694,13 @@ export default function NutritionPage() {
                     value={carbsG}
                     onChange={(e) => setCarbsG(e.target.value)}
                     placeholder="45"
-                    className="w-full rounded-[4px] bg-[#FDF8F7] border border-[#C7C7C0] px-3.5 py-2.5 text-sm text-[#1C1B1B] placeholder:text-[#87867F] focus:border-[#D97757] focus:outline-none"
+                    className="w-full rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3.5 py-2.5 text-sm text-[#171717] placeholder:text-[#68645F] focus:border-[#D97850] focus:outline-none"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="meal-fat"
-                    className="block font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C] mb-1.5"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-[#68645F] mb-1.5"
                   >
                     Fat (g)
                   </label>
@@ -711,7 +712,7 @@ export default function NutritionPage() {
                     value={fatG}
                     onChange={(e) => setFatG(e.target.value)}
                     placeholder="18"
-                    className="w-full rounded-[4px] bg-[#FDF8F7] border border-[#C7C7C0] px-3.5 py-2.5 text-sm text-[#1C1B1B] placeholder:text-[#87867F] focus:border-[#D97757] focus:outline-none"
+                    className="w-full rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3.5 py-2.5 text-sm text-[#171717] placeholder:text-[#68645F] focus:border-[#D97850] focus:outline-none"
                   />
                 </div>
               </div>
@@ -723,14 +724,14 @@ export default function NutritionPage() {
                     setMealModalOpen(false)
                     setEditingMeal(null)
                   }}
-                  className="px-4 py-2 rounded-[2px] bg-[#FDF8F7] hover:bg-[#E3DACC] border border-[#C7C7C0] text-[#141413] text-xs font-medium"
+                  className="px-4 py-2 rounded-[2px] bg-[#F8F6F0] hover:bg-[#EBE6DC] border border-[#DED9D0] text-[#171717] text-xs font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={mealFormSaving}
-                  className="px-5 py-2 rounded-[2px] bg-[#141413] hover:bg-[#313030] text-[#FAF9F5] font-medium text-xs disabled:opacity-60"
+                  className="px-5 py-2 rounded-[2px] bg-[#191919] hover:bg-[#D97850] text-[#F8F6F0] font-medium text-xs disabled:opacity-60 transition-colors"
                 >
                   {mealFormSaving
                     ? 'Saving…'
@@ -747,7 +748,7 @@ export default function NutritionPage() {
       {/* Modal 2: Open Food Facts Barcode Lookup */}
       {barcodeModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#141413]/45 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#191919]/45 backdrop-blur-sm flex items-center justify-center p-4"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setBarcodeModalOpen(false)
           }}
@@ -756,17 +757,17 @@ export default function NutritionPage() {
             role="dialog"
             aria-modal="true"
             aria-label="Look up packaged food"
-            className="w-full max-w-md rounded-[6px] bg-[#FAF9F5] border border-[#C7C7C0] p-6 shadow-xl space-y-4"
+            className="w-full max-w-md rounded-[6px] bg-[#F8F6F0] border border-[#DED9D0] p-6 shadow-xl space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-[#E8E6DC] pb-3">
-              <h2 className="font-display text-xl font-semibold text-[#141413]">
+            <div className="flex items-center justify-between border-b border-[#DED9D0] pb-3">
+              <h2 className="font-display text-2xl font-semibold text-[#171717]">
                 Look up packaged food
               </h2>
               <button
                 type="button"
                 aria-label="Close barcode modal"
                 onClick={() => setBarcodeModalOpen(false)}
-                className="p-1.5 rounded-[4px] text-[#5E5F5C] hover:text-[#141413] hover:bg-[#E3DACC]"
+                className="p-1.5 rounded-[4px] text-[#68645F] hover:text-[#171717] hover:bg-[#EBE6DC]"
               >
                 <span className="material-symbols-outlined text-lg" aria-hidden="true">
                   close
@@ -778,7 +779,7 @@ export default function NutritionPage() {
               <div>
                 <label
                   htmlFor="barcode-value"
-                  className="block font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C] mb-1.5"
+                  className="block font-mono text-[11px] uppercase tracking-wider text-[#68645F] mb-1.5"
                 >
                   Barcode number (EAN / UPC)
                 </label>
@@ -789,12 +790,12 @@ export default function NutritionPage() {
                     value={barcodeInput}
                     onChange={(e) => setBarcodeInput(e.target.value)}
                     placeholder="e.g. 737628064502"
-                    className="flex-1 rounded-[4px] bg-[#FDF8F7] border border-[#C7C7C0] px-3.5 py-2 text-sm text-[#1C1B1B] placeholder:text-[#87867F] focus:border-[#D97757] focus:outline-none"
+                    className="flex-1 rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3.5 py-2 text-sm text-[#171717] placeholder:text-[#68645F] focus:border-[#D97850] focus:outline-none"
                   />
                   <button
                     type="submit"
                     disabled={barcodeLoading}
-                    className="px-4 py-2 rounded-[2px] bg-[#141413] hover:bg-[#313030] text-[#FAF9F5] font-medium text-xs"
+                    className="px-4 py-2 rounded-[2px] bg-[#191919] hover:bg-[#D97850] text-[#F8F6F0] font-medium text-xs transition-colors"
                   >
                     {barcodeLoading ? 'Searching…' : 'Lookup'}
                   </button>
@@ -805,16 +806,16 @@ export default function NutritionPage() {
             {barcodeError && (
               <p
                 role="alert"
-                className="rounded-[4px] bg-[#FFDAD6] border border-[#BA1A1A]/30 p-3 text-xs text-[#93000A]"
+                className="rounded-[4px] bg-[#F6E2DF] border border-[#A63A32]/30 p-3 text-xs text-[#7A231D]"
               >
                 {barcodeError}
               </p>
             )}
 
             {barcodeResult && (
-              <div className="rounded-[6px] bg-[#F0EEE6] border border-[#E8E6DC] p-4 space-y-3">
-                <p className="text-sm font-semibold text-[#141413]">{barcodeResult.name}</p>
-                <p className="font-mono text-xs text-[#5E5F5C] tabular-nums">
+              <div className="rounded-[6px] bg-[#F1EEE6] border border-[#DED9D0] p-4 space-y-3">
+                <p className="text-sm font-semibold text-[#171717]">{barcodeResult.name}</p>
+                <p className="font-mono text-xs text-[#68645F] tabular-nums">
                   Per 100g: {Math.round(barcodeResult.calPer100)} kcal ·{' '}
                   {Math.round(barcodeResult.pPer100)}g P ·{' '}
                   {Math.round(barcodeResult.cPer100)}g C ·{' '}
@@ -823,7 +824,7 @@ export default function NutritionPage() {
                 <div>
                   <label
                     htmlFor="serving-g"
-                    className="block font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C] mb-1"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-[#68645F] mb-1"
                   >
                     Serving weight (g)
                   </label>
@@ -833,13 +834,13 @@ export default function NutritionPage() {
                     min={1}
                     value={barcodeServingG}
                     onChange={(e) => setBarcodeServingG(e.target.value)}
-                    className="w-full rounded-[4px] bg-[#FDF8F7] border border-[#C7C7C0] px-3 py-2 text-sm text-[#1C1B1B] focus:border-[#D97757] focus:outline-none"
+                    className="w-full rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3 py-2 text-sm text-[#171717] focus:border-[#D97850] focus:outline-none"
                   />
                 </div>
                 <button
                   type="button"
                   onClick={applyBarcodeToMealModal}
-                  className="w-full py-2.5 rounded-[2px] bg-[#2D6A4F] hover:bg-[#23533D] text-[#FAF9F5] font-medium text-xs transition-colors"
+                  className="w-full py-2.5 rounded-[2px] bg-[#2F5D4A] hover:bg-[#234838] text-[#F8F6F0] font-medium text-xs transition-colors"
                 >
                   Use nutrients in meal log
                 </button>
@@ -852,7 +853,7 @@ export default function NutritionPage() {
       {/* Modal 3: Edit Nutrition Goal & Daily Targets */}
       {goalsModalOpen && (
         <div
-          className="fixed inset-0 z-50 bg-[#141413]/45 backdrop-blur-sm flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 bg-[#191919]/45 backdrop-blur-sm flex items-center justify-center p-4"
           onMouseDown={(e) => {
             if (e.target === e.currentTarget) setGoalsModalOpen(false)
           }}
@@ -861,17 +862,17 @@ export default function NutritionPage() {
             role="dialog"
             aria-modal="true"
             aria-label="Edit daily nutrition goals"
-            className="w-full max-w-md rounded-[6px] bg-[#FAF9F5] border border-[#C7C7C0] p-6 shadow-xl space-y-4"
+            className="w-full max-w-md rounded-[6px] bg-[#F8F6F0] border border-[#DED9D0] p-6 shadow-xl space-y-4"
           >
-            <div className="flex items-center justify-between border-b border-[#E8E6DC] pb-3">
-              <h2 className="font-display text-xl font-semibold text-[#141413]">
+            <div className="flex items-center justify-between border-b border-[#DED9D0] pb-3">
+              <h2 className="font-display text-2xl font-semibold text-[#171717]">
                 Edit Nutrition Goal &amp; Targets
               </h2>
               <button
                 type="button"
                 aria-label="Close goals modal"
                 onClick={() => setGoalsModalOpen(false)}
-                className="p-1.5 rounded-[4px] text-[#5E5F5C] hover:text-[#141413] hover:bg-[#E3DACC]"
+                className="p-1.5 rounded-[4px] text-[#68645F] hover:text-[#171717] hover:bg-[#EBE6DC]"
               >
                 <span className="material-symbols-outlined text-lg" aria-hidden="true">
                   close
@@ -889,7 +890,7 @@ export default function NutritionPage() {
               <div>
                 <label
                   htmlFor="goal-type"
-                  className="block font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C] mb-1.5"
+                  className="block font-mono text-[11px] uppercase tracking-wider text-[#68645F] mb-1.5"
                 >
                   Nutrition goal focus
                 </label>
@@ -897,7 +898,7 @@ export default function NutritionPage() {
                   id="goal-type"
                   value={goalType}
                   onChange={(e) => setGoalType(e.target.value as NutritionGoalType)}
-                  className="w-full rounded-[4px] bg-[#FDF8F7] border border-[#C7C7C0] px-3 py-2.5 text-sm text-[#1C1B1B] focus:border-[#D97757] focus:outline-none"
+                  className="w-full rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3 py-2.5 text-sm text-[#171717] focus:border-[#D97850] focus:outline-none"
                 >
                   {GOAL_TYPE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -911,7 +912,7 @@ export default function NutritionPage() {
                 <div>
                   <label
                     htmlFor="goal-cal"
-                    className="block font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C] mb-1.5"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-[#68645F] mb-1.5"
                   >
                     Calories (kcal)
                   </label>
@@ -922,13 +923,13 @@ export default function NutritionPage() {
                     max={10000}
                     value={goalCals}
                     onChange={(e) => setGoalCals(e.target.value)}
-                    className="w-full rounded-[4px] bg-[#FDF8F7] border border-[#C7C7C0] px-3 py-2 text-sm text-[#1C1B1B] focus:border-[#D97757] focus:outline-none"
+                    className="w-full rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3 py-2 text-sm text-[#171717] focus:border-[#D97850] focus:outline-none"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="goal-protein"
-                    className="block font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C] mb-1.5"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-[#68645F] mb-1.5"
                   >
                     Protein (g)
                   </label>
@@ -939,13 +940,13 @@ export default function NutritionPage() {
                     max={500}
                     value={goalProtein}
                     onChange={(e) => setGoalProtein(e.target.value)}
-                    className="w-full rounded-[4px] bg-[#FDF8F7] border border-[#C7C7C0] px-3 py-2 text-sm text-[#1C1B1B] focus:border-[#D97757] focus:outline-none"
+                    className="w-full rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3 py-2 text-sm text-[#171717] focus:border-[#D97850] focus:outline-none"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="goal-carbs"
-                    className="block font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C] mb-1.5"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-[#68645F] mb-1.5"
                   >
                     Carbs (g)
                   </label>
@@ -956,13 +957,13 @@ export default function NutritionPage() {
                     max={1000}
                     value={goalCarbs}
                     onChange={(e) => setGoalCarbs(e.target.value)}
-                    className="w-full rounded-[4px] bg-[#FDF8F7] border border-[#C7C7C0] px-3 py-2 text-sm text-[#1C1B1B] focus:border-[#D97757] focus:outline-none"
+                    className="w-full rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3 py-2 text-sm text-[#171717] focus:border-[#D97850] focus:outline-none"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="goal-fat"
-                    className="block font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C] mb-1.5"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-[#68645F] mb-1.5"
                   >
                     Fat (g)
                   </label>
@@ -973,7 +974,7 @@ export default function NutritionPage() {
                     max={300}
                     value={goalFat}
                     onChange={(e) => setGoalFat(e.target.value)}
-                    className="w-full rounded-[4px] bg-[#FDF8F7] border border-[#C7C7C0] px-3 py-2 text-sm text-[#1C1B1B] focus:border-[#D97757] focus:outline-none"
+                    className="w-full rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3 py-2 text-sm text-[#171717] focus:border-[#D97850] focus:outline-none"
                   />
                 </div>
               </div>
@@ -982,7 +983,7 @@ export default function NutritionPage() {
                 <div>
                   <label
                     htmlFor="goal-water"
-                    className="block font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C] mb-1.5"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-[#68645F] mb-1.5"
                   >
                     Water target (ml)
                   </label>
@@ -994,13 +995,13 @@ export default function NutritionPage() {
                     step={250}
                     value={goalWaterMl}
                     onChange={(e) => setGoalWaterMl(e.target.value)}
-                    className="w-full rounded-[4px] bg-[#FDF8F7] border border-[#C7C7C0] px-3 py-2 text-sm text-[#1C1B1B] focus:border-[#D97757] focus:outline-none"
+                    className="w-full rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3 py-2 text-sm text-[#171717] focus:border-[#D97850] focus:outline-none"
                   />
                 </div>
                 <div>
                   <label
                     htmlFor="goal-diet"
-                    className="block font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C] mb-1.5"
+                    className="block font-mono text-[11px] uppercase tracking-wider text-[#68645F] mb-1.5"
                   >
                     Dietary preference
                   </label>
@@ -1008,7 +1009,7 @@ export default function NutritionPage() {
                     id="goal-diet"
                     value={dietPref}
                     onChange={(e) => setDietPref(e.target.value)}
-                    className="w-full rounded-[4px] bg-[#FDF8F7] border border-[#C7C7C0] px-3 py-2 text-sm text-[#1C1B1B] focus:border-[#D97757] focus:outline-none"
+                    className="w-full rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] px-3 py-2 text-sm text-[#171717] focus:border-[#D97850] focus:outline-none"
                   >
                     {DIET_PREFERENCE_OPTIONS.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -1023,14 +1024,14 @@ export default function NutritionPage() {
                 <button
                   type="button"
                   onClick={() => setGoalsModalOpen(false)}
-                  className="px-4 py-2 rounded-[2px] bg-[#FDF8F7] hover:bg-[#E3DACC] border border-[#C7C7C0] text-[#141413] text-xs font-medium"
+                  className="px-4 py-2 rounded-[2px] bg-[#F8F6F0] hover:bg-[#EBE6DC] border border-[#DED9D0] text-[#171717] text-xs font-medium"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={updateGoalsMutation.isPending}
-                  className="px-5 py-2 rounded-[2px] bg-[#141413] hover:bg-[#313030] text-[#FAF9F5] font-medium text-xs disabled:opacity-60"
+                  className="px-5 py-2 rounded-[2px] bg-[#191919] hover:bg-[#D97850] text-[#F8F6F0] font-medium text-xs disabled:opacity-60 transition-colors"
                 >
                   {updateGoalsMutation.isPending ? 'Saving…' : 'Save targets'}
                 </button>

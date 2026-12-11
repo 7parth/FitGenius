@@ -27,6 +27,7 @@ export interface RubberSegmentProps {
   glide?: number
   draggable?: boolean
   disabled?: boolean
+  itemRole?: 'radio' | 'tab' | 'button'
   className?: string
   'aria-label'?: string
 }
@@ -93,10 +94,10 @@ export default function RubberSegment({
   value,
   defaultValue,
   onChange,
-  trackColor = '#F0EEE6',
-  thumbColor = '#141413',
-  textColor = '#5E5F5C',
-  activeTextColor = '#FFFFFF',
+  trackColor = '#F1EEE6',
+  thumbColor = '#191919',
+  textColor = '#68645F',
+  activeTextColor = '#F8F6F0',
   size = 'md',
   radius = 4,
   inset = 3,
@@ -107,6 +108,7 @@ export default function RubberSegment({
   glide = 75,
   draggable = true,
   disabled = false,
+  itemRole = 'radio',
   className = '',
   'aria-label': ariaLabel = 'Segmented control',
 }: RubberSegmentProps) {
@@ -410,11 +412,12 @@ export default function RubberSegment({
   }
 
   const preset = SIZES[size]
+  const groupRole = itemRole === 'tab' ? 'tablist' : itemRole === 'button' ? 'group' : 'radiogroup'
 
   return (
     <div
       ref={trackRef}
-      role="radiogroup"
+      role={groupRole}
       aria-label={ariaLabel}
       aria-disabled={disabled || undefined}
       data-equal={equalSlots ? '' : undefined}
@@ -445,8 +448,10 @@ export default function RubberSegment({
             itemRefs.current[i] = element
           }}
           type="button"
-          role="radio"
-          aria-checked={i === index}
+          role={itemRole === 'button' ? undefined : itemRole}
+          aria-checked={itemRole === 'radio' ? i === index : undefined}
+          aria-selected={itemRole === 'tab' ? i === index : undefined}
+          aria-pressed={itemRole === 'button' ? i === index : undefined}
           tabIndex={i === index ? 0 : -1}
           disabled={disabled}
           className="rubber-segment__item"

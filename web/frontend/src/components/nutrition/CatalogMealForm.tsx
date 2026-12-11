@@ -73,18 +73,18 @@ export function CatalogMealForm({
       {!foodId ? (
         <>
           <FoodPicker onSelect={(item) => choose(item.id)} />
-          <div className="flex gap-4 border-t border-[#E8E6DC] pt-3 text-[#9E472A] font-medium">
+          <div className="flex gap-4 border-t border-[#DED9D0] pt-3 text-[#BE603D] font-medium">
             <button type="button" className="hover:underline" onClick={() => setMode('food')}>Create food</button>
             <button type="button" className="hover:underline" onClick={() => setMode('recipe')}>Create recipe</button>
           </div>
         </>
       ) : (
         <>
-          <button type="button" onClick={() => choose('')} className="text-[#9E472A] font-medium hover:underline">
+          <button type="button" onClick={() => choose('')} className="text-[#BE603D] font-medium hover:underline">
             Choose another food
           </button>
-          {detail.isError && !snapshot && <p role="alert" className="text-[#BA1A1A]">{getErrorMessage(detail.error)}</p>}
-          {!food && detail.isFetching && <p role="status" className="text-[#5E5F5C]">Loading food…</p>}
+          {detail.isError && !snapshot && <p role="alert" className="text-[#A63A32]">{getErrorMessage(detail.error)}</p>}
+          {!food && detail.isFetching && <p role="status" className="text-[#68645F]">Loading food…</p>}
           {food && (
             <form
               className="space-y-4"
@@ -94,13 +94,13 @@ export function CatalogMealForm({
               }}
             >
               <div>
-                <h3 className="font-semibold text-base text-[#141413]">{food.name}</h3>
-                <p className="font-mono text-xs text-[#5E5F5C]">
+                <h3 className="font-semibold text-base text-[#171717]">{food.name}</h3>
+                <p className="font-mono text-xs text-[#68645F]">
                   {food.attribution} · {food.state}
                 </p>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <label className="text-[#464742]">
+                <label className="text-[#68645F]">
                   Amount
                   <input
                     className="input mt-1"
@@ -112,7 +112,7 @@ export function CatalogMealForm({
                     onChange={(e) => setAmount(e.target.value)}
                   />
                 </label>
-                <label className="text-[#464742]">
+                <label className="text-[#68645F]">
                   Unit
                   <select className="input mt-1" value={unit} onChange={(e) => setUnit(e.target.value)}>
                     {Object.keys(food.units).map((u) => (
@@ -121,7 +121,7 @@ export function CatalogMealForm({
                   </select>
                 </label>
               </div>
-              <label className="block text-[#464742]">
+              <label className="block text-[#68645F]">
                 Meal slot
                 <select
                   className="input mt-1"
@@ -136,11 +136,11 @@ export function CatalogMealForm({
                 </select>
               </label>
               {grams > 0 && Number.isFinite(grams) && (
-                <div aria-live="polite" className="space-y-2 rounded-[4px] bg-[#E3DACC] border border-[#C7C7C0] p-3 text-[#141413]">
+                <div aria-live="polite" className="space-y-2 rounded-[4px] bg-[#EBE6DC] border border-[#DED9D0] p-3 text-[#171717]">
                   <strong className="font-mono text-xs">
                     {grams.toLocaleString(undefined, { maximumFractionDigits: 3 })} g portion
                   </strong>
-                  <div className="grid grid-cols-2 gap-1 font-mono text-xs text-[#464742]">
+                  <div className="grid grid-cols-2 gap-1 font-mono text-xs text-[#68645F]">
                     {Object.entries({
                       kcal: 'kcal',
                       protein_g: 'g protein',
@@ -163,8 +163,8 @@ export function CatalogMealForm({
                 </div>
               )}
               {Object.keys(food.micronutrients).length > 0 && grams > 0 && (
-                <details className="text-xs text-[#464742]">
-                  <summary className="cursor-pointer font-medium text-[#141413]">Micronutrients in this portion</summary>
+                <details className="text-xs text-[#68645F]">
+                  <summary className="cursor-pointer font-medium text-[#171717]">Micronutrients in this portion</summary>
                   <dl className="mt-2 grid grid-cols-2 gap-1 font-mono">
                     {Object.entries(food.micronutrients).map(([key, value]) => (
                       <div key={key}>
@@ -183,17 +183,17 @@ export function CatalogMealForm({
                 </details>
               )}
               {food.source === 'usda' && food.source_id && (
-                <p className="font-mono text-xs text-[#5E5F5C]">
+                <p className="font-mono text-xs text-[#68645F]">
                   {food.release} · FDC {food.source_id}
                 </p>
               )}
               {save.isError && (
-                <p role="alert" className="text-[#BA1A1A]">
+                <p role="alert" className="text-[#A63A32]">
                   {getErrorMessage(save.error)}
                 </p>
               )}
               <button
-                className="w-full rounded-[2px] bg-[#141413] hover:bg-[#313030] px-4 py-2.5 font-medium text-[#FAF9F5] disabled:opacity-50 transition-colors"
+                className="w-full rounded-[2px] bg-[#191919] hover:bg-[#D97850] px-4 py-2.5 font-medium text-[#F8F6F0] disabled:opacity-50 transition-colors"
                 disabled={save.isPending || !(grams > 0)}
               >
                 {save.isPending ? 'Saving…' : meal ? 'Save changes' : 'Save meal'}

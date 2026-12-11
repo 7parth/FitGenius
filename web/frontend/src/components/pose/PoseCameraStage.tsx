@@ -7,6 +7,7 @@ import {
   Layers,
 } from 'lucide-react'
 import type { FormStatus, PoseModelKey, RepResult } from '@/lib/pose'
+import TopographyPattern from '@/components/brand/TopographyPattern'
 
 export interface PoseCatalogEntry {
   key: PoseModelKey
@@ -67,14 +68,14 @@ function StatusBadge({
       <div
         role="status"
         aria-live="polite"
-        className="flex items-start gap-2 rounded-[4px] border border-[#2D6A4F]/40 bg-[#E8F2EC]/95 px-3 py-2 text-[#2D6A4F] shadow-sm"
+        className="flex items-start gap-2 rounded-[4px] border border-[#2F5D4A]/40 bg-[#E7EFEA]/95 px-3 py-2 text-[#2F5D4A] shadow-sm"
       >
-        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2D6A4F]" aria-hidden="true" />
+        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2F5D4A]" aria-hidden="true" />
         <div className="min-w-0">
-          <span className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#2D6A4F]">
+          <span className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#2F5D4A]">
             GOOD
           </span>
-          <p className="text-xs text-[#1C1B1B] leading-snug">{detail}</p>
+          <p className="text-xs text-[#171717] leading-snug">{detail}</p>
         </div>
       </div>
     )
@@ -85,14 +86,14 @@ function StatusBadge({
       <div
         role="status"
         aria-live="polite"
-        className="flex items-start gap-2 rounded-[4px] border border-[#F59E0B]/50 bg-[#FEF3C7]/95 px-3 py-2 text-[#78350F] shadow-sm"
+        className="flex items-start gap-2 rounded-[4px] border border-[#B7792B]/50 bg-[#F7ECD9]/95 px-3 py-2 text-[#7A4F17] shadow-sm"
       >
-        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#78350F]" aria-hidden="true" />
+        <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#7A4F17]" aria-hidden="true" />
         <div className="min-w-0">
-          <span className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#78350F]">
+          <span className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#7A4F17]">
             FIX
           </span>
-          <p className="text-xs text-[#1C1B1B] leading-snug">{detail}</p>
+          <p className="text-xs text-[#171717] leading-snug">{detail}</p>
         </div>
       </div>
     )
@@ -102,14 +103,14 @@ function StatusBadge({
     <div
       role="status"
       aria-live="polite"
-      className="flex items-start gap-2 rounded-[4px] border border-[#C7C7C0] bg-[#FAF9F5]/95 px-3 py-2 text-[#464742] shadow-sm"
+      className="flex items-start gap-2 rounded-[4px] border border-[#DED9D0] bg-[#F8F6F0]/95 px-3 py-2 text-[#68645F] shadow-sm"
     >
-      <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#5E5F5C]" aria-hidden="true" />
+      <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#68645F]" aria-hidden="true" />
       <div className="min-w-0">
-        <span className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#141413]">
+        <span className="block font-mono text-[11px] font-semibold uppercase tracking-wider text-[#171717]">
           CAN&apos;T CHECK
         </span>
-        <p className="text-xs text-[#5E5F5C] leading-snug">{detail}</p>
+        <p className="text-xs text-[#68645F] leading-snug">{detail}</p>
       </div>
     </div>
   )
@@ -117,12 +118,12 @@ function StatusBadge({
 
 function RepStatusIcon({ status }: { status: FormStatus }) {
   if (status === 'GOOD') {
-    return <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2D6A4F]" aria-hidden="true" />
+    return <CheckCircle2 className="h-4 w-4 shrink-0 text-[#2F5D4A]" aria-hidden="true" />
   }
   if (status === 'FIX') {
-    return <AlertTriangle className="h-4 w-4 shrink-0 text-[#78350F]" aria-hidden="true" />
+    return <AlertTriangle className="h-4 w-4 shrink-0 text-[#7A4F17]" aria-hidden="true" />
   }
-  return <HelpCircle className="h-4 w-4 shrink-0 text-[#5E5F5C]" aria-hidden="true" />
+  return <HelpCircle className="h-4 w-4 shrink-0 text-[#68645F]" aria-hidden="true" />
 }
 
 export function PoseCameraStage({
@@ -169,10 +170,10 @@ export function PoseCameraStage({
   const ringOffset = ringCircumference * (1 - (reps > 0 ? Math.max(0.08, safeScore / 100) : 0))
 
   return (
-    <div className="rounded-[6px] bg-[#F0EEE6] border border-[#E8E6DC] p-4">
+    <div className="rounded-[6px] bg-[#F1EEE6] border border-[#DED9D0] p-4">
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_272px] gap-4 items-stretch">
         {/* Main Live Camera Viewport (width locked strictly to 1fr track; inner 16:9 stage preserves exact MediaPipe alignment) */}
-        <div className="relative min-w-0 w-full min-h-[340px] sm:min-h-[380px] h-full overflow-hidden rounded-[6px] bg-[#141413] border border-[#141413] flex items-center justify-center">
+        <div className="relative min-w-0 w-full min-h-[340px] sm:min-h-[380px] h-full overflow-hidden rounded-[6px] bg-[#191919] border border-[#191919] flex items-center justify-center">
           <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
             <div className="relative w-full aspect-video">
               <video
@@ -187,41 +188,42 @@ export function PoseCameraStage({
 
           {/* Corner Framing Brackets */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-3.5">
-            <span className="absolute top-0 left-0 h-6 w-6 rounded-tl-[2px] border-t-2 border-l-2 border-[#D97757]/80" />
-            <span className="absolute top-0 right-0 h-6 w-6 rounded-tr-[2px] border-t-2 border-r-2 border-[#D97757]/80" />
-            <span className="absolute bottom-0 left-0 h-6 w-6 rounded-bl-[2px] border-b-2 border-l-2 border-[#D97757]/80" />
-            <span className="absolute bottom-0 right-0 h-6 w-6 rounded-br-[2px] border-b-2 border-r-2 border-[#D97757]/80" />
+            <span className="absolute top-0 left-0 h-6 w-6 rounded-tl-[2px] border-t-2 border-l-2 border-[#D97850]/80" />
+            <span className="absolute top-0 right-0 h-6 w-6 rounded-tr-[2px] border-t-2 border-r-2 border-[#D97850]/80" />
+            <span className="absolute bottom-0 left-0 h-6 w-6 rounded-bl-[2px] border-b-2 border-l-2 border-[#D97850]/80" />
+            <span className="absolute bottom-0 right-0 h-6 w-6 rounded-br-[2px] border-b-2 border-r-2 border-[#D97850]/80" />
           </div>
 
           {/* Camera-Off Framing State */}
           {!cameraActive && (
-            <div className="relative z-10 flex w-full flex-col justify-between gap-4 bg-[#141413]/95 p-4 sm:p-5 text-center min-h-[340px] sm:min-h-[380px]">
-              <div className="self-start text-left max-w-[280px]">
+            <div className="relative z-10 flex w-full flex-col justify-between gap-4 bg-[#191919]/95 p-4 sm:p-5 text-center min-h-[340px] sm:min-h-[380px] overflow-hidden">
+              <TopographyPattern tone="copper" opacity={0.11} />
+              <div className="relative z-10 self-start text-left max-w-[280px]">
                 <StatusBadge status={effectiveStatus} detail={effectiveDetail} />
               </div>
 
-              <div className="flex flex-col items-center justify-center my-auto py-2">
-                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[6px] bg-[#FAF9F5]/10 border border-[#FAF9F5]/15 text-[#D97757] flex items-center justify-center mb-2.5">
+              <div className="relative z-10 flex flex-col items-center justify-center my-auto py-2">
+                <div className="w-12 h-12 sm:w-14 sm:h-14 rounded-[6px] bg-[#F8F6F0]/10 border border-[#F8F6F0]/15 text-[#D97850] flex items-center justify-center mb-2.5">
                   <Camera className="h-6 w-6 sm:h-7 sm:w-7" aria-hidden="true" />
                 </div>
-                <p className="font-display text-lg sm:text-xl font-semibold text-[#FAF9F5]">
+                <p className="font-display text-xl sm:text-2xl font-semibold text-[#F8F6F0]">
                   Ready to track your form?
                 </p>
-                <p className="mt-1 font-mono text-[11px] font-medium uppercase tracking-wider text-[#E3DACC]">
+                <p className="mt-1 font-mono text-[11px] font-medium uppercase tracking-wider text-[#DED9D0]">
                   Camera setup before starting
                 </p>
-                <p className="mt-1.5 text-sm font-medium text-[#D97757]">
+                <p className="mt-1.5 text-sm font-medium text-[#D97850]">
                   {cameraAngleText}
                 </p>
-                <p className="mt-1 max-w-sm text-xs text-[#C7C7C0]">
+                <p className="mt-1 max-w-sm text-xs text-[#DED9D0]/80">
                   Keep your full body framed with steady lighting for accurate rep detection.
                 </p>
                 <button
                   type="button"
                   onClick={onStartCamera}
-                  className="mt-4 inline-flex items-center gap-2 rounded-[2px] bg-[#FAF9F5] hover:bg-[#E3DACC] px-5 py-2.5 text-sm font-medium text-[#141413] transition-colors duration-150"
+                  className="mt-4 inline-flex items-center gap-2 rounded-[2px] bg-[#D97850] hover:bg-[#BE603D] px-5 py-2.5 text-sm font-medium text-[#F8F6F0] transition-colors duration-150"
                 >
-                  <Camera className="h-4 w-4 text-[#D97757]" aria-hidden="true" />
+                  <Camera className="h-4 w-4 text-[#F8F6F0]" aria-hidden="true" />
                   <span>Start camera</span>
                 </button>
               </div>
@@ -238,14 +240,14 @@ export function PoseCameraStage({
           {/* Top-Right Live Indicator & Last Rep Grade */}
           <div className="absolute right-3.5 top-3.5 z-10 flex flex-col items-end gap-2">
             {cameraActive && (
-              <div className="inline-flex items-center gap-2 rounded-[4px] border border-[#C7C7C0] bg-[#FAF9F5]/95 px-3 py-1.5 font-mono text-xs font-medium text-[#141413]">
+              <div className="inline-flex items-center gap-2 rounded-[4px] border border-[#DED9D0] bg-[#F8F6F0]/95 px-3 py-1.5 font-mono text-xs font-medium text-[#171717]">
                 <span
                   className={`h-2 w-2 rounded-full ${
                     paused
-                      ? 'bg-[#F59E0B]'
+                      ? 'bg-[#B7792B]'
                       : tracking
-                      ? 'bg-[#10B981] animate-pulse'
-                      : 'bg-[#1D3557]'
+                      ? 'bg-[#2F5D4A] animate-pulse'
+                      : 'bg-[#2F4858]'
                   }`}
                   aria-hidden="true"
                 />
@@ -262,17 +264,17 @@ export function PoseCameraStage({
             {lastRepResult && (
               <div
                 aria-live="polite"
-                className="flex items-center gap-2 rounded-[4px] border border-[#C7C7C0] bg-[#FAF9F5]/95 px-3 py-2 text-xs shadow-sm"
+                className="flex items-center gap-2 rounded-[4px] border border-[#DED9D0] bg-[#F8F6F0]/95 px-3 py-2 text-xs shadow-sm"
               >
                 <RepStatusIcon status={lastRepResult.status} />
                 <div>
-                  <span className="font-semibold text-[#141413]">
+                  <span className="font-semibold text-[#171717]">
                     Rep #{lastRepResult.repNumber}:{' '}
                     {lastRepResult.status === 'CANT_CHECK'
                       ? "CAN'T CHECK"
                       : lastRepResult.status}
                   </span>
-                  <span className="block font-mono text-[11px] text-[#5E5F5C]">
+                  <span className="block font-mono text-[11px] text-[#68645F]">
                     {lastRepResult.cue?.text ??
                       lastRepResult.cantCheckReason ??
                       `${lastRepResult.minAngle}°–${lastRepResult.maxAngle}° · ${lastRepResult.score}%`}
@@ -287,7 +289,7 @@ export function PoseCameraStage({
             <div
               aria-atomic="true"
               role="status"
-              className="absolute bottom-3.5 left-3.5 right-3.5 z-10 flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-[#C7C7C0] bg-[#FAF9F5]/95 px-4 py-2.5 text-[#141413]"
+              className="absolute bottom-3.5 left-3.5 right-3.5 z-10 flex flex-wrap items-center justify-between gap-3 rounded-[4px] border border-[#DED9D0] bg-[#F8F6F0]/95 px-4 py-2.5 text-[#171717]"
             >
               {/* Left: Circular Rep Counter & Set */}
               <div className="flex items-center gap-3">
@@ -298,7 +300,7 @@ export function PoseCameraStage({
                       cy="20"
                       r="16"
                       fill="none"
-                      stroke="#E8E6DC"
+                      stroke="#DED9D0"
                       strokeWidth="3.5"
                     />
                     <circle
@@ -306,7 +308,7 @@ export function PoseCameraStage({
                       cy="20"
                       r="16"
                       fill="none"
-                      stroke="#D97757"
+                      stroke="#D97850"
                       strokeWidth="3.5"
                       strokeLinecap="round"
                       strokeDasharray={ringCircumference}
@@ -314,16 +316,16 @@ export function PoseCameraStage({
                       className="transition-all duration-200"
                     />
                   </svg>
-                  <Layers className="absolute h-4 w-4 text-[#141413]" aria-hidden="true" />
+                  <Layers className="absolute h-4 w-4 text-[#171717]" aria-hidden="true" />
                 </div>
 
                 <div>
-                  <p className="font-mono text-[10px] font-medium text-[#5E5F5C] uppercase tracking-wider">
+                  <p className="font-mono text-[10px] font-medium text-[#68645F] uppercase tracking-wider">
                     Set {setNumber} {side ? `· ${side} side` : ''}
                   </p>
-                  <p className="font-display text-xl font-semibold leading-none text-[#141413] tabular-nums">
+                  <p className="font-display text-xl font-semibold leading-none text-[#171717] tabular-nums">
                     {reps}{' '}
-                    <span className="font-sans text-xs font-normal text-[#5E5F5C]">
+                    <span className="font-sans text-xs font-normal text-[#68645F]">
                       {reps === 1 ? 'rep' : 'reps'}
                     </span>
                   </p>
@@ -333,22 +335,22 @@ export function PoseCameraStage({
               {/* Right: Tracked Angle + Form Score Bar */}
               <div className="flex items-center gap-4">
                 <div className="text-right">
-                  <span className="block font-mono text-[10px] uppercase tracking-wider text-[#5E5F5C]">Joint angle</span>
-                  <span className="font-mono text-sm font-semibold text-[#141413] tabular-nums">
+                  <span className="block font-mono text-[10px] uppercase tracking-wider text-[#68645F]">Joint angle</span>
+                  <span className="font-mono text-sm font-semibold text-[#171717] tabular-nums">
                     {jointAngle !== null ? `${jointAngle}°` : '—'}
                   </span>
                 </div>
 
                 <div className="min-w-[116px] space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="text-[#5E5F5C]">Form Score</span>
-                    <span className="font-mono font-semibold text-[#141413] tabular-nums">
+                    <span className="text-[#68645F]">Form Score</span>
+                    <span className="font-mono font-semibold text-[#171717] tabular-nums">
                       {safeScore}%
                     </span>
                   </div>
-                  <div className="h-1.5 w-full rounded-[2px] bg-[#E8E6DC] overflow-hidden">
+                  <div className="h-1.5 w-full rounded-[2px] bg-[#DED9D0] overflow-hidden">
                     <div
-                      className="h-full rounded-[2px] bg-[#2D6A4F] transition-all duration-200"
+                      className="h-full rounded-[2px] bg-[#2F5D4A] transition-all duration-200"
                       style={{ width: `${safeScore}%` }}
                     />
                   </div>
@@ -360,7 +362,7 @@ export function PoseCameraStage({
           {cameraError && (
             <div
               role="alert"
-              className="absolute bottom-3.5 left-3.5 right-3.5 z-20 rounded-[4px] border border-[#BA1A1A]/40 bg-[#FFDAD6] px-3.5 py-2.5 text-xs text-[#93000A]"
+              className="absolute bottom-3.5 left-3.5 right-3.5 z-20 rounded-[4px] border border-[#A63A32]/40 bg-[#F6E2DF] px-3.5 py-2.5 text-xs text-[#7A231D]"
             >
               {cameraError}
             </div>
@@ -370,10 +372,10 @@ export function PoseCameraStage({
         {/* Right Edge Inside Studio Card: Exercise Selector, Required Angle & Session Set */}
         <div className="flex flex-col justify-between gap-3">
           {/* Exercise Selector */}
-          <div className="rounded-[6px] bg-[#FDF8F7] border border-[#E8E6DC] p-3.5 space-y-2">
+          <div className="rounded-[6px] bg-[#F8F6F0] border border-[#DED9D0] p-3.5 space-y-2">
             <label
               htmlFor="pose-exercise-select"
-              className="block font-mono text-[11px] uppercase tracking-wider font-medium text-[#5E5F5C]"
+              className="block font-mono text-[11px] uppercase tracking-wider font-medium text-[#68645F]"
             >
               Exercise
             </label>
@@ -383,7 +385,7 @@ export function PoseCameraStage({
               value={currentEntry.key}
               onChange={(event) => onSelectExercise(event.target.value as PoseModelKey)}
               disabled={exercisesLoading}
-              className="w-full rounded-[4px] border border-[#C7C7C0] bg-[#FAF9F5] px-3 py-2 text-sm font-medium text-[#141413] focus:border-[#D97757] focus:outline-none"
+              className="w-full rounded-[4px] border border-[#DED9D0] bg-[#F8F6F0] px-3 py-2 text-sm font-medium text-[#171717] focus:border-[#D97850] focus:outline-none"
             >
               {exercisesLoading ? (
                 <option>Loading exercises…</option>
@@ -400,12 +402,12 @@ export function PoseCameraStage({
             </select>
 
             {exercisesError && (
-              <p role="alert" className="flex items-center justify-between gap-2 text-xs text-[#BA1A1A]">
+              <p role="alert" className="flex items-center justify-between gap-2 text-xs text-[#A63A32]">
                 <span>Could not load catalog — using defaults.</span>
                 <button
                   type="button"
                   onClick={onRetryCatalog}
-                  className="rounded-[2px] bg-[#FFDAD6] px-2 py-0.5 text-[11px] font-medium text-[#93000A] hover:bg-[#BA1A1A] hover:text-[#FFFFFF]"
+                  className="rounded-[2px] bg-[#F6E2DF] px-2 py-0.5 text-[11px] font-medium text-[#7A231D] hover:bg-[#A63A32] hover:text-[#F8F6F0]"
                 >
                   Retry
                 </button>
@@ -416,12 +418,12 @@ export function PoseCameraStage({
           {/* Required Camera Angle Callout */}
           <div
             role="status"
-            className="rounded-[6px] border border-[#2D6A4F]/25 bg-[#E8F2EC] px-3.5 py-3 flex items-start gap-2.5"
+            className="rounded-[6px] border border-[#2F5D4A]/25 bg-[#E7EFEA] px-3.5 py-3 flex items-start gap-2.5"
           >
-            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2D6A4F]" aria-hidden="true" />
+            <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#2F5D4A]" aria-hidden="true" />
             <div className="min-w-0 text-xs">
-              <span className="block font-medium text-[#2D6A4F]">Required camera angle:</span>
-              <span className="mt-0.5 block text-[#141413] font-semibold leading-snug">
+              <span className="block font-medium text-[#2F5D4A]">Required camera angle:</span>
+              <span className="mt-0.5 block text-[#171717] font-semibold leading-snug">
                 {cameraAngleText}
               </span>
             </div>
@@ -430,42 +432,42 @@ export function PoseCameraStage({
           {/* Session Set Controls */}
           <section
             aria-label="Session set"
-            className="flex-1 flex flex-col justify-between rounded-[6px] bg-[#FDF8F7] border border-[#E8E6DC] p-3.5 space-y-3"
+            className="flex-1 flex flex-col justify-between rounded-[6px] bg-[#F8F6F0] border border-[#DED9D0] p-3.5 space-y-3"
           >
             <div className="space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <h2 className="text-sm font-semibold text-[#141413]">Session set</h2>
-                  <p className="font-mono text-[11px] text-[#5E5F5C] capitalize">{equipmentLabel}</p>
+                  <h2 className="text-sm font-semibold text-[#171717]">Session set</h2>
+                  <p className="font-mono text-[11px] text-[#68645F] capitalize">{equipmentLabel}</p>
                 </div>
-                <span className="rounded-[4px] bg-[#E3DACC] px-2.5 py-1 font-mono text-xs font-medium text-[#141413]">
+                <span className="rounded-[4px] bg-[#EBE6DC] px-2.5 py-1 font-mono text-xs font-medium text-[#171717]">
                   Set {setNumber}
                 </span>
               </div>
 
-              <div className="space-y-1.5 text-xs pt-1.5 border-t border-[#E8E6DC]">
+              <div className="space-y-1.5 text-xs pt-1.5 border-t border-[#DED9D0]">
                 <div className="flex items-center justify-between">
-                  <span className="text-[#5E5F5C]">Reps recorded</span>
-                  <span className="font-mono font-semibold text-[#141413] tabular-nums">{reps}</span>
+                  <span className="text-[#68645F]">Reps recorded</span>
+                  <span className="font-mono font-semibold text-[#171717] tabular-nums">{reps}</span>
                 </div>
                 <div className="flex items-center justify-between">
-                  <span className="text-[#5E5F5C]">Form score</span>
-                  <span className="font-mono font-semibold text-[#141413] tabular-nums">{safeScore}%</span>
+                  <span className="text-[#68645F]">Form score</span>
+                  <span className="font-mono font-semibold text-[#171717] tabular-nums">{safeScore}%</span>
                 </div>
               </div>
 
-              <label className="flex cursor-pointer items-start gap-2 pt-1 text-xs text-[#464742]">
+              <label className="flex cursor-pointer items-start gap-2 pt-1 text-xs text-[#68645F]">
                 <input
                   type="checkbox"
                   checked={checkMyForm}
                   onChange={(e) => onToggleCheckMyForm(e.target.checked)}
-                  className="mt-0.5 h-4 w-4 rounded accent-[#141413]"
+                  className="mt-0.5 h-4 w-4 rounded accent-[#D97850]"
                 />
                 <span>Check My Form (sends frames to AI)</span>
               </label>
 
               {checkMyForm && (
-                <p className="rounded-[4px] border border-[#C7C7C0] bg-[#E3DACC] p-2 text-[11px] text-[#141413] leading-relaxed">
+                <p className="rounded-[4px] border border-[#DED9D0] bg-[#EBE6DC] p-2 text-[11px] text-[#171717] leading-relaxed">
                   Enabled: up to 3 JPEG frames from one rep will be sent to{' '}
                   <strong>qwen/qwen3.8-27b via Groq</strong>. Frames are not stored.
                 </p>
@@ -477,7 +479,7 @@ export function PoseCameraStage({
                 type="button"
                 disabled={savePending || saved || sessionEnded}
                 onClick={onSaveSet}
-                className="w-full rounded-[2px] bg-[#141413] hover:bg-[#313030] px-4 py-2.5 text-sm font-medium text-[#FAF9F5] transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45"
+                className="w-full rounded-[2px] bg-[#191919] hover:bg-[#D97850] px-4 py-2.5 text-sm font-medium text-[#F8F6F0] transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-45"
               >
                 {savePending
                   ? 'Saving…'
@@ -491,17 +493,17 @@ export function PoseCameraStage({
               {saveWarning && (
                 <div
                   role="alert"
-                  className="flex items-start justify-between gap-2 rounded-[4px] border border-[#F59E0B]/40 bg-[#FEF3C7] p-2.5 text-xs text-[#78350F]"
+                  className="flex items-start justify-between gap-2 rounded-[4px] border border-[#B7792B]/40 bg-[#F7ECD9] p-2.5 text-xs text-[#7A4F17]"
                 >
                   <span className="flex items-start gap-1.5">
-                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#78350F]" aria-hidden="true" />
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#7A4F17]" aria-hidden="true" />
                     <span>{saveWarning}</span>
                   </span>
                   <button
                     type="button"
                     aria-label="Dismiss warning"
                     onClick={onDismissWarning}
-                    className="shrink-0 font-bold text-[#78350F] hover:text-[#141413]"
+                    className="shrink-0 font-bold text-[#7A4F17] hover:text-[#171717]"
                   >
                     ✕
                   </button>
@@ -511,13 +513,13 @@ export function PoseCameraStage({
               {saveError && (
                 <div
                   role="alert"
-                  className="rounded-[4px] border border-[#BA1A1A]/35 bg-[#FFDAD6] p-2.5 text-xs text-[#93000A]"
+                  className="rounded-[4px] border border-[#A63A32]/35 bg-[#F6E2DF] p-2.5 text-xs text-[#7A231D]"
                 >
                   <p>Could not save the set: {saveError}.</p>
                   <button
                     type="button"
                     onClick={onRetrySave}
-                    className="mt-1.5 rounded-[2px] bg-[#BA1A1A] px-2.5 py-1 font-medium text-[#FFFFFF]"
+                    className="mt-1.5 rounded-[2px] bg-[#A63A32] px-2.5 py-1 font-medium text-[#F8F6F0]"
                   >
                     Retry save
                   </button>
@@ -528,7 +530,7 @@ export function PoseCameraStage({
                 <div className="space-y-2 pt-1">
                   <p
                     aria-live="polite"
-                    className="flex items-center gap-1.5 text-xs font-medium text-[#2D6A4F]"
+                    className="flex items-center gap-1.5 text-xs font-medium text-[#2F5D4A]"
                   >
                     <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                     <span>Set saved to pose history.</span>
@@ -537,7 +539,7 @@ export function PoseCameraStage({
                   <button
                     type="button"
                     onClick={onBeginNextSet}
-                    className="w-full rounded-[2px] border border-[#C7C7C0] bg-[#FAF9F5] px-3 py-2 text-xs font-medium text-[#141413] hover:bg-[#E3DACC] transition-colors"
+                    className="w-full rounded-[2px] border border-[#DED9D0] bg-[#F8F6F0] px-3 py-2 text-xs font-medium text-[#171717] hover:bg-[#EBE6DC] transition-colors"
                   >
                     Begin Set {setNumber}
                   </button>
@@ -545,13 +547,13 @@ export function PoseCameraStage({
               )}
 
               {restSeconds > 0 && (
-                <p aria-live="polite" className="text-center font-mono text-xs font-medium text-[#9E472A] tabular-nums">
+                <p aria-live="polite" className="text-center font-mono text-xs font-medium text-[#BE603D] tabular-nums">
                   Rest: {String(Math.floor(restSeconds / 60)).padStart(2, '0')}:
                   {String(restSeconds % 60).padStart(2, '0')}{' '}
                   <button
                     type="button"
                     onClick={onAddRestSeconds}
-                    className="ml-1.5 underline hover:text-[#141413]"
+                    className="ml-1.5 underline hover:text-[#171717]"
                   >
                     +15s
                   </button>

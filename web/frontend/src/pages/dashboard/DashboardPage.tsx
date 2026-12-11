@@ -169,10 +169,10 @@ export default function DashboardPage() {
   return (
     <div className="space-y-5 pb-6">
       {/* Greeting & Quick Actions Bar */}
-      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-1 pb-2 border-b border-[#E8E6DC]">
+      <header className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-1 pb-3 border-b border-[#DED9D0]">
         <div className="flex items-start gap-3">
           <span
-            className="w-10 h-10 rounded-[4px] bg-[#F0EEE6] border border-[#E8E6DC] flex items-center justify-center text-[#D97757] shrink-0 mt-0.5"
+            className="w-10 h-10 rounded-[4px] bg-[#F1EEE6] border border-[#DED9D0] flex items-center justify-center text-[#D97850] shrink-0 mt-0.5"
             aria-hidden="true"
           >
             <span
@@ -183,11 +183,11 @@ export default function DashboardPage() {
             </span>
           </span>
           <div>
-            <h1 className="font-display text-2xl sm:text-3xl font-semibold text-[#141413] tracking-tight">
+            <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#171717] tracking-tight">
               Welcome back{firstName ? `, ${firstName}` : ''}
               <span className="sr-only"> — Dashboard</span>
             </h1>
-            <p className="text-[14px] text-[#464742] mt-0.5">
+            <p className="text-[14px] text-[#68645F] mt-0.5">
               {streakDays > 0
                 ? `${streakDays}-day streak active — stay consistent with your workouts, nutrition, and form checks.`
                 : 'Check your progress, generate today’s plan, and track live form and recovery.'}
@@ -200,17 +200,17 @@ export default function DashboardPage() {
             type="button"
             onClick={() => void qc.invalidateQueries()}
             title="Refresh live dashboard data"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[4px] bg-[#F7F3F2] hover:bg-[#E8E6DC] border border-[#C7C7C0] font-mono text-[12px] text-[#464742] hover:text-[#141413] transition-colors tabular-nums"
+            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-[4px] bg-[#F1EEE6] hover:bg-[#EBE6DC] border border-[#DED9D0] font-mono text-[12px] text-[#68645F] hover:text-[#171717] transition-colors tabular-nums"
           >
             <span
               className={`w-2 h-2 rounded-full ${
-                isSyncing ? 'bg-[#F59E0B]' : 'bg-[#10B981]'
+                isSyncing ? 'bg-[#B7792B]' : 'bg-[#2F5D4A]'
               }`}
               aria-hidden="true"
             />
             <span>{isSyncing ? 'Syncing…' : syncTimeLabel ? `Live · ${syncTimeLabel}` : 'Live'}</span>
             <span
-              className={`material-symbols-outlined text-sm text-[#D97757] ${
+              className={`material-symbols-outlined text-sm text-[#D97850] ${
                 isSyncing ? 'animate-spin' : ''
               }`}
               aria-hidden="true"
@@ -220,9 +220,9 @@ export default function DashboardPage() {
           </button>
           <Link
             to="/workout/pose"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-[2px] bg-[#FDF8F7] hover:bg-[#E3DACC] border border-[#C7C7C0] text-[#1C1B1B] text-[13px] font-semibold transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-[2px] bg-[#F8F6F0] hover:bg-[#F1EEE6] border border-[#DED9D0] text-[#171717] text-[13px] font-semibold transition-colors"
           >
-            <span className="material-symbols-outlined text-base text-[#D97757]" aria-hidden="true">
+            <span className="material-symbols-outlined text-base text-[#D97850]" aria-hidden="true">
               accessibility_new
             </span>
             <span>Open Pose Tracker</span>
@@ -231,7 +231,7 @@ export default function DashboardPage() {
             type="button"
             onClick={() => generateRecommendation.mutate()}
             disabled={generateRecommendation.isPending}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-[2px] bg-[#141413] text-white hover:bg-[#313030] text-[13px] font-semibold transition-colors disabled:opacity-60"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-[2px] bg-[#191919] text-[#F8F6F0] hover:bg-[#D97850] text-[13px] font-semibold transition-colors disabled:opacity-60"
           >
             <span
               className={`material-symbols-outlined text-base ${

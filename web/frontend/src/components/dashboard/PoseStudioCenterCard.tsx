@@ -67,17 +67,17 @@ export function PoseStudioCenterCard({ latestPose, recommendedExercises }: PoseS
 
   const statusTone =
     scoreVal == null
-      ? 'text-[#1D3557]'
+      ? 'text-[#2F4858]'
       : scoreVal >= 85
-        ? 'text-[#2D6A4F]'
+        ? 'text-[#2F5D4A]'
         : scoreVal >= 70
-          ? 'text-[#1D3557]'
-          : 'text-[#9E472A]'
+          ? 'text-[#2F4858]'
+          : 'text-[#BE603D]'
 
   return (
     <section
       aria-label="Pose Tracker Studio"
-      className="rounded-[6px] border border-[#E8E6DC] bg-[#FDF8F7] p-5 h-full flex flex-col justify-between gap-4 relative overflow-hidden"
+      className="rounded-[6px] border border-[#DED9D0] bg-[#F8F6F0] p-5 h-full flex flex-col justify-between gap-4 relative overflow-hidden"
     >
       {/* Top Segmented View Tabs + Live Toggle */}
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
@@ -91,13 +91,14 @@ export function PoseStudioCenterCard({ latestPose, recommendedExercises }: PoseS
               setView(tab as BodyView)
               setRevision((n) => n + 1)
             }}
+            itemRole="tab"
             aria-label="Anatomical view"
             size="sm"
             radius={4}
-            trackColor="#F0EEE6"
-            thumbColor="#141413"
-            textColor="#5E5F5C"
-            activeTextColor="#FFFFFF"
+            trackColor="#F1EEE6"
+            thumbColor="#191919"
+            textColor="#68645F"
+            activeTextColor="#F8F6F0"
           />
         </div>
 
@@ -106,13 +107,13 @@ export function PoseStudioCenterCard({ latestPose, recommendedExercises }: PoseS
           onClick={() => setLiveMode((v) => !v)}
           className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-[4px] text-[12px] font-medium border transition-colors ${
             liveMode
-              ? 'bg-[#E8F2EC] text-[#2D6A4F] border-[#2D6A4F]'
-              : 'bg-[#FAF9F5] text-[#1C1B1B] border-[#C7C7C0] hover:bg-[#E3DACC]'
+              ? 'bg-[#E7EFEA] text-[#2F5D4A] border-[#2F5D4A]'
+              : 'bg-[#F8F6F0] text-[#171717] border-[#DED9D0] hover:bg-[#EBE6DC]'
           }`}
         >
           <span
             className={`w-2 h-2 rounded-full ${
-              liveMode ? 'bg-[#10B981]' : 'bg-[#D97757]'
+              liveMode ? 'bg-[#2F5D4A]' : 'bg-[#D97850]'
             }`}
             aria-hidden="true"
           />
@@ -125,7 +126,7 @@ export function PoseStudioCenterCard({ latestPose, recommendedExercises }: PoseS
         <div className="relative z-10 flex-1 flex flex-col justify-center">
           <Suspense
             fallback={
-              <div className="h-72 flex items-center justify-center text-sm text-[#5E5F5C]">
+              <div className="h-72 flex items-center justify-center text-sm text-[#68645F]">
                 Loading on-device pose engine…
               </div>
             }
@@ -140,7 +141,7 @@ export function PoseStudioCenterCard({ latestPose, recommendedExercises }: PoseS
       ) : (
         <Suspense
           fallback={
-            <div className="h-[340px] grid place-items-center text-sm text-[#5E5F5C]">
+            <div className="h-[340px] grid place-items-center text-sm text-[#68645F]">
               Loading anatomy viewer…
             </div>
           }
@@ -156,8 +157,8 @@ export function PoseStudioCenterCard({ latestPose, recommendedExercises }: PoseS
       )}
 
       {/* Bottom Footer Action Strip */}
-      <div className="relative z-10 flex items-center justify-between gap-2 pt-3 border-t border-[#E8E6DC]">
-        <p className="text-[12px] text-[#464742] truncate">
+      <div className="relative z-10 flex items-center justify-between gap-2 pt-3 border-t border-[#DED9D0]">
+        <p className="text-[12px] text-[#68645F] truncate">
           {latestPose ? (
             <>
               <span className={`font-semibold ${statusTone}`}>
@@ -172,7 +173,7 @@ export function PoseStudioCenterCard({ latestPose, recommendedExercises }: PoseS
         </p>
         <Link
           to="/workout/pose"
-          className="shrink-0 px-3.5 py-1.5 rounded-[2px] bg-[#141413] text-white text-[12px] font-semibold hover:bg-[#313030] transition-colors"
+          className="shrink-0 px-3.5 py-1.5 rounded-[2px] bg-[#191919] text-[#F8F6F0] text-[12px] font-semibold hover:bg-[#D97850] transition-colors"
         >
           Open Studio →
         </Link>

@@ -14,13 +14,13 @@ import {
   TrendingUp,
   Volume2,
   VolumeX,
-  Zap,
 } from 'lucide-react'
 import { api, getErrorMessage } from '@/lib/api'
 import { useAuthStore } from '@/store/authStore'
 import { useVoice } from '@/hooks/useVoice'
 import { Modal } from '@/components/ui/Modal'
 import { toast } from '@/components/ui/Toast'
+import { BrandMark } from '@/components/brand/BrandLogo'
 import { CoachComposer } from '@/components/coach/CoachComposer'
 import { CoachMessage, type Message } from '@/components/coach/CoachMessage'
 import { CoachTelemetry } from '@/components/coach/CoachTelemetry'
@@ -255,7 +255,7 @@ export default function CoachPage() {
           {!messages.length && (
             <div className="coach-welcome">
               <span className="coach-avatar welcome-avatar" aria-hidden="true">
-                <Zap />
+                <BrandMark theme="dark" className="w-6 h-6" />
               </span>
               <h2>What would you like to work on?</h2>
               <p>Start with a question about your training, nutrition or recovery.</p>

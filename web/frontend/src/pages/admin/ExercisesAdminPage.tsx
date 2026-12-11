@@ -24,16 +24,16 @@ export default function ExercisesAdminPage() {
   const exercises: any[] = data?.items ?? []
 
   return (
-    <div className="space-y-5 text-[#1C1B1B]">
-      <div className="flex items-center justify-between border-b border-[#E8E6DC] pb-4">
+    <div className="space-y-5 text-[#171717]">
+      <div className="flex items-center justify-between border-b border-[#DED9D0] pb-4">
         <div>
-          <h1 className="font-display text-3xl font-semibold text-[#141413]">Exercise Library</h1>
-          <p className="font-mono text-xs text-[#5E5F5C] mt-1">{data?.total ?? '–'} exercises</p>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#171717]">Exercise Library</h1>
+          <p className="font-mono text-xs text-[#68645F] mt-1">{data?.total ?? '–'} exercises</p>
         </div>
       </div>
 
       <div className="relative max-w-sm">
-        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#87867F]" aria-hidden="true" />
+        <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-[#68645F]" aria-hidden="true" />
         <input
           value={search}
           onChange={e => { setSearch(e.target.value); setPage(1) }}
@@ -49,22 +49,22 @@ export default function ExercisesAdminPage() {
         <div className="card overflow-x-auto">
           <table className="w-full text-sm" aria-label="Exercise library admin table">
             <thead>
-              <tr className="border-b border-[#E8E6DC] text-left">
-                <th className="p-4 font-mono text-xs font-medium text-[#5E5F5C] uppercase tracking-wide">Name</th>
-                <th className="p-4 font-mono text-xs font-medium text-[#5E5F5C] uppercase tracking-wide hidden sm:table-cell">Category</th>
-                <th className="p-4 font-mono text-xs font-medium text-[#5E5F5C] uppercase tracking-wide">Difficulty</th>
-                <th className="p-4 font-mono text-xs font-medium text-[#5E5F5C] uppercase tracking-wide hidden md:table-cell">Pose AI</th>
-                <th className="p-4 font-mono text-xs font-medium text-[#5E5F5C] uppercase tracking-wide">Actions</th>
+              <tr className="border-b border-[#DED9D0] text-left">
+                <th className="p-4 font-mono text-xs font-medium text-[#68645F] uppercase tracking-wide">Name</th>
+                <th className="p-4 font-mono text-xs font-medium text-[#68645F] uppercase tracking-wide hidden sm:table-cell">Category</th>
+                <th className="p-4 font-mono text-xs font-medium text-[#68645F] uppercase tracking-wide">Difficulty</th>
+                <th className="p-4 font-mono text-xs font-medium text-[#68645F] uppercase tracking-wide hidden md:table-cell">Pose AI</th>
+                <th className="p-4 font-mono text-xs font-medium text-[#68645F] uppercase tracking-wide">Actions</th>
               </tr>
             </thead>
             <tbody>
               {exercises.map((ex: any) => (
-                <tr key={ex.id} className="border-b border-[#E8E6DC] last:border-0 hover:bg-[#FDF8F7]">
+                <tr key={ex.id} className="border-b border-[#DED9D0] last:border-0 hover:bg-[#F8F6F0]">
                   <td className="p-4">
-                    <p className="font-medium text-[#141413]">{ex.name}</p>
-                    <p className="font-mono text-xs text-[#5E5F5C] truncate max-w-xs">{ex.slug}</p>
+                    <p className="font-medium text-[#171717]">{ex.name}</p>
+                    <p className="font-mono text-xs text-[#68645F] truncate max-w-xs">{ex.slug}</p>
                   </td>
-                  <td className="p-4 text-[#464742] hidden sm:table-cell capitalize">{ex.category}</td>
+                  <td className="p-4 text-[#68645F] hidden sm:table-cell capitalize">{ex.category}</td>
                   <td className="p-4">
                     <span className={cn('text-xs font-medium capitalize', difficultyColor(ex.difficulty))}>
                       {ex.difficulty}
@@ -72,8 +72,8 @@ export default function ExercisesAdminPage() {
                   </td>
                   <td className="p-4 hidden md:table-cell">
                     {ex.supports_pose_analysis
-                      ? <span className="badge bg-[#E8F2EC] text-[#2D6A4F] border border-[#2D6A4F]/25 text-xs">Yes</span>
-                      : <span className="font-mono text-[#87867F] text-xs">–</span>
+                      ? <span className="badge bg-[#E7EFEA] text-[#2F5D4A] border border-[#2F5D4A]/25 text-xs">Yes</span>
+                      : <span className="font-mono text-[#68645F] text-xs">–</span>
                     }
                   </td>
                   <td className="p-4">
@@ -84,7 +84,7 @@ export default function ExercisesAdminPage() {
                       className="btn-ghost p-1.5"
                       aria-label={`Deactivate ${ex.name}`}
                     >
-                      <Trash2 className="w-4 h-4 text-[#BA1A1A]" />
+                      <Trash2 className="w-4 h-4 text-[#A63A32]" />
                     </button>
                   </td>
                 </tr>
@@ -97,7 +97,7 @@ export default function ExercisesAdminPage() {
       {data && data.pages > 1 && (
         <div className="flex items-center justify-center gap-3" role="navigation" aria-label="Pagination">
           <button onClick={() => setPage(p => Math.max(1, p - 1))} disabled={page === 1} className="btn-ghost disabled:opacity-40">Previous</button>
-          <span className="font-mono text-xs text-[#5E5F5C]">Page {page} of {data.pages}</span>
+          <span className="font-mono text-xs text-[#68645F]">Page {page} of {data.pages}</span>
           <button onClick={() => setPage(p => Math.min(data.pages, p + 1))} disabled={page === data.pages} className="btn-ghost disabled:opacity-40">Next</button>
         </div>
       )}

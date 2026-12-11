@@ -47,10 +47,10 @@ const icons = {
 }
 
 const styles = {
-  success: 'border-[#2D6A4F] bg-[#EDF5F0] text-[#1C1B1B]',
-  error: 'border-[#BA1A1A] bg-[#FFDAD6] text-[#93000A]',
-  warning: 'border-[#D97757] bg-[#FDF8F7] text-[#1C1B1B]',
-  info: 'border-[#C7C7C0] bg-[#F0EEE6] text-[#1C1B1B]',
+  success: 'border-[#2F5D4A] bg-[#E7EFEA] text-[#171717]',
+  error: 'border-[#A63A32] bg-[#F6E2DF] text-[#7A231D]',
+  warning: 'border-[#D97850] bg-[#FBF9F4] text-[#171717]',
+  info: 'border-[#DED9D0] bg-[#F1EEE6] text-[#171717]',
 }
 
 function ToastItem({ toast }: { toast: Toast }) {
@@ -77,7 +77,7 @@ function ToastItem({ toast }: { toast: Toast }) {
       <span className="flex-1">{toast.message}</span>
       <button
         onClick={() => remove(toast.id)}
-        className="ml-2 rounded-[2px] p-0.5 hover:bg-[#141413]/10 transition-colors"
+        className="ml-2 rounded-[2px] p-0.5 hover:bg-[#171717]/10 transition-colors"
         aria-label="Dismiss notification"
       >
         <X className="h-4 w-4" aria-hidden="true" />

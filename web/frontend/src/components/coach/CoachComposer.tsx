@@ -159,15 +159,15 @@ export function CoachComposer({ input, setInput, busy, voice, send }: Props) {
             slideToCancel: true,
             cancelDistance: 64,
             reactive: 'simulated',
-            accentColor: '#d97757',
-            iconColor: '#464742',
-            background: '#ebe7e6',
+            accentColor: '#D97850',
+            iconColor: '#68645F',
+            background: '#EBE6DC',
             disabled: busy || reading,
           }}
-          background="#fdf8f7"
-          color="#1c1b1b"
-          menuBackground="#faf9f5"
-          sparkColor="#d97757"
+          background="#FBF9F4"
+          color="#171717"
+          menuBackground="#F8F6F0"
+          sparkColor="#D97850"
           sparkBoost={0.7}
           width={900}
           radius={6}

@@ -1,11 +1,11 @@
 .prompt-bar {
-  --pb-bg: #FDF8F7;
-  --pb-ink: #1C1B1B;
-  --pb-menu: #FAF9F5;
+  --pb-bg: #FBF9F4;
+  --pb-ink: #171717;
+  --pb-menu: #F8F6F0;
   --pb-w: 400px;
   --pb-radius: 6px;
   --pb-press: 0.96;
-  --pb-spark: #D97757;
+  --pb-spark: #D97850;
   --pb-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --pb-muted: color-mix(in srgb, var(--pb-ink) 55%, transparent);
   --pb-hover: color-mix(in srgb, var(--pb-ink) 8%, transparent);
@@ -26,9 +26,9 @@
   z-index: 2;
   padding: 4px;
   border-radius: 6px;
-  border: 1px solid #C7C7C0;
+  border: 1px solid #DED9D0;
   background: var(--pb-menu);
-  box-shadow: 0 8px 20px -8px rgba(20, 20, 19, 0.14);
+  box-shadow: 0 8px 20px -8px rgba(23, 23, 23, 0.14);
   transform-origin: bottom center;
   animation: prompt-bar-pop 180ms var(--pb-ease-out) both;
 }

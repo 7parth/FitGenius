@@ -67,11 +67,11 @@ export function Training() {
           aria-label={movement + " joint diagram"}
           role="img"
         >
-          <path d="M20 204H220" stroke="#C7C7C0" />
+          <path d="M20 204H220" stroke="#DED9D0" />
           <polyline
             points={points.join(" ")}
             fill="none"
-            stroke="#1D3557"
+            stroke="#2F4858"
             strokeWidth="5"
           />
           {points.map(([x, y], i) => (
@@ -80,7 +80,7 @@ export function Training() {
               cx={x}
               cy={y}
               r={i === joint ? 7 : 4}
-              fill={i === joint ? "#D97757" : "#141413"}
+              fill={i === joint ? "#D97850" : "#171717"}
             />
           ))}
           <circle
@@ -88,7 +88,7 @@ export function Training() {
             cy={points[3][1] - 17}
             r="12"
             fill="none"
-            stroke="#5E5F5C"
+            stroke="#68645F"
             strokeWidth="2"
           />
         </svg>
@@ -118,9 +118,9 @@ export function Nutrition() {
   const [target, setTarget] = useState(2000);
   const [protein, setProtein] = useState(110);
   const macros = [
-    ["Protein", 70, 4, "#1D3557"],
-    ["Carbs", 130, 4, "#D97757"],
-    ["Fat", 40, 9, "#2D6A4F"],
+    ["Protein", 70, 4, "#2F4858"],
+    ["Carbs", 130, 4, "#D97850"],
+    ["Fat", 40, 9, "#2F5D4A"],
   ] as const;
   const total = macros.reduce((sum, [, g, k]) => sum + g * k, 0);
   return (
@@ -140,7 +140,7 @@ export function Nutrition() {
         >
           {macros.map(([name, g, k, color], i) => (
             <g key={name} fill="none" strokeWidth="7">
-              <circle cx="100" cy="100" r={85 - i * 12} stroke="#E8E6DC" />
+              <circle cx="100" cy="100" r={85 - i * 12} stroke="#DED9D0" />
               <circle
                 cx="100"
                 cy="100"
@@ -160,10 +160,10 @@ export function Nutrition() {
               />
             </g>
           ))}
-          <text x="100" y="104" textAnchor="middle" fill="#141413" fontSize="24" fontWeight="600">
+          <text x="100" y="104" textAnchor="middle" fill="#171717" fontSize="24" fontWeight="600">
             {total}
           </text>
-          <text x="100" y="123" textAnchor="middle" fill="#5E5F5C">
+          <text x="100" y="123" textAnchor="middle" fill="#68645F">
             kcal
           </text>
         </svg>

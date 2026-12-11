@@ -49,18 +49,18 @@ export default function ChallengesAdminPage() {
   })
 
   const typeColors: Record<string, string> = {
-    daily: 'bg-[#E8F2EC] text-[#2D6A4F]',
-    weekly: 'bg-[#E6ECF2] text-[#1D3557]',
-    monthly: 'bg-[#E3DACC] text-[#9E472A]',
-    special: 'bg-[#FEF3C7] text-[#78350F]',
+    daily: 'bg-[#E7EFEA] text-[#2F5D4A]',
+    weekly: 'bg-[#E6ECF0] text-[#2F4858]',
+    monthly: 'bg-[#EBE6DC] text-[#BE603D]',
+    special: 'bg-[#F7ECD9] text-[#7A4F17]',
   }
 
   return (
-    <div className="space-y-5 text-[#1C1B1B]">
-      <div className="flex items-center justify-between border-b border-[#E8E6DC] pb-4">
+    <div className="space-y-5 text-[#171717]">
+      <div className="flex items-center justify-between border-b border-[#DED9D0] pb-4">
         <div>
-          <h1 className="font-display text-3xl font-semibold text-[#141413]">Challenges</h1>
-          <p className="text-[#464742] text-sm mt-1">Manage community challenges</p>
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#171717]">Challenges</h1>
+          <p className="text-[#68645F] text-sm mt-1">Manage community challenges</p>
         </div>
         <button onClick={() => setShowForm(s => !s)} className="btn-primary flex items-center gap-2">
           <Plus className="w-4 h-4" aria-hidden="true" /> New Challenge
@@ -70,20 +70,20 @@ export default function ChallengesAdminPage() {
       {/* Create form */}
       {showForm && (
         <form onSubmit={handleSubmit(d => createMutation.mutate(d))} className="card p-6 space-y-4" noValidate>
-          <h2 className="font-display text-lg font-semibold text-[#141413]">Create Challenge</h2>
+          <h2 className="font-display text-xl font-semibold text-[#171717]">Create Challenge</h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div className="sm:col-span-2">
-              <label className="block text-sm text-[#464742] mb-1.5">Title</label>
+              <label className="block text-sm text-[#68645F] mb-1.5">Title</label>
               <input {...register('title')} className="input w-full" placeholder="7-Day Consistency Challenge" />
-              {errors.title && <p className="text-xs text-[#BA1A1A] mt-1">{errors.title.message}</p>}
+              {errors.title && <p className="text-xs text-[#A63A32] mt-1">{errors.title.message}</p>}
             </div>
             <div className="sm:col-span-2">
-              <label className="block text-sm text-[#464742] mb-1.5">Description</label>
+              <label className="block text-sm text-[#68645F] mb-1.5">Description</label>
               <textarea {...register('description')} rows={2} className="input w-full resize-none" placeholder="Complete 5 workouts this week to earn bonus points." />
-              {errors.description && <p className="text-xs text-[#BA1A1A] mt-1">{errors.description.message}</p>}
+              {errors.description && <p className="text-xs text-[#A63A32] mt-1">{errors.description.message}</p>}
             </div>
             <div>
-              <label className="block text-sm text-[#464742] mb-1.5">Type</label>
+              <label className="block text-sm text-[#68645F] mb-1.5">Type</label>
               <select {...register('challenge_type')} className="input w-full">
                 <option value="daily">Daily</option>
                 <option value="weekly">Weekly</option>
@@ -92,20 +92,20 @@ export default function ChallengesAdminPage() {
               </select>
             </div>
             <div>
-              <label className="block text-sm text-[#464742] mb-1.5">Points Reward</label>
+              <label className="block text-sm text-[#68645F] mb-1.5">Points Reward</label>
               <input type="number" {...register('points_reward')} className="input w-full" placeholder="500" />
             </div>
             <div>
-              <label className="block text-sm text-[#464742] mb-1.5">Starts At</label>
+              <label className="block text-sm text-[#68645F] mb-1.5">Starts At</label>
               <input type="datetime-local" {...register('starts_at')} className="input w-full" />
             </div>
             <div>
-              <label className="block text-sm text-[#464742] mb-1.5">Ends At</label>
+              <label className="block text-sm text-[#68645F] mb-1.5">Ends At</label>
               <input type="datetime-local" {...register('ends_at')} className="input w-full" />
             </div>
           </div>
           {createMutation.isError && (
-            <p className="text-sm text-[#BA1A1A]" role="alert">{getErrorMessage(createMutation.error)}</p>
+            <p className="text-sm text-[#A63A32]" role="alert">{getErrorMessage(createMutation.error)}</p>
           )}
           <div className="flex gap-3">
             <button type="button" onClick={() => setShowForm(false)} className="btn-ghost">Cancel</button>
@@ -120,40 +120,40 @@ export default function ChallengesAdminPage() {
         <div className="flex justify-center py-10"><LoadingSpinner /></div>
       ) : challenges.length === 0 ? (
         <div className="card p-12 text-center">
-          <Flag className="w-10 h-10 text-[#87867F] mx-auto mb-3" aria-hidden="true" />
-          <p className="text-[#5E5F5C]">No challenges yet. Create one above.</p>
+          <Flag className="w-10 h-10 text-[#68645F] mx-auto mb-3" aria-hidden="true" />
+          <p className="text-[#68645F]">No challenges yet. Create one above.</p>
         </div>
       ) : (
         <div className="card overflow-hidden">
           <table className="w-full text-sm" aria-label="Challenges admin table">
             <thead>
-              <tr className="border-b border-[#E8E6DC] text-left">
-                <th className="p-4 font-mono text-xs font-medium text-[#5E5F5C] uppercase tracking-wide">Challenge</th>
-                <th className="p-4 font-mono text-xs font-medium text-[#5E5F5C] uppercase tracking-wide hidden sm:table-cell">Type</th>
-                <th className="p-4 font-mono text-xs font-medium text-[#5E5F5C] uppercase tracking-wide">Points</th>
-                <th className="p-4 font-mono text-xs font-medium text-[#5E5F5C] uppercase tracking-wide hidden md:table-cell">Participants</th>
-                <th className="p-4 font-mono text-xs font-medium text-[#5E5F5C] uppercase tracking-wide">Actions</th>
+              <tr className="border-b border-[#DED9D0] text-left">
+                <th className="p-4 font-mono text-xs font-medium text-[#68645F] uppercase tracking-wide">Challenge</th>
+                <th className="p-4 font-mono text-xs font-medium text-[#68645F] uppercase tracking-wide hidden sm:table-cell">Type</th>
+                <th className="p-4 font-mono text-xs font-medium text-[#68645F] uppercase tracking-wide">Points</th>
+                <th className="p-4 font-mono text-xs font-medium text-[#68645F] uppercase tracking-wide hidden md:table-cell">Participants</th>
+                <th className="p-4 font-mono text-xs font-medium text-[#68645F] uppercase tracking-wide">Actions</th>
               </tr>
             </thead>
             <tbody>
               {challenges.map((ch: any) => (
-                <tr key={ch.id} className="border-b border-[#E8E6DC] last:border-0 hover:bg-[#FDF8F7]">
+                <tr key={ch.id} className="border-b border-[#DED9D0] last:border-0 hover:bg-[#F8F6F0]">
                   <td className="p-4">
-                    <p className="font-medium text-[#141413]">{ch.title}</p>
-                    <p className="text-xs text-[#5E5F5C] truncate max-w-xs">{ch.description}</p>
+                    <p className="font-medium text-[#171717]">{ch.title}</p>
+                    <p className="text-xs text-[#68645F] truncate max-w-xs">{ch.description}</p>
                   </td>
                   <td className="p-4 hidden sm:table-cell">
                     <span className={cn('badge text-xs', typeColors[ch.challenge_type] ?? '')}>{ch.challenge_type}</span>
                   </td>
-                  <td className="p-4 font-mono text-[#9E472A] font-medium">+{ch.points_reward}</td>
-                  <td className="p-4 font-mono text-[#464742] hidden md:table-cell">{ch.participant_count}</td>
+                  <td className="p-4 font-mono text-[#BE603D] font-medium">+{ch.points_reward}</td>
+                  <td className="p-4 font-mono text-[#68645F] hidden md:table-cell">{ch.participant_count}</td>
                   <td className="p-4">
                     <button
                       onClick={() => { if (window.confirm(`Delete "${ch.title}"?`)) deleteMutation.mutate(ch.id) }}
                       className="btn-ghost p-1.5"
                       aria-label={`Delete challenge: ${ch.title}`}
                     >
-                      <Trash2 className="w-4 h-4 text-[#BA1A1A]" />
+                      <Trash2 className="w-4 h-4 text-[#A63A32]" />
                     </button>
                   </td>
                 </tr>

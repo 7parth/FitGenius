@@ -6,6 +6,7 @@ import { Training, Nutrition } from "./Signals";
 import { Body, Anatomy } from "./Body";
 import { Link } from "react-router-dom";
 import { useAuthStore } from "@/store/authStore";
+import { BrandLogo } from "@/components/brand/BrandLogo";
 import "./landing.css";
 export default function LandingPage() {
   const signedIn = useAuthStore((state) => state.isAuthenticated);
@@ -16,10 +17,12 @@ export default function LandingPage() {
     <div className="bio">
       <TerrainBackdrop />
       <header>
-        <b>ϟ FitGenius</b>
+        <Link to="/" aria-label="FitGenius home">
+          <BrandLogo theme="light" size="sm" />
+        </Link>
         <nav>
-          <a href="#movement">Movement</a>
-          <a href="#fuel">Nutrition</a>
+          <a className="editorial-underline-link" href="#movement">Movement</a>
+          <a className="editorial-underline-link" href="#fuel">Nutrition</a>
           <Link to={signedIn ? "/dashboard" : "/login"}>
             {signedIn ? "Open dashboard" : "Sign in"} →
           </Link>
@@ -55,8 +58,8 @@ export default function LandingPage() {
         <Connected />
       </main>
       <footer>
-        <b>FitGenius</b>
-        <a href="#main-content">Back to top ↑</a>
+        <BrandLogo theme="light" size="sm" showTagline />
+        <a className="editorial-underline-link" href="#main-content">Back to top ↑</a>
       </footer>
     </div>
   );

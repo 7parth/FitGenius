@@ -135,7 +135,8 @@ export default function ProgressPage() {
   })
 
   // Last 7 wearable readings for dual Sleep & HRV trend
-  const wearableTrend = [...wearables]
+  const wearableList = Array.isArray(wearables) ? wearables : []
+  const wearableTrend = [...wearableList]
     .slice(0, 7)
     .reverse()
     .map((w) => ({
@@ -148,10 +149,10 @@ export default function ProgressPage() {
   const fatigueLevel = fatigue?.fatigue_level as string | undefined
   const fatigueStyles =
     fatigueLevel === 'RECOVERY'
-      ? 'bg-error-container text-on-error-container border-on-error/30'
+      ? 'bg-[#F6E2DF] text-[#7A231D] border-[#A63A32]/30'
       : fatigueLevel === 'REDUCED'
-      ? 'bg-warning-container text-on-warning-container border-warning/30'
-      : 'bg-secondary-container text-on-secondary-container border-secondary/30'
+      ? 'bg-[#F7ECD9] text-[#7A4F17] border-[#B7792B]/30'
+      : 'bg-[#E7EFEA] text-[#2F5D4A] border-[#2F5D4A]/30'
 
   const exportCsv = () => {
     const headers = 'date,metric,value\n'
@@ -166,17 +167,17 @@ export default function ProgressPage() {
   }
 
   return (
-    <div className="space-y-6 pb-12 text-[#1C1B1B]">
+    <div className="space-y-6 pb-12 text-[#171717]">
       {/* Header + Period Switcher + Export */}
-      <header className="flex flex-col xl:flex-row xl:items-end justify-between gap-4 border-b border-[#E8E6DC] pb-4">
+      <header className="flex flex-col xl:flex-row xl:items-end justify-between gap-4 border-b border-[#DED9D0] pb-4">
         <div>
-          <p className="font-mono text-xs uppercase tracking-wider text-[#9E472A] font-medium">
+          <p className="font-mono text-xs uppercase tracking-wider text-[#BE603D] font-medium">
             Training Analytics &amp; Recovery
           </p>
-          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#141413] mt-1">
+          <h1 className="font-display text-3xl sm:text-4xl font-semibold text-[#171717] mt-1">
             Progress &amp; Telemetry
           </h1>
-          <p className="text-sm text-[#464742] mt-1">
+          <p className="text-sm text-[#68645F] mt-1">
             Track workload progression, personal records, training consistency, and wearable recovery signals.
           </p>
         </div>
@@ -189,17 +190,17 @@ export default function ProgressPage() {
             aria-label="Progress timeframe"
             size="sm"
             radius={4}
-            trackColor="#F0EEE6"
-            thumbColor="#141413"
-            textColor="#464742"
-            activeTextColor="#FAF9F5"
+            trackColor="#F1EEE6"
+            thumbColor="#191919"
+            textColor="#68645F"
+            activeTextColor="#F8F6F0"
           />
 
           <button
             type="button"
             disabled={refreshing}
             onClick={() => queries.forEach(query => void query.refetch())}
-            className="rounded-[2px] px-3 py-2 text-sm font-medium text-[#9E472A] hover:bg-[#E3DACC] disabled:text-[#87867F] transition-colors"
+            className="rounded-[2px] px-3 py-2 text-sm font-medium text-[#BE603D] hover:bg-[#EBE6DC] disabled:text-[#68645F]/50 transition-colors"
           >
             {refreshing ? 'Updating…' : 'Refresh'}
           </button>
@@ -207,9 +208,9 @@ export default function ProgressPage() {
             type="button"
             onClick={exportCsv}
             disabled={chartData.length === 0}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[2px] bg-[#FDF8F7] hover:bg-[#E3DACC] border border-[#C7C7C0] text-[#141413] text-sm font-medium disabled:opacity-40 transition-colors"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-[2px] bg-[#F8F6F0] hover:bg-[#EBE6DC] border border-[#DED9D0] text-[#171717] text-sm font-medium disabled:opacity-40 transition-colors"
           >
-            <span className="material-symbols-outlined text-base text-[#9E472A]" aria-hidden="true">
+            <span className="material-symbols-outlined text-base text-[#BE603D]" aria-hidden="true">
               download
             </span>
             <span>Export CSV</span>
@@ -217,7 +218,7 @@ export default function ProgressPage() {
         </div>
       </header>
 
-      {loadFailed && <p role="alert" className="text-sm text-[#BA1A1A]">Some progress data could not be loaded. Use Refresh to try again.</p>}
+      {loadFailed && <p role="alert" className="text-sm text-[#A63A32]">Some progress data could not be loaded. Use Refresh to try again.</p>}
 
       {/* Top 4 KPI Bento Cards */}
       <section aria-label="Lifetime training summary" className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 tabular-nums">
@@ -252,13 +253,13 @@ export default function ProgressPage() {
       </section>
 
       {/* Main Workload Trend Card */}
-      <section className="rounded-[6px] bg-[#F0EEE6] border border-[#E8E6DC] p-6 space-y-5">
+      <section className="rounded-[6px] bg-[#F1EEE6] border border-[#DED9D0] p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-xl font-semibold text-[#141413]">
+            <h2 className="font-display text-xl font-semibold text-[#171717]">
               Workload &amp; Volume Trends
             </h2>
-            <p className="text-xs text-[#5E5F5C]">
+            <p className="text-xs text-[#68645F]">
               Persisted session metrics across the selected {period} window
             </p>
           </div>
@@ -277,10 +278,10 @@ export default function ProgressPage() {
             aria-label="Progress chart metric"
             size="sm"
             radius={4}
-            trackColor="#FDF8F7"
-            thumbColor="#141413"
-            textColor="#464742"
-            activeTextColor="#FAF9F5"
+            trackColor="#F8F6F0"
+            thumbColor="#191919"
+            textColor="#68645F"
+            activeTextColor="#F8F6F0"
           />
         </div>
 
@@ -288,14 +289,14 @@ export default function ProgressPage() {
           {historyLoading ? (
             <div className="h-full flex items-center justify-center"><LoadingSpinner /></div>
           ) : chartData.length === 0 ? (
-            <div className="h-full rounded-[4px] bg-[#FDF8F7] border border-dashed border-[#C7C7C0] flex flex-col items-center justify-center gap-3 p-6 text-center">
-              <p className="text-base font-semibold text-[#141413]">No workout data recorded in this period</p>
-              <p className="text-sm text-[#5E5F5C]">
+            <div className="h-full rounded-[4px] bg-[#F8F6F0] border border-dashed border-[#DED9D0] flex flex-col items-center justify-center gap-3 p-6 text-center">
+              <p className="text-base font-semibold text-[#171717]">No workout data recorded in this period</p>
+              <p className="text-sm text-[#68645F]">
                 Complete a workout session to chart your {metric} trends here.
               </p>
               <Link
                 to="/workout/recommend"
-                className="px-4 py-2 rounded-[2px] bg-[#141413] hover:bg-[#313030] text-[#FAF9F5] font-medium text-sm transition-colors"
+                className="px-4 py-2 rounded-[2px] bg-[#191919] hover:bg-[#D97850] text-[#F8F6F0] font-medium text-sm transition-colors"
               >
                 Start a Workout
               </Link>
@@ -303,19 +304,19 @@ export default function ProgressPage() {
           ) : metric === 'sessions' ? (
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={chartData} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E8E6DC" />
-                <XAxis dataKey="date" stroke="#87867F" fontSize={11} tickLine={false} />
-                <YAxis stroke="#87867F" fontSize={11} tickLine={false} allowDecimals={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DED9D0" />
+                <XAxis dataKey="date" stroke="#68645F" fontSize={11} tickLine={false} />
+                <YAxis stroke="#68645F" fontSize={11} tickLine={false} allowDecimals={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#FAF9F5',
-                    borderColor: '#C7C7C0',
+                    backgroundColor: '#F8F6F0',
+                    borderColor: '#DED9D0',
                     borderRadius: '4px',
-                    color: '#1C1B1B',
+                    color: '#171717',
                     fontSize: '12px',
                   }}
                 />
-                <Bar dataKey="value" fill="#2D6A4F" radius={[4, 4, 0, 0]} />
+                <Bar dataKey="value" fill="#2F5D4A" radius={[4, 4, 0, 0]} />
               </BarChart>
             </ResponsiveContainer>
           ) : (
@@ -323,26 +324,26 @@ export default function ProgressPage() {
               <AreaChart data={chartData} margin={{ top: 10, right: 12, left: -16, bottom: 0 }}>
                 <defs>
                   <linearGradient id="progressMetricGradient" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#1D3557" stopOpacity={0.22} />
-                    <stop offset="95%" stopColor="#1D3557" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#2F4858" stopOpacity={0.22} />
+                    <stop offset="95%" stopColor="#2F4858" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E8E6DC" />
-                <XAxis dataKey="date" stroke="#87867F" fontSize={11} tickLine={false} />
-                <YAxis stroke="#87867F" fontSize={11} tickLine={false} />
+                <CartesianGrid strokeDasharray="3 3" stroke="#DED9D0" />
+                <XAxis dataKey="date" stroke="#68645F" fontSize={11} tickLine={false} />
+                <YAxis stroke="#68645F" fontSize={11} tickLine={false} />
                 <Tooltip
                   contentStyle={{
-                    backgroundColor: '#FAF9F5',
-                    borderColor: '#C7C7C0',
+                    backgroundColor: '#F8F6F0',
+                    borderColor: '#DED9D0',
                     borderRadius: '4px',
-                    color: '#1C1B1B',
+                    color: '#171717',
                     fontSize: '12px',
                   }}
                 />
                 <Area
                   type="monotone"
                   dataKey="value"
-                  stroke="#1D3557"
+                  stroke="#2F4858"
                   strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#progressMetricGradient)"
@@ -356,15 +357,15 @@ export default function ProgressPage() {
       {/* Personal Records 2x2 Grid + 12-Week Activity Consistency Heatmap */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* Personal Records (6 cols) */}
-        <section className="lg:col-span-6 rounded-[6px] bg-[#F0EEE6] border border-[#E8E6DC] p-6 space-y-4">
+        <section className="lg:col-span-6 rounded-[6px] bg-[#F1EEE6] border border-[#DED9D0] p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-display text-xl font-semibold text-[#141413]">Personal Records</h2>
-              <p className="text-xs text-[#5E5F5C]">
+              <h2 className="font-display text-xl font-semibold text-[#171717]">Personal Records</h2>
+              <p className="text-xs text-[#68645F]">
                 Heaviest logged working weights across exercises
               </p>
             </div>
-            <span className="material-symbols-outlined text-2xl text-[#9E472A]" aria-hidden="true">
+            <span className="material-symbols-outlined text-2xl text-[#BE603D]" aria-hidden="true">
               emoji_events
             </span>
           </div>
@@ -372,7 +373,7 @@ export default function ProgressPage() {
           {recordsLoading ? (
             <div className="py-10 flex justify-center"><LoadingSpinner /></div>
           ) : records.length === 0 ? (
-            <div className="rounded-[4px] bg-[#FDF8F7] border border-dashed border-[#C7C7C0] p-6 text-center text-sm text-[#5E5F5C]">
+            <div className="rounded-[4px] bg-[#F8F6F0] border border-dashed border-[#DED9D0] p-6 text-center text-sm text-[#68645F]">
               Complete weighted sets during workouts to record your personal bests.
             </div>
           ) : (
@@ -380,14 +381,14 @@ export default function ProgressPage() {
               {records.slice(0, 6).map((pr) => (
                 <article
                   key={pr.exercise_id}
-                  className="rounded-[4px] bg-[#FDF8F7] border border-[#E8E6DC] p-4 space-y-1.5"
+                  className="rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] p-4 space-y-1.5"
                 >
-                  <p className="font-semibold text-[#141413] truncate">{pr.exercise_name}</p>
-                  <p className="font-mono text-lg text-[#9E472A] font-semibold">
+                  <p className="font-semibold text-[#171717] truncate">{pr.exercise_name}</p>
+                  <p className="font-mono text-lg text-[#BE603D] font-semibold">
                     {pr.record_weight_kg != null ? `${pr.record_weight_kg} kg` : 'Bodyweight'}
                     {pr.record_reps != null ? ` × ${pr.record_reps}` : ''}
                   </p>
-                  <p className="font-mono text-xs text-[#5E5F5C]">
+                  <p className="font-mono text-xs text-[#68645F]">
                     {pr.achieved_at ? new Date(pr.achieved_at).toLocaleDateString() : 'Logged PR'}
                   </p>
                 </article>
@@ -397,22 +398,22 @@ export default function ProgressPage() {
         </section>
 
         {/* Activity Consistency Heatmap (6 cols) */}
-        <section className="lg:col-span-6 rounded-[6px] bg-[#F0EEE6] border border-[#E8E6DC] p-6 space-y-4">
+        <section className="lg:col-span-6 rounded-[6px] bg-[#F1EEE6] border border-[#DED9D0] p-6 space-y-4">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="font-display text-xl font-semibold text-[#141413]">
+              <h2 className="font-display text-xl font-semibold text-[#171717]">
                 Activity Consistency
               </h2>
-              <p className="text-xs text-[#5E5F5C]">
+              <p className="text-xs text-[#68645F]">
                 12-week workout cadence ({currentYear})
               </p>
             </div>
-            <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#5E5F5C]">
+            <div className="flex items-center gap-1.5 font-mono text-[11px] text-[#68645F]">
               <span>Less</span>
-              <span className="w-3 h-3 rounded-[2px] bg-[#EBE7E6] border border-[#E8E6DC]" />
-              <span className="w-3 h-3 rounded-[2px] bg-[#E3DACC] border border-[#C7C7C0]" />
-              <span className="w-3 h-3 rounded-[2px] bg-[#D97757]/60 border border-[#D97757]/50" />
-              <span className="w-3 h-3 rounded-[2px] bg-[#D97757] border border-[#D97757]" />
+              <span className="w-3 h-3 rounded-[2px] bg-[#EBE6DC] border border-[#DED9D0]" />
+              <span className="w-3 h-3 rounded-[2px] bg-[#DED9D0] border border-[#DED9D0]" />
+              <span className="w-3 h-3 rounded-[2px] bg-[#D97850]/60 border border-[#D97850]/50" />
+              <span className="w-3 h-3 rounded-[2px] bg-[#D97850] border border-[#D97850]" />
               <span>More</span>
             </div>
           </div>
@@ -425,12 +426,12 @@ export default function ProgressPage() {
             {heatmapDays.map((day) => {
               const colorClass =
                 day.intensity === 0
-                  ? 'bg-[#EBE7E6] border-[#E8E6DC]'
+                  ? 'bg-[#EBE6DC] border-[#DED9D0]'
                   : day.intensity === 1
-                  ? 'bg-[#E3DACC] border-[#C7C7C0]'
+                  ? 'bg-[#DED9D0] border-[#68645F]/30'
                   : day.intensity === 2
-                  ? 'bg-[#D97757]/60 border-[#D97757]/50'
-                  : 'bg-[#D97757] border-[#D97757]'
+                  ? 'bg-[#D97850]/60 border-[#D97850]/50'
+                  : 'bg-[#D97850] border-[#D97850]'
               return (
                 <div
                   key={day.iso}
@@ -440,18 +441,18 @@ export default function ProgressPage() {
               )
             })}
           </div>
-          <p className="font-mono text-xs text-[#5E5F5C]">
+          <p className="font-mono text-xs text-[#68645F]">
             {heatmapDays.filter((d) => d.count > 0).length} active days in the past 12 weeks.
           </p>
         </section>
       </div>
 
       {/* Wearable Recovery Summary & 7-Day Sleep/HRV Chart */}
-      <section className="rounded-[6px] bg-[#F0EEE6] border border-[#E8E6DC] p-6 space-y-5">
+      <section className="rounded-[6px] bg-[#F1EEE6] border border-[#DED9D0] p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="space-y-1">
             <div className="flex items-center gap-2">
-              <h2 className="font-display text-xl font-semibold text-[#141413]">
+              <h2 className="font-display text-xl font-semibold text-[#171717]">
                 Wearable Recovery Summary
               </h2>
               {fatigueLevel && (
@@ -460,14 +461,14 @@ export default function ProgressPage() {
                 </span>
               )}
             </div>
-            <p className="text-sm text-[#464742]">
+            <p className="text-sm text-[#68645F]">
               {fatigue?.recommendation_note ||
                 'Connect or log recovery telemetry in Wearables to unlock Sleep and HRV trends.'}
             </p>
           </div>
           <Link
             to="/wearables"
-            className="px-4 py-2 rounded-[2px] bg-[#FDF8F7] hover:bg-[#E3DACC] border border-[#C7C7C0] text-[#141413] text-sm font-medium transition-colors"
+            className="px-4 py-2 rounded-[2px] bg-[#F8F6F0] hover:bg-[#EBE6DC] border border-[#DED9D0] text-[#171717] text-sm font-medium transition-colors"
           >
             Open Wearables →
           </Link>
@@ -484,31 +485,31 @@ export default function ProgressPage() {
             <div className="lg:col-span-8 h-48">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={wearableTrend} margin={{ top: 8, right: 12, left: -16, bottom: 0 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E8E6DC" />
-                  <XAxis dataKey="date" stroke="#87867F" fontSize={11} tickLine={false} />
-                  <YAxis stroke="#87867F" fontSize={11} tickLine={false} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#DED9D0" />
+                  <XAxis dataKey="date" stroke="#68645F" fontSize={11} tickLine={false} />
+                  <YAxis stroke="#68645F" fontSize={11} tickLine={false} />
                   <Tooltip
                     contentStyle={{
-                      backgroundColor: '#FAF9F5',
-                      borderColor: '#C7C7C0',
+                      backgroundColor: '#F8F6F0',
+                      borderColor: '#DED9D0',
                       borderRadius: '4px',
-                      color: '#1C1B1B',
+                      color: '#171717',
                       fontSize: '12px',
                     }}
                   />
-                  <Line type="monotone" dataKey="hrv" name="HRV (ms)" stroke="#1D3557" strokeWidth={2} dot={{ r: 3 }} />
-                  <Line type="monotone" dataKey="sleep" name="Sleep (hrs)" stroke="#2D6A4F" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="hrv" name="HRV (ms)" stroke="#2F4858" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="sleep" name="Sleep (hrs)" stroke="#2F5D4A" strokeWidth={2} dot={{ r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
             </div>
           </div>
         ) : (
-          <div className="rounded-[4px] bg-[#FDF8F7] border border-dashed border-[#C7C7C0] p-5 text-sm text-[#5E5F5C]">
-            No wearable readings logged yet. Visit the <Link to="/wearables" className="text-[#9E472A] font-medium underline">Wearables</Link> page to add a reading.
+          <div className="rounded-[4px] bg-[#F8F6F0] border border-dashed border-[#DED9D0] p-5 text-sm text-[#68645F]">
+            No wearable readings logged yet. Visit the <Link to="/wearables" className="text-[#BE603D] font-medium underline">Wearables</Link> page to add a reading.
           </div>
         )}
 
-        <p className="text-xs text-[#5E5F5C] border-t border-[#E8E6DC] pt-3">
+        <p className="text-xs text-[#68645F] border-t border-[#DED9D0] pt-3">
           Wellness metrics only — not a medical diagnosis or treatment plan. Consult a qualified clinician for medical concerns.
         </p>
       </section>
@@ -531,23 +532,23 @@ function KpiPod({
 }) {
   const badgeStyle =
     accent === 'primary'
-      ? 'bg-[#E3DACC] text-[#9E472A]'
+      ? 'bg-[#EBE6DC] text-[#BE603D]'
       : accent === 'secondary'
-      ? 'bg-[#E8F2EC] text-[#2D6A4F]'
-      : 'bg-[#E6ECF2] text-[#1D3557]'
+      ? 'bg-[#E7EFEA] text-[#2F5D4A]'
+      : 'bg-[#E6ECF0] text-[#2F4858]'
 
   return (
-    <article className="rounded-[6px] bg-[#F0EEE6] border border-[#E8E6DC] p-5 flex flex-col justify-between gap-3">
+    <article className="rounded-[6px] bg-[#F1EEE6] border border-[#DED9D0] p-5 flex flex-col justify-between gap-3">
       <div className="flex items-start justify-between gap-2">
-        <span className="font-mono text-[11px] uppercase tracking-wider text-[#5E5F5C] font-medium">
+        <span className="font-mono text-[11px] uppercase tracking-wider text-[#68645F] font-medium">
           {label}
         </span>
         <span className={`w-9 h-9 rounded-[4px] flex items-center justify-center shrink-0 ${badgeStyle}`}>
           <span className="material-symbols-outlined text-lg" aria-hidden="true">{icon}</span>
         </span>
       </div>
-      <p className="font-display text-2xl sm:text-3xl font-semibold text-[#141413]">{value}</p>
-      <p className="text-xs text-[#5E5F5C] border-t border-[#E8E6DC] pt-2">
+      <p className="font-display text-2xl sm:text-3xl font-semibold text-[#171717]">{value}</p>
+      <p className="text-xs text-[#68645F] border-t border-[#DED9D0] pt-2">
         {subtext}
       </p>
     </article>
@@ -556,9 +557,9 @@ function KpiPod({
 
 function MiniStat({ label, value }: { label: string; value: string }) {
   return (
-    <div className="rounded-[4px] bg-[#FDF8F7] border border-[#E8E6DC] p-3">
-      <p className="font-mono text-[11px] text-[#5E5F5C] uppercase">{label}</p>
-      <p className="font-mono text-lg font-semibold text-[#141413] mt-0.5">{value}</p>
+    <div className="rounded-[4px] bg-[#F8F6F0] border border-[#DED9D0] p-3">
+      <p className="font-mono text-[11px] text-[#68645F] uppercase">{label}</p>
+      <p className="font-mono text-lg font-semibold text-[#171717] mt-0.5">{value}</p>
     </div>
   )
 }

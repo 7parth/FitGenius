@@ -1,4 +1,5 @@
 import { ArrowRight, Target } from 'lucide-react'
+import TopographyPattern from '@/components/brand/TopographyPattern'
 import { formatGoalLabel } from './types'
 
 interface NutritionGoalCardProps {
@@ -23,40 +24,32 @@ export function NutritionGoalCard({
   return (
     <article
       aria-label="Nutrition Goal"
-      className="rounded-[6px] p-5 md:p-6 relative overflow-hidden flex flex-col justify-between min-h-[192px] bg-[#141413] text-[#FAF9F5] border border-[#141413]"
+      className="rounded-[6px] p-5 md:p-6 relative overflow-hidden flex flex-col justify-between min-h-[192px] bg-[#191919] text-[#F8F6F0] border border-[#191919]"
     >
-      {/* Subtle tonal shield emblem watermark */}
-      <svg
-        viewBox="0 0 180 180"
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-3 bottom-0 w-40 h-40 text-[#FAF9F5] opacity-[0.07]"
-        fill="currentColor"
-      >
-        <path d="M90 16C74 16 61 24 54 37L40 31C38 45 43 58 53 67C46 82 47 101 56 116L68 158C75 162 82 164 90 164C98 164 105 162 112 158L124 116C133 101 134 82 127 67C137 58 142 45 140 31L126 37C119 24 106 16 90 16ZM90 34C102 34 112 42 114 54H66C68 42 78 34 90 34ZM65 72H85V112L74 128L67 98C63 90 63 80 65 72ZM115 72C117 80 117 90 113 98L106 128L95 112V72H115Z" />
-      </svg>
+      <TopographyPattern tone="copper" opacity={0.14} />
 
       <div className="relative z-10 flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="w-7 h-7 rounded-[4px] bg-[#FAF9F5]/10 text-[#D97757] flex items-center justify-center">
+          <span className="w-7 h-7 rounded-[4px] bg-[#F8F6F0]/10 text-[#D97850] flex items-center justify-center border border-[#F8F6F0]/10">
             <Target className="w-4 h-4" aria-hidden="true" />
           </span>
-          <h2 className="font-display text-lg font-semibold text-[#FAF9F5]">
+          <h2 className="font-display text-xl font-semibold text-[#F8F6F0] tracking-tight">
             Nutrition Goal
           </h2>
         </div>
 
         {prefLabel && (
-          <span className="px-2.5 py-0.5 rounded-[4px] font-mono text-[11px] uppercase tracking-wider capitalize bg-[#FAF9F5]/10 text-[#E3DACC] border border-[#FAF9F5]/15">
+          <span className="px-2.5 py-0.5 rounded-[4px] font-mono text-[11px] uppercase tracking-wider capitalize bg-[#F8F6F0]/10 text-[#DED9D0] border border-[#F8F6F0]/15">
             {prefLabel}
           </span>
         )}
       </div>
 
       <div className="relative z-10 my-2">
-        <p className="font-display text-[28px] sm:text-[32px] font-semibold tracking-tight text-[#FAF9F5] leading-tight">
+        <p className="font-display text-[30px] sm:text-[34px] font-semibold tracking-tight text-[#F8F6F0] leading-tight">
           {goalTitle}
         </p>
-        <p className="font-mono text-sm text-[#E3DACC] mt-1 tabular-nums">
+        <p className="font-mono text-sm text-[#DED9D0] mt-1 tabular-nums">
           ~ {targetCalories.toLocaleString()} Cal/day
         </p>
       </div>
@@ -65,7 +58,7 @@ export function NutritionGoalCard({
         <button
           type="button"
           onClick={onEditGoal}
-          className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#FAF9F5] hover:bg-[#E3DACC] text-[#141413] text-xs font-medium px-4 py-2 transition-colors"
+          className="inline-flex items-center gap-1.5 rounded-[2px] bg-[#D97850] hover:bg-[#BE603D] text-[#F8F6F0] text-xs font-medium px-4 py-2 transition-colors"
         >
           <span>Edit Goal</span>
           <ArrowRight className="w-3.5 h-3.5" aria-hidden="true" />

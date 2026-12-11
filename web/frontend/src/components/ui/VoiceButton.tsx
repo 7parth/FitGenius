@@ -34,7 +34,7 @@ export function VoiceButton({
     return (
       <button
         disabled
-        className={cn('rounded-[4px] flex items-center justify-center opacity-40 cursor-not-allowed bg-[#F0EEE6] border border-[#E8E6DC] text-[#87867F]', btn, className)}
+        className={cn('rounded-[4px] flex items-center justify-center opacity-40 cursor-not-allowed bg-[#F1EEE6] border border-[#DED9D0] text-[#68645F]', btn, className)}
         title="Voice not supported in this browser"
         aria-label="Voice input not available"
       >
@@ -47,7 +47,7 @@ export function VoiceButton({
     return (
       <button
         onClick={onCancelSpeech}
-        className={cn('rounded-[4px] flex items-center justify-center bg-[#E8F2EC] border border-[#2D6A4F]/40 text-[#2D6A4F] hover:bg-[#FFDAD6] hover:text-[#93000A] hover:border-[#BA1A1A] transition-colors', btn, className)}
+        className={cn('rounded-[4px] flex items-center justify-center bg-[#E7EFEA] border border-[#2F5D4A]/40 text-[#2F5D4A] hover:bg-[#F6E2DF] hover:text-[#7A231D] hover:border-[#A63A32] transition-colors', btn, className)}
         aria-label="Stop speaking"
         title="Stop speaking"
       >
@@ -62,8 +62,8 @@ export function VoiceButton({
       className={cn(
         'rounded-[4px] flex items-center justify-center border transition-colors duration-150',
         isListening
-          ? 'bg-[#FFDAD6] text-[#93000A] border-[#BA1A1A] ring-2 ring-[#BA1A1A]/30'
-          : 'bg-[#FDF8F7] border-[#C7C7C0] text-[#464742] hover:bg-[#E3DACC] hover:text-[#141413]',
+          ? 'bg-[#F6E2DF] text-[#7A231D] border-[#A63A32] ring-2 ring-[#A63A32]/30'
+          : 'bg-[#FBF9F4] border-[#DED9D0] text-[#68645F] hover:bg-[#F1EEE6] hover:text-[#171717]',
         btn,
         className,
       )}

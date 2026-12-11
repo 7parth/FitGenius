@@ -22,13 +22,14 @@ import {
   Users,
   Watch,
   X,
-  Zap,
   type LucideIcon,
 } from 'lucide-react'
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { useAuthStore } from '@/store/authStore'
 import { api } from '@/lib/api'
+import { BrandLogo, BrandMark } from '@/components/brand/BrandLogo'
+import { TopographyPattern } from '@/components/brand/TopographyPattern'
 
 interface SidebarProps {
   isOpen?: boolean
@@ -82,7 +83,7 @@ function toBranchChildren(items: NavItem[]) {
       icon: <Icon className="h-[16px] w-[16px]" strokeWidth={1.9} />,
       badge: item.dot ? (
         <span
-          className="h-2 w-2 rounded-full bg-[#10B981]"
+          className="h-2 w-2 rounded-full bg-[#2F5D4A]"
           aria-label="Pose tracking available"
           title="Pose tracking available"
         />
@@ -130,14 +131,14 @@ function SidebarLinks({
             onClick={onNavigate}
             aria-label={collapsed ? item.label : undefined}
             title={collapsed ? item.label : undefined}
-            className={`group relative flex min-h-10 w-full items-center gap-3 overflow-hidden rounded-[4px] px-3 text-[13px] font-medium outline-none transition-colors duration-150 hover:bg-[#E8E6DC] focus-visible:ring-2 focus-visible:ring-[#D97757] lg:px-3 ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
+            className={`group relative flex min-h-10 w-full items-center gap-3 overflow-hidden rounded-[4px] px-3 text-[13px] font-medium outline-none transition-colors duration-150 hover:bg-[#DED9D0]/60 focus-visible:ring-2 focus-visible:ring-[#D97850] lg:px-3 ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
           >
             {({ isActive }) => (
               <>
                 {isActive && (
                   <motion.span
                     layoutId="fitgenius-active-nav"
-                    className="absolute inset-0 rounded-[4px] border-l-2 border-[#D97757] bg-[#FAF9F5]"
+                    className="absolute inset-0 rounded-[4px] border-l-2 border-[#D97850] bg-[#F8F6F0]"
                     transition={
                       reduceMotion
                         ? { duration: 0 }
@@ -149,15 +150,15 @@ function SidebarLinks({
                 <Icon
                   className={`relative z-10 h-[18px] w-[18px] shrink-0 transition-colors duration-150 ${
                     isActive
-                      ? 'text-[#141413]'
-                      : 'text-[#5E5F5C] group-hover:text-[#141413]'
+                      ? 'text-[#171717]'
+                      : 'text-[#68645F] group-hover:text-[#171717]'
                   }`}
                   strokeWidth={isActive ? 2.2 : 1.8}
                   aria-hidden="true"
                 />
                 <span
                   className={`relative z-10 min-w-0 flex-1 truncate transition-[opacity,transform,max-width] duration-150 ${
-                    isActive ? 'text-[#141413] font-semibold' : 'text-[#464742] group-hover:text-[#141413]'
+                    isActive ? 'text-[#171717] font-semibold' : 'text-[#68645F] group-hover:text-[#171717]'
                   } ${collapsed ? 'lg:max-w-0 lg:-translate-x-1 lg:opacity-0' : 'max-w-[170px]'}`}
                 >
                   {item.label}
@@ -165,7 +166,7 @@ function SidebarLinks({
                 {item.dot && (
                   <span
                     className={`relative z-10 h-2 w-2 shrink-0 rounded-full transition-colors ${
-                      isActive ? 'bg-[#D97757]' : 'bg-[#10B981]'
+                      isActive ? 'bg-[#D97850]' : 'bg-[#2F5D4A]'
                     } ${collapsed ? 'lg:hidden' : ''}`}
                     aria-label="Pose tracking available"
                     title="Pose tracking available"
@@ -244,7 +245,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
           aria-hidden={!isOpen}
           tabIndex={isOpen ? 0 : -1}
           onClick={onClose}
-          className={`fixed inset-0 z-40 bg-[#141413]/45 backdrop-blur-[2px] transition-[opacity,visibility] duration-200 motion-reduce:transition-none lg:hidden ${
+          className={`fixed inset-0 z-40 bg-[#191919]/45 backdrop-blur-[2px] transition-[opacity,visibility] duration-200 motion-reduce:transition-none lg:hidden ${
             isOpen ? 'visible pointer-events-auto opacity-100' : 'invisible pointer-events-none opacity-0'
           }`}
         />
@@ -253,24 +254,22 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
           aria-label="Primary navigation"
           initial={false}
           animate={reduceMotion ? { opacity: 1 } : { opacity: 1 }}
-          className={`fixed inset-y-0 left-0 z-50 flex w-[286px] shrink-0 select-none flex-col border-r border-[#E8E6DC] bg-[#F0EEE6] p-3.5 transition-[width,transform] duration-200 lg:static lg:translate-x-0 motion-reduce:transition-none ${
+          className={`fixed inset-y-0 left-0 z-50 flex w-[286px] shrink-0 select-none flex-col border-r border-[#DED9D0] bg-[#F1EEE6] p-3.5 transition-[width,transform] duration-200 lg:static lg:translate-x-0 motion-reduce:transition-none ${
             collapsed ? 'lg:w-[88px]' : 'lg:w-[264px]'
           } ${isOpen ? 'translate-x-0' : '-translate-x-full'}`}
         >
-          <div className="mb-3 flex items-center justify-between rounded-[6px] border border-[#E8E6DC] bg-[#FAF9F5] p-2.5">
+          <div className="mb-3 flex items-center justify-between gap-2 rounded-[6px] border border-[#DED9D0] bg-[#F8F6F0] px-2.5 py-2.5">
             <Link
               to="/dashboard"
               onClick={handleLinkClick}
               aria-label="FitGenius dashboard"
-              className={`group flex min-w-0 items-center gap-3 ${collapsed ? 'lg:mx-auto' : ''}`}
+              className={`group flex min-w-0 items-center ${collapsed ? 'lg:mx-auto' : ''}`}
             >
-              <span className="relative grid h-9 w-9 shrink-0 place-items-center rounded-[4px] bg-[#141413] text-[#FAF9F5] transition-colors group-hover:bg-[#313030]">
-                <Zap className="relative h-[19px] w-[19px] fill-current" strokeWidth={2.2} aria-hidden="true" />
-              </span>
-              <span className={`min-w-0 overflow-hidden transition-[max-width,opacity,transform] duration-150 ${collapsed ? 'lg:max-w-0 lg:-translate-x-2 lg:opacity-0' : 'max-w-[170px]'}`}>
-                <span className="block truncate font-display text-[17px] font-semibold tracking-tight text-[#141413]">FitGenius</span>
-                <span className="mt-0.5 block truncate font-mono text-[10px] font-medium tracking-[0.06em] text-[#87867F]">AI FITNESS &amp; POSE</span>
-              </span>
+              {collapsed ? (
+                <BrandMark theme="tile" className="h-9 w-9 transition-transform group-hover:scale-[1.03]" />
+              ) : (
+                <BrandLogo theme="light" size="sm" />
+              )}
             </Link>
 
             <button
@@ -279,7 +278,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
               aria-label={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
               aria-pressed={collapsed}
               title={collapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-              className="hidden h-8 w-8 shrink-0 place-items-center rounded-[4px] text-[#5E5F5C] transition hover:bg-[#E8E6DC] hover:text-[#141413] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97757] lg:grid"
+              className="hidden h-7 w-7 shrink-0 place-items-center rounded-[4px] text-[#68645F] transition hover:bg-[#DED9D0]/60 hover:text-[#171717] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D97850] lg:grid"
             >
               <ChevronLeft className={`h-4 w-4 transition-transform duration-200 ${collapsed ? 'rotate-180' : ''}`} aria-hidden="true" />
             </button>
@@ -288,7 +287,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                 type="button"
                 onClick={onClose}
                 aria-label="Close navigation menu"
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-[4px] text-[#5E5F5C] transition hover:bg-[#E8E6DC] hover:text-[#141413] lg:hidden"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-[4px] text-[#68645F] transition hover:bg-[#DED9D0]/60 hover:text-[#171717] lg:hidden"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>
@@ -302,14 +301,14 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                   <SidebarLinks items={PRIMARY_NAV} collapsed={collapsed} onNavigate={handleLinkClick} />
                 </nav>
 
-                <section className="border-t border-[#E8E6DC] pt-3">
+                <section className="border-t border-[#DED9D0] pt-3">
                   <button
                     type="button"
                     onClick={() => setSecondaryOpen((value) => !value)}
                     aria-expanded={secondaryOpen}
                     aria-controls="training-navigation"
                     title="Training & community"
-                    className="group flex min-h-9 w-full items-center justify-center rounded-[4px] px-0 text-left text-[10px] font-mono font-semibold uppercase tracking-[.15em] text-[#87867F] transition hover:bg-[#E8E6DC] hover:text-[#141413]"
+                    className="group flex min-h-9 w-full items-center justify-center rounded-[4px] px-0 text-left text-[10px] font-mono font-semibold uppercase tracking-[.15em] text-[#68645F] transition hover:bg-[#DED9D0]/60 hover:text-[#171717]"
                   >
                     <Dumbbell className="h-4 w-4" aria-hidden="true" />
                   </button>
@@ -332,7 +331,7 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                 </section>
 
                 {user?.role === 'admin' && (
-                  <section className="border-t border-[#E8E6DC] pt-3">
+                  <section className="border-t border-[#DED9D0] pt-3">
                     <SidebarLinks items={ADMIN_NAV} collapsed={collapsed} onNavigate={handleLinkClick} />
                   </section>
                 )}
@@ -348,9 +347,9 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                     handleLinkClick()
                     navigate(value)
                   }}
-                  color="#464742"
-                  accentColor="#D97757"
-                  lineColor="#DDD9D8"
+                  color="#68645F"
+                  accentColor="#D97850"
+                  lineColor="#DED9D0"
                   width={236}
                   rowHeight={36}
                   indent={36}
@@ -365,24 +364,25 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
             )}
           </div>
 
-          <div className="mt-3 flex shrink-0 flex-col gap-1.5 border-t border-[#E8E6DC] pt-3">
+          <div className="mt-3 flex shrink-0 flex-col gap-1.5 border-t border-[#DED9D0] pt-3">
             <Link
               to="/challenges"
               onClick={handleLinkClick}
               title={collapsed ? `${streakDays}-day training streak` : undefined}
-              className={`group relative mb-1 flex min-h-[60px] items-center gap-3 overflow-hidden rounded-[6px] border border-[#141413] bg-[#141413] px-3 text-[#FAF9F5] transition-colors duration-150 hover:bg-[#313030] ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
+              className={`group relative mb-1 flex min-h-[60px] items-center gap-3 overflow-hidden rounded-[6px] border border-[#191919] bg-[#191919] px-3 text-[#F8F6F0] transition-colors duration-150 hover:bg-[#2A2927] ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
             >
-              <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-[4px] bg-[#D97757]/20 text-[#D97757]">
-                <Zap className="h-[17px] w-[17px] fill-current" aria-hidden="true" />
+              <TopographyPattern tone="copper" opacity={0.14} className="absolute inset-0 h-full w-full" />
+              <span className="relative grid h-8 w-8 shrink-0 place-items-center rounded-[4px] bg-[#D97850]/15 border border-[#D97850]/30">
+                <BrandMark theme="dark" className="h-5 w-5" />
               </span>
               <span className={`relative min-w-0 flex-1 transition-[max-width,opacity] duration-150 ${collapsed ? 'lg:max-w-0 lg:opacity-0' : 'max-w-[175px]'}`}>
-                <span className="block truncate text-[12px] font-semibold text-[#FAF9F5]">Stay consistent</span>
-                <span className="mt-0.5 block truncate font-mono text-[10.5px] text-[#C7C7C0]">
+                <span className="block truncate text-[12px] font-semibold text-[#F8F6F0]">Stay consistent</span>
+                <span className="mt-0.5 block truncate font-mono text-[10.5px] text-[#DED9D0]/80">
                   {streakDays > 0 ? `${streakDays}-day training streak` : 'Start a new streak today'}
                 </span>
               </span>
               <span
-                className={`relative h-2 w-2 shrink-0 rounded-full ${dbOk ? 'bg-[#10B981]' : 'bg-[#87867F]'} ${collapsed ? 'lg:hidden' : ''}`}
+                className={`relative h-2 w-2 shrink-0 rounded-full ${dbOk ? 'bg-[#2F5D4A]' : 'bg-[#68645F]'} ${collapsed ? 'lg:hidden' : ''}`}
                 title={dbOk ? 'Database connected' : 'Database status unavailable'}
                 aria-label={dbOk ? 'Database connected' : 'Database status unavailable'}
               />
@@ -397,26 +397,26 @@ export function Sidebar({ isOpen = false, onClose }: SidebarProps) {
                 onClick={logout}
                 aria-label={collapsed ? 'Log out' : undefined}
                 title={collapsed ? 'Log out' : undefined}
-                className={`group flex min-h-10 w-full items-center gap-3 rounded-[4px] px-3 text-left text-[13px] font-medium text-[#5E5F5C] outline-none transition hover:bg-[#FFDAD6] hover:text-[#93000A] focus-visible:ring-2 focus-visible:ring-[#BA1A1A] ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
+                className={`group flex min-h-10 w-full items-center gap-3 rounded-[4px] px-3 text-left text-[13px] font-medium text-[#68645F] outline-none transition hover:bg-[#F6E2DF] hover:text-[#7A231D] focus-visible:ring-2 focus-visible:ring-[#A63A32] ${collapsed ? 'lg:justify-center lg:px-0' : ''}`}
               >
                 <LogOut className="h-[18px] w-[18px] shrink-0" aria-hidden="true" />
                 <span className={`truncate transition-[max-width,opacity] duration-150 ${collapsed ? 'lg:max-w-0 lg:opacity-0' : 'max-w-[170px]'}`}>Log out</span>
               </button>
             </nav>
 
-            <div className={`mt-1 flex items-center gap-2.5 rounded-[6px] border border-[#E8E6DC] bg-[#FAF9F5] p-2 ${collapsed ? 'lg:justify-center lg:px-1' : ''}`}>
+            <div className={`mt-1 flex items-center gap-2.5 rounded-[6px] border border-[#DED9D0] bg-[#F8F6F0] p-2 ${collapsed ? 'lg:justify-center lg:px-1' : ''}`}>
               <Link
                 to="/settings/profile"
                 onClick={handleLinkClick}
                 aria-label={`Open ${user?.display_name || 'athlete'} profile`}
                 title={collapsed ? user?.display_name || 'Athlete profile' : undefined}
-                className="grid h-8 w-8 shrink-0 place-items-center rounded-[4px] bg-[#141413] font-mono text-[11px] font-bold text-white transition-colors hover:bg-[#313030]"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-[4px] bg-[#191919] font-mono text-[11px] font-bold text-[#F8F6F0] transition-colors hover:bg-[#2A2927]"
               >
                 {initials}
               </Link>
               <span className={`min-w-0 flex-1 transition-[max-width,opacity] duration-150 ${collapsed ? 'lg:max-w-0 lg:opacity-0' : 'max-w-[170px]'}`}>
-                <span className="block truncate text-[12px] font-semibold text-[#1C1B1B]">{user?.display_name || 'Athlete'}</span>
-                <span className="mt-0.5 block truncate font-mono text-[9.5px] font-medium uppercase tracking-[.12em] text-[#87867F]">
+                <span className="block truncate text-[12px] font-semibold text-[#171717]">{user?.display_name || 'Athlete'}</span>
+                <span className="mt-0.5 block truncate font-mono text-[9.5px] font-medium uppercase tracking-[.12em] text-[#68645F]">
                   {user?.role === 'admin' ? 'Administrator' : 'Member'}
                 </span>
               </span>

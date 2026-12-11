@@ -69,7 +69,7 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
     >
       {/* Backdrop */}
       <div
-        className="absolute inset-0 bg-[#141413]/45 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[#191919]/45 backdrop-blur-[2px]"
         onClick={onClose}
         aria-hidden="true"
       />
@@ -78,25 +78,25 @@ export function Modal({ isOpen, onClose, title, children, size = 'md', className
         ref={dialogRef}
         tabIndex={-1}
         className={cn(
-          'relative z-10 w-full bg-[#FAF9F5] border border-[#C7C7C0] rounded-[6px]',
+          'relative z-10 w-full bg-[#F8F6F0] border border-[#DED9D0] rounded-[6px] shadow-[0_12px_36px_-12px_rgba(23,23,23,0.22)]',
           'animate-slide-up focus:outline-none',
           sizes[size],
           className
         )}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b border-[#E8E6DC]">
-          <h2 id="modal-title" className="text-lg font-semibold text-[#1C1B1B]">{title}</h2>
+        <div className="flex items-center justify-between px-6 py-4 border-b border-[#DED9D0] bg-[#F1EEE6]">
+          <h2 id="modal-title" className="font-display text-xl font-semibold text-[#171717]">{title}</h2>
           <button
             onClick={onClose}
-            className="btn-ghost p-1.5 rounded-[2px] text-[#5E5F5C] hover:text-[#141413] hover:bg-[#E8E6DC]"
+            className="btn-ghost p-1.5 rounded-[2px] text-[#68645F] hover:text-[#171717] hover:bg-[#DED9D0]/50"
             aria-label="Close modal"
           >
             <X className="h-5 w-5" aria-hidden="true" />
           </button>
         </div>
         {/* Content */}
-        <div className="p-6 text-[#1C1B1B]">{children}</div>
+        <div className="p-6 text-[#171717]">{children}</div>
       </div>
     </div>,
     document.body

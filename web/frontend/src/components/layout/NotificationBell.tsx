@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react'
-import { Bell, CheckCheck, Trash2, Award, Zap, HeartPulse, Info } from 'lucide-react'
+import { Bell, CheckCheck, Trash2, Award, Flame, HeartPulse, Info } from 'lucide-react'
 import { notificationsApi } from '@/lib/api'
 import { AppNotification } from '@/types'
 
@@ -103,14 +103,14 @@ export const NotificationBell: React.FC = () => {
   const getIcon = (type: string) => {
     switch (type) {
       case 'achievement_unlocked':
-        return <Award className="w-4 h-4 text-[#D97757]" />
+        return <Award className="w-4 h-4 text-[#D97850]" />
       case 'streak_milestone':
-        return <Zap className="w-4 h-4 text-[#2D6A4F]" />
+        return <Flame className="w-4 h-4 text-[#2F5D4A]" />
       case 'workout_reminder':
       case 'recommendation_ready':
-        return <HeartPulse className="w-4 h-4 text-[#1D3557]" />
+        return <HeartPulse className="w-4 h-4 text-[#2F4858]" />
       default:
-        return <Info className="w-4 h-4 text-[#767872]" />
+        return <Info className="w-4 h-4 text-[#68645F]" />
     }
   }
 
@@ -121,13 +121,13 @@ export const NotificationBell: React.FC = () => {
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-haspopup="dialog"
-        className="relative p-2 text-[#5E5F5C] hover:text-[#141413] rounded-[4px] hover:bg-[#E8E6DC] transition-colors focus:outline-none focus:ring-2 focus:ring-[#D97757]"
+        className="relative p-2 text-[#68645F] hover:text-[#171717] rounded-[4px] hover:bg-[#F1EEE6] transition-colors focus:outline-none focus:ring-2 focus:ring-[#D97850]"
         aria-label={`Notifications ${unreadCount > 0 ? `(${unreadCount} unread)` : ''}`}
       >
         <Bell className="w-5 h-5" aria-hidden="true" />
         {unreadCount > 0 && (
           <span
-            className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-[2px] bg-[#D97757] text-[10px] font-mono font-bold text-white"
+            className="absolute -top-0.5 -right-0.5 flex h-4 min-w-[16px] px-1 items-center justify-center rounded-[2px] bg-[#D97850] text-[10px] font-mono font-bold text-[#F8F6F0]"
             aria-hidden="true"
           >
             {unreadCount > 9 ? '9+' : unreadCount}
@@ -136,12 +136,12 @@ export const NotificationBell: React.FC = () => {
       </button>
 
       {isOpen && (
-        <div role="dialog" aria-label="Notifications" className="absolute right-0 mt-2 w-80 sm:w-96 rounded-[6px] bg-[#FAF9F5] border border-[#C7C7C0] shadow-[0_8px_24px_-8px_rgba(20,20,19,0.16)] z-50 overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-3 border-b border-[#E8E6DC] bg-[#F0EEE6]">
+        <div role="dialog" aria-label="Notifications" className="absolute right-0 mt-2 w-80 sm:w-96 rounded-[6px] bg-[#F8F6F0] border border-[#DED9D0] shadow-[0_8px_24px_-8px_rgba(23,23,23,0.16)] z-50 overflow-hidden">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-[#DED9D0] bg-[#F1EEE6]">
             <div className="flex items-center gap-2">
-              <span className="font-semibold text-sm text-[#1C1B1B]">Notifications</span>
+              <span className="font-semibold text-sm text-[#171717]">Notifications</span>
               {unreadCount > 0 && (
-                <span className="px-2 py-0.5 text-[11px] font-mono bg-[#141413] text-white rounded-[2px] font-medium">
+                <span className="px-2 py-0.5 text-[11px] font-mono bg-[#191919] text-[#F8F6F0] rounded-[2px] font-medium">
                   {unreadCount} new
                 </span>
               )}
@@ -150,38 +150,38 @@ export const NotificationBell: React.FC = () => {
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="text-xs text-[#141413] underline decoration-[#D97757] underline-offset-2 flex items-center gap-1 font-medium transition-colors"
+                className="text-xs text-[#171717] underline decoration-[#D97850] hover:decoration-[#BE603D] underline-offset-2 flex items-center gap-1 font-medium transition-colors"
               >
-                <CheckCheck className="w-3.5 h-3.5 text-[#D97757]" aria-hidden="true" />
+                <CheckCheck className="w-3.5 h-3.5 text-[#D97850]" aria-hidden="true" />
                 Mark all read
               </button>
             )}
           </div>
 
-          <div className="max-h-80 overflow-y-auto divide-y divide-[#E8E6DC]">
+          <div className="max-h-80 overflow-y-auto divide-y divide-[#DED9D0]">
             {loading ? (
-              <div className="p-6 text-center text-xs text-[#5E5F5C]">Loading notifications...</div>
+              <div className="p-6 text-center text-xs text-[#68645F]">Loading notifications...</div>
             ) : notifications.length === 0 ? (
-              <div className="p-8 text-center text-[#5E5F5C]">
-                <Bell className="w-8 h-8 mx-auto mb-2 opacity-35 text-[#87867F]" aria-hidden="true" />
-                <p className="text-sm font-semibold text-[#1C1B1B]">No notifications yet</p>
-                <p className="text-xs text-[#464742] mt-1">We'll alert you on milestone updates and AI recommendations.</p>
+              <div className="p-8 text-center text-[#68645F]">
+                <Bell className="w-8 h-8 mx-auto mb-2 opacity-35 text-[#68645F]" aria-hidden="true" />
+                <p className="text-sm font-semibold text-[#171717]">No notifications yet</p>
+                <p className="text-xs text-[#68645F] mt-1">We'll alert you on milestone updates and AI recommendations.</p>
               </div>
             ) : (
               notifications.map((n) => (
                 <div
                   key={n.id}
                   className={`p-3.5 transition-colors flex items-start gap-3 group ${
-                    n.is_read ? 'bg-[#FAF9F5] opacity-75' : 'bg-[#F7F3F2]'
-                  } hover:bg-[#F0EEE6]`}
+                    n.is_read ? 'bg-[#F8F6F0] opacity-75' : 'bg-[#F5F2EB]'
+                  } hover:bg-[#F1EEE6]`}
                 >
-                  <div className="mt-0.5 p-1.5 rounded-[4px] bg-[#EBE7E6] border border-[#E8E6DC] shrink-0" aria-hidden="true">
+                  <div className="mt-0.5 p-1.5 rounded-[4px] bg-[#EBE6DC] border border-[#DED9D0] shrink-0" aria-hidden="true">
                     {getIcon(n.notification_type)}
                   </div>
 
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-1">
-                      <h4 className={`text-xs font-semibold ${n.is_read ? 'text-[#5E5F5C]' : 'text-[#1C1B1B]'}`}>
+                      <h4 className={`text-xs font-semibold ${n.is_read ? 'text-[#68645F]' : 'text-[#171717]'}`}>
                         {n.title}
                       </h4>
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 focus-within:opacity-100 transition-opacity">
@@ -191,7 +191,7 @@ export const NotificationBell: React.FC = () => {
                             onClick={(e) => handleMarkAsRead(n.id, e)}
                             title="Mark as read"
                             aria-label="Mark as read"
-                            className="p-1 text-[#5E5F5C] hover:text-[#141413] transition-colors"
+                            className="p-1 text-[#68645F] hover:text-[#171717] transition-colors"
                           >
                             <CheckCheck className="w-3.5 h-3.5" aria-hidden="true" />
                           </button>
@@ -201,13 +201,13 @@ export const NotificationBell: React.FC = () => {
                           onClick={(e) => handleDelete(n.id, e)}
                           title="Delete"
                           aria-label="Delete notification"
-                          className="p-1 text-[#5E5F5C] hover:text-[#BA1A1A] transition-colors"
+                          className="p-1 text-[#68645F] hover:text-[#A63A32] transition-colors"
                         >
                           <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
                         </button>
                       </div>
                     </div>
-                    <p className="text-xs text-[#464742] mt-0.5 line-clamp-2 leading-relaxed">
+                    <p className="text-xs text-[#68645F] mt-0.5 line-clamp-2 leading-relaxed">
                       {n.body}
                     </p>
                   </div>

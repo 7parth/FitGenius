@@ -1,9 +1,9 @@
 {
-  "name": "FitGenius - AI Fitness for Everyone",
+  "name": "FitGenius — Train · Track · Transform",
   "short_name": "FitGenius",
-  "description": "Accessible AI-powered fitness and wellness platform with personalised workout recommendations",
-  "theme_color": "#6366f1",
-  "background_color": "#0f0f1a",
+  "description": "Editorial-grade AI fitness intelligence, pose telemetry, and wellness platform.",
+  "theme_color": "#F8F6F0",
+  "background_color": "#191919",
   "display": "standalone",
   "orientation": "portrait-primary",
   "start_url": "/",

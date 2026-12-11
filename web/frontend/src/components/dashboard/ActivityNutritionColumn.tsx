@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
+import TopographyPattern from '@/components/brand/TopographyPattern'
 
 export interface RecommendedExercise {
   exercise_id: string
@@ -148,8 +149,8 @@ export function ActivityNutritionColumn({
       value: `${Math.round(nutrition.calories).toLocaleString()} kcal`,
       target: `${Math.round(nutrition.caloriesGoal).toLocaleString()} goal`,
       pct: Math.min(100, Math.round((nutrition.calories / Math.max(1, nutrition.caloriesGoal)) * 100)),
-      color: '#D97757',
-      accentText: 'text-[#9E472A]',
+      color: '#D97850',
+      accentText: 'text-[#BE603D]',
       icon: 'local_fire_department',
       path: buildSparklinePoints(nutrition.logs, (l) => l.calories, nutrition.caloriesGoal),
     },
@@ -159,8 +160,8 @@ export function ActivityNutritionColumn({
       value: `${Math.round(nutrition.protein)} g`,
       target: `${Math.round(nutrition.proteinGoal)} g goal`,
       pct: Math.min(100, Math.round((nutrition.protein / Math.max(1, nutrition.proteinGoal)) * 100)),
-      color: '#1D3557',
-      accentText: 'text-[#1D3557]',
+      color: '#2F4858',
+      accentText: 'text-[#2F4858]',
       icon: 'egg_alt',
       path: buildSparklinePoints(nutrition.logs, (l) => l.protein_g, nutrition.proteinGoal),
     },
@@ -170,8 +171,8 @@ export function ActivityNutritionColumn({
       value: `${Math.round(nutrition.carbs)} g`,
       target: `${Math.round(nutrition.carbsGoal)} g goal`,
       pct: Math.min(100, Math.round((nutrition.carbs / Math.max(1, nutrition.carbsGoal)) * 100)),
-      color: '#6C584C',
-      accentText: 'text-[#6C584C]',
+      color: '#68645F',
+      accentText: 'text-[#68645F]',
       icon: 'bakery_dining',
       path: buildSparklinePoints(nutrition.logs, (l) => l.carbs_g, nutrition.carbsGoal),
     },
@@ -181,8 +182,8 @@ export function ActivityNutritionColumn({
       value: `${Math.round(nutrition.fat)} g`,
       target: `${Math.round(nutrition.fatGoal)} g goal`,
       pct: Math.min(100, Math.round((nutrition.fat / Math.max(1, nutrition.fatGoal)) * 100)),
-      color: '#2D6A4F',
-      accentText: 'text-[#2D6A4F]',
+      color: '#2F5D4A',
+      accentText: 'text-[#2F5D4A]',
       icon: 'water_drop',
       path: buildSparklinePoints(nutrition.logs, (l) => l.fat_g, nutrition.fatGoal),
     },
@@ -191,22 +192,23 @@ export function ActivityNutritionColumn({
   return (
     <div className="flex flex-col gap-4">
       {/* Dark Contrast Feature Hero Daily Workout Card */}
-      <article className="relative overflow-hidden rounded-[6px] bg-[#141413] border border-[#141413] text-[#FAF9F5] p-5 flex flex-col justify-between gap-4">
+      <article className="relative overflow-hidden rounded-[6px] bg-[#191919] border border-[#191919] text-[#F8F6F0] p-5 flex flex-col justify-between gap-4">
+        <TopographyPattern tone="copper" opacity={0.13} />
         <div className="relative z-10 flex items-start justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
-            <span className="w-10 h-10 rounded-[4px] bg-[#FAF9F5]/10 border border-[#FAF9F5]/15 flex items-center justify-center shrink-0">
-              <span className="material-symbols-outlined text-xl text-[#D97757]" aria-hidden="true">
+            <span className="w-10 h-10 rounded-[4px] bg-[#F8F6F0]/10 border border-[#F8F6F0]/15 flex items-center justify-center shrink-0">
+              <span className="material-symbols-outlined text-xl text-[#D97850]" aria-hidden="true">
                 directions_run
               </span>
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="font-display text-xl font-semibold tracking-tight text-[#FAF9F5] truncate">
+                <h2 className="font-display text-2xl font-semibold tracking-tight text-[#F8F6F0] truncate">
                   {heroTitle}
                 </h2>
                 {planExercises.length > 0 && (
                   <span
-                    className="w-5 h-5 rounded-[2px] bg-[#2D6A4F] text-white inline-flex items-center justify-center shrink-0"
+                    className="w-5 h-5 rounded-[2px] bg-[#2F5D4A] text-[#F8F6F0] inline-flex items-center justify-center shrink-0"
                     title={`${stageBadge} recommendation ready`}
                   >
                     <span className="material-symbols-outlined text-xs" aria-hidden="true">
@@ -215,7 +217,7 @@ export function ActivityNutritionColumn({
                   </span>
                 )}
               </div>
-              <p className="font-mono text-[11px] font-medium text-[#C7C7C0] mt-0.5">
+              <p className="font-mono text-[11px] font-medium text-[#DED9D0] mt-0.5">
                 {planLoading
                   ? 'Loading plan…'
                   : planExercises.length > 0
@@ -233,33 +235,33 @@ export function ActivityNutritionColumn({
         </div>
 
         {/* Bottom 2 Icon Metrics + Action */}
-        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#313030]">
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#2A2927]">
           <div className="flex items-center gap-4">
             <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-[4px] bg-[#313030] flex items-center justify-center">
-                <span className="material-symbols-outlined text-base text-[#D97757]" aria-hidden="true">
+              <span className="w-8 h-8 rounded-[4px] bg-[#2A2927] flex items-center justify-center">
+                <span className="material-symbols-outlined text-base text-[#D97850]" aria-hidden="true">
                   fitness_center
                 </span>
               </span>
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.05em] text-[#87867F] leading-none">
+                <p className="font-mono text-[10px] uppercase tracking-[0.05em] text-[#DED9D0]/70 leading-none">
                   {planExercises.length > 0 ? 'Protocol' : 'Output'}
                 </p>
-                <p className="text-base font-bold text-[#FAF9F5] leading-tight mt-0.5 tabular-nums">
+                <p className="text-base font-bold text-[#F8F6F0] leading-tight mt-0.5 tabular-nums">
                   {heroPrimaryStat}
                 </p>
               </div>
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="w-8 h-8 rounded-[4px] bg-[#313030] flex items-center justify-center">
-                <span className="material-symbols-outlined text-base text-[#D97757]" aria-hidden="true">
+              <span className="w-8 h-8 rounded-[4px] bg-[#2A2927] flex items-center justify-center">
+                <span className="material-symbols-outlined text-base text-[#D97850]" aria-hidden="true">
                   schedule
                 </span>
               </span>
               <div>
-                <p className="font-mono text-[10px] uppercase tracking-[0.05em] text-[#87867F] leading-none">Duration</p>
-                <p className="text-base font-bold text-[#FAF9F5] leading-tight mt-0.5 tabular-nums">
+                <p className="font-mono text-[10px] uppercase tracking-[0.05em] text-[#DED9D0]/70 leading-none">Duration</p>
+                <p className="text-base font-bold text-[#F8F6F0] leading-tight mt-0.5 tabular-nums">
                   {heroDuration}
                 </p>
               </div>
@@ -272,14 +274,14 @@ export function ActivityNutritionColumn({
                 type="button"
                 onClick={() => setShowPlanDrawer((v) => !v)}
                 aria-expanded={showPlanDrawer}
-                className="px-3 py-1.5 rounded-[2px] border border-[#5E5F5C] hover:bg-[#313030] text-[#FAF9F5] text-[12px] font-medium transition-colors"
+                className="px-3 py-1.5 rounded-[2px] border border-[#68645F] hover:bg-[#2A2927] text-[#F8F6F0] text-[12px] font-medium transition-colors"
               >
                 {showPlanDrawer ? 'Hide list' : 'Preview'}
               </button>
               <button
                 type="button"
                 onClick={onStartPlan}
-                className="px-3.5 py-1.5 rounded-[2px] bg-[#D97757] hover:bg-[#c56648] text-white text-[12px] font-semibold inline-flex items-center gap-1 transition-colors"
+                className="px-3.5 py-1.5 rounded-[2px] bg-[#D97850] hover:bg-[#BE603D] text-[#F8F6F0] text-[12px] font-semibold inline-flex items-center gap-1 transition-colors"
               >
                 <span className="material-symbols-outlined text-sm" aria-hidden="true">play_arrow</span>
                 <span>Start</span>
@@ -290,7 +292,7 @@ export function ActivityNutritionColumn({
               type="button"
               onClick={onGeneratePlan}
               disabled={generatingPlan}
-              className="px-3.5 py-1.5 rounded-[2px] bg-[#D97757] hover:bg-[#c56648] text-white text-[12px] font-semibold inline-flex items-center gap-1 disabled:opacity-60 transition-colors"
+              className="px-3.5 py-1.5 rounded-[2px] bg-[#D97850] hover:bg-[#BE603D] text-[#F8F6F0] text-[12px] font-semibold inline-flex items-center gap-1 disabled:opacity-60 transition-colors"
             >
               <span className="material-symbols-outlined text-sm" aria-hidden="true">auto_awesome</span>
               <span>{generatingPlan ? 'Generating…' : 'Generate Plan'}</span>
@@ -300,21 +302,21 @@ export function ActivityNutritionColumn({
 
         {/* Expandable Prescribed Exercises Preview */}
         {showPlanDrawer && planExercises.length > 0 && (
-          <ul className="relative z-10 mt-1 space-y-1.5 border-t border-[#313030] pt-3">
+          <ul className="relative z-10 mt-1 space-y-1.5 border-t border-[#2A2927] pt-3">
             {planExercises.slice(0, 4).map((ex, i) => (
               <li
                 key={ex.exercise_id || i}
-                className="flex items-center justify-between text-[12px] bg-[#1C1B1B] border border-[#313030] rounded-[4px] px-3 py-1.5"
+                className="flex items-center justify-between text-[12px] bg-[#22211F] border border-[#2A2927] rounded-[4px] px-3 py-1.5"
               >
-                <span className="font-medium text-[#FAF9F5] truncate pr-2">{ex.name}</span>
+                <span className="font-medium text-[#F8F6F0] truncate pr-2">{ex.name}</span>
                 <div className="flex items-center gap-2 shrink-0 tabular-nums">
-                  <span className="font-mono text-[#C7C7C0]">
+                  <span className="font-mono text-[#DED9D0]">
                     {ex.sets ?? 3}×{ex.reps ?? `${ex.duration_seconds ?? 30}s`}
                   </span>
                   {ex.supports_pose_analysis && (
                     <Link
                       to="/workout/pose"
-                      className="px-2 py-0.5 rounded-[2px] bg-[#D97757] text-white font-mono text-[10px] font-semibold"
+                      className="px-2 py-0.5 rounded-[2px] bg-[#D97850] hover:bg-[#BE603D] text-[#F8F6F0] font-mono text-[10px] font-semibold"
                     >
                       Pose
                     </Link>
@@ -330,14 +332,14 @@ export function ActivityNutritionColumn({
       <section aria-label="Nutrition macro overview" className="space-y-2.5">
         <div className="flex items-center justify-between px-0.5">
           <div className="flex items-center gap-2">
-            <h2 className="text-[13px] font-semibold text-[#1C1B1B]">Nutrition Today</h2>
+            <h2 className="font-display text-lg font-semibold text-[#171717]">Nutrition Today</h2>
             {nutrition.dateLabel && (
-              <span className="font-mono text-[11px] font-medium text-[#87867F] tabular-nums">
+              <span className="font-mono text-[11px] font-medium text-[#68645F] tabular-nums">
                 · {nutrition.dateLabel}
               </span>
             )}
           </div>
-          <Link to="/nutrition" className="text-[12px] font-semibold text-[#141413] underline decoration-[#D97757] underline-offset-4">
+          <Link to="/nutrition" className="text-[12px] font-semibold text-[#171717] underline decoration-[#D97850] underline-offset-4 hover:text-[#BE603D] transition-colors">
             Open planner →
           </Link>
         </div>
@@ -345,10 +347,10 @@ export function ActivityNutritionColumn({
         {nutrition.calories === 0 && nutrition.lastLoggedSummary && (
           <Link
             to="/nutrition"
-            className="flex items-center justify-between gap-2 px-3 py-2 rounded-[4px] bg-[#F7F3F2] border border-[#E8E6DC] text-[11.5px] text-[#464742] hover:border-[#D97757] transition-colors"
+            className="flex items-center justify-between gap-2 px-3 py-2 rounded-[4px] bg-[#F1EEE6] border border-[#DED9D0] text-[11.5px] text-[#68645F] hover:border-[#D97850] transition-colors"
           >
             <span>No meals logged yet today</span>
-            <span className="text-[#141413] font-mono font-medium tabular-nums">
+            <span className="text-[#171717] font-mono font-medium tabular-nums">
               Last log {nutrition.lastLoggedSummary.date}:{' '}
               {Math.round(nutrition.lastLoggedSummary.calories).toLocaleString()} kcal →
             </span>
@@ -360,10 +362,10 @@ export function ActivityNutritionColumn({
             <Link
               key={card.id}
               to="/nutrition"
-              className="rounded-[6px] bg-[#FDF8F7] border border-[#E8E6DC] p-4 hover:border-[#D97757] hover:bg-[#F7F3F2] transition-colors group flex flex-col justify-between gap-2"
+              className="rounded-[6px] bg-[#F8F6F0] border border-[#DED9D0] p-4 hover:border-[#D97850] hover:bg-[#F1EEE6] transition-colors group flex flex-col justify-between gap-2"
             >
               <div className="flex items-center justify-between gap-1.5">
-                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.04em] font-medium text-[#464742]">
+                <span className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.04em] font-medium text-[#68645F]">
                   <span
                     className={`material-symbols-outlined text-[15px] ${card.accentText}`}
                     aria-hidden="true"
@@ -378,10 +380,10 @@ export function ActivityNutritionColumn({
               </div>
 
               <div>
-                <p className="text-xl font-bold text-[#141413] tabular-nums leading-tight">
+                <p className="text-xl font-bold text-[#171717] tabular-nums leading-tight">
                   {card.value}
                 </p>
-                <p className="font-mono text-[11px] text-[#87867F] tabular-nums">{card.target}</p>
+                <p className="font-mono text-[11px] text-[#68645F] tabular-nums">{card.target}</p>
               </div>
 
               {/* Integrated Sparkline Wave */}

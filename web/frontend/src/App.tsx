@@ -2,6 +2,8 @@ import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { Suspense, lazy, useMemo } from 'react'
 import { useAuthStore } from '@/store/authStore'
+import { BrandMark } from '@/components/brand/BrandLogo'
+import { TopographyPattern } from '@/components/brand/TopographyPattern'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
 import { AppLayout } from '@/components/layout/AppLayout'
 import { AuthLayout } from '@/components/layout/AuthLayout'
@@ -65,8 +67,21 @@ function AdminRoute({ children }: { children: React.ReactNode }) {
 }
 
 const PageLoader = () => (
-  <div className="flex h-screen items-center justify-center bg-[#FAF9F5]" role="status" aria-label="Loading page">
-    <LoadingSpinner size="lg" />
+  <div
+    className="relative flex h-screen flex-col items-center justify-center gap-4 overflow-hidden bg-[#F8F6F0]"
+    role="status"
+    aria-label="Loading page"
+  >
+    <TopographyPattern tone="copper" opacity={0.12} className="absolute inset-0 h-full w-full" />
+    <div className="relative z-10 flex flex-col items-center gap-3.5">
+      <BrandMark theme="tile" className="h-12 w-12" />
+      <div className="flex items-center gap-2.5">
+        <LoadingSpinner size="sm" />
+        <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[#68645F]">
+          Preparing workspace
+        </span>
+      </div>
+    </div>
   </div>
 )
 
